@@ -2,6 +2,13 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.2.1 - 2026-12-03
+
+- A model saved in Downloads (or the desktop, or any crowded folder) has its coordinate
+  system worked out from its own title and files only: GIS data and .prj files of other
+  projects downloaded there no longer get in the way. GIS data near a model now supports a
+  coordinate system rather than ruling the others out.
+
 ## 0.2.0 - 2026-12-03
 
 - **Open Model opens your system's file dialog.** No more typing paths: pick the .inp and its

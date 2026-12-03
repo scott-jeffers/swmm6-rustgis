@@ -167,16 +167,17 @@ def detect(inp: Path | None, points: list[tuple[float, float]], units: str | Non
             return Guess(crs, f"{own.name} beside it")
 
     ev = Evidence.gather(inp)
-    near = ev.lonlat_box()
+    boxes = ev.boxes[:12]
+    reach = max(5.0, _span_km(span, units) * 2)
     scored: dict[str, tuple[float, CRS, list[str]]] = {}
 
     def consider(crs: CRS, score: float, why: str) -> None:
         where = _lands(crs, center)
         if where is None:
             return
-        if near is not None:
-            if _distance_km(where, near) > max(5.0, _span_km(span, units) * 2):
-                return
+        # On top of GIS data kept with the model: strong support. Elsewhere, no penalty: a
+        # folder can hold data from other places too.
+        if any(_distance_km(where, b) <= reach for b in boxes):
             score += 3
             why_near = "where the GIS data beside it is"
         else:
@@ -191,9 +192,12 @@ def detect(inp: Path | None, points: list[tuple[float, float]], units: str | Non
 
     for crs, where in ev.declared:
         consider(crs, 4, f"the coordinate system named in {where}")
-    if near is not None:
-        for crs in _candidates_near(near, units):
-            consider(crs, 0, "")
+    tried: set[str] = set()
+    for box in boxes:
+        for crs in _candidates_near(box, units):
+            if _key(crs) not in tried:
+                tried.add(_key(crs))
+                consider(crs, 0, "")
     in_title = _phrases(ev.text)
     for crs, words in _candidates_named(ev.text, ev.folders, units):
         where = "title and notes" if all(w in in_title for w in words) else "folder or file name"
@@ -217,7 +221,8 @@ def detect(inp: Path | None, points: list[tuple[float, float]], units: str | Non
 @dataclass
 class Evidence:
     declared: list[tuple[CRS, str]] = field(default_factory=list)
-    lonlat: list[tuple[float, float]] = field(default_factory=list)
+    #: Each GeoJSON file's extent in longitude/latitude (the middle 96% of its points).
+    boxes: list[tuple[float, float, float, float]] = field(default_factory=list)
     text: str = ""
     folders: str = ""
 
@@ -228,7 +233,7 @@ class Evidence:
         ev.text = title
         ev.folders = "\n".join(re.sub(r"[_\-.]+", " ", p) for p in (inp.stem, inp.parent.name, inp.parent.parent.name))
         seen: set[str] = set()
-        for path in _nearby_files(inp.parent):
+        for path in _nearby_files(inp):
             suffix = path.suffix.lower()
             try:
                 if suffix == ".prj":
@@ -263,19 +268,32 @@ class Evidence:
             pairs = [(float(a), float(b)) for a, b in re.findall(r"\[\s*(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,2}\.\d+)", head)[:2000]]
             good = [(x, y) for x, y in pairs if -180 <= x <= 180 and -90 <= y <= 90]
             if len(good) >= 3 and len(good) >= 0.9 * len(pairs):
-                self.lonlat.extend(good)
-
-    def lonlat_box(self) -> tuple[float, float, float, float] | None:
-        if not self.lonlat:
-            return None
-        xs = sorted(p[0] for p in self.lonlat)
-        ys = sorted(p[1] for p in self.lonlat)
-        # The middle 96%: one stray layer elsewhere shouldn't move it.
-        lo, hi = int(len(xs) * 0.02), max(int(len(xs) * 0.98) - 1, 0)
-        return (xs[lo], ys[lo], xs[hi], ys[hi])
+                xs = sorted(p[0] for p in good)
+                ys = sorted(p[1] for p in good)
+                lo, hi = int(len(xs) * 0.02), max(int(len(xs) * 0.98) - 1, 0)
+                self.boxes.append((xs[lo], ys[lo], xs[hi], ys[hi]))
 
 
-def _nearby_files(folder: Path) -> list[Path]:
+#: Folders that hold everything (a model saved in Downloads shares it with whatever else was
+#: downloaded): only files named after the model count there.
+SHARED_FOLDERS = {"downloads", "desktop", "documents", "my documents", "tmp", "temp"}
+#: A folder with more entries than this is treated as shared too.
+SHARED_SIZE = 150
+
+
+def _nearby_files(inp: Path) -> list[Path]:
+    """The .prj, JSON and GeoJSON files kept with a model: in its folder and the folders
+    under it, unless its folder is a shared one (Downloads, the desktop, a crowded folder),
+    where only files named after the model are."""
+    folder = inp.parent
+    try:
+        entries = list(folder.iterdir())
+    except OSError:
+        return []
+    shared = folder.name.lower() in SHARED_FOLDERS or folder == Path.home() or len(entries) > SHARED_SIZE
+    if shared:
+        stem = inp.stem.lower()
+        return sorted(p for p in entries if p.is_file() and p.name.lower().startswith(stem) and p.suffix.lower() in JSON_SUFFIXES | {".prj"})
     found: list[Path] = []
 
     def walk(d: Path, depth: int) -> None:

@@ -137,3 +137,31 @@ def test_a_round_trip_through_a_worked_out_crs_keeps_coordinates(tmp_path):
         pts = layers.model_points(m)[:50]
     back = place.to_model(place.to_lonlat(pts))
     assert max(max(abs(a - c), abs(b - d)) for (a, b), (c, d) in zip(pts, back, strict=True)) < 1e-3
+
+
+BLACKSBURG = {
+    "type": "FeatureCollection",
+    "features": [{"type": "Feature", "properties": {}, "geometry": {"type": "Point", "coordinates": [-80.41 + i * 1e-3, 37.22 + i * 1e-3]}} for i in range(20)],
+}
+
+
+def test_a_model_in_downloads_ignores_everything_else_there(tmp_path):
+    # Downloads holds whatever was downloaded: GIS data of other places, .prj files of other
+    # projects. Only files named after the model count there.
+    downloads = tmp_path / "Downloads"
+    downloads.mkdir()
+    p = downloads / "Drexel_Campus.inp"
+    shutil.copy(DREXEL, p)
+    (downloads / "blacksburg.geojson").write_text(json.dumps(BLACKSBURG), encoding="utf-8")
+    (downloads / "2D Nodes.prj").write_text('PROJCS["NAD_1983_StatePlane_Virginia_South_FIPS_4502_Feet"]', encoding="utf-8")
+    for i in range(20):
+        (downloads / f"data ({i}).json").write_text('{"crs": "EPSG:2284"}', encoding="utf-8")  # Virginia South (ftUS)
+    g = detect(p)
+    assert g is not None and g.crs.to_epsg() == 2272 and "Philadelphia" in g.reason
+
+
+def test_gis_data_of_somewhere_else_doesnt_overrule_the_title(tmp_path):
+    p = copy(tmp_path, title="Drexel University campus (University City, Philadelphia)")
+    (p.parent / "blacksburg.geojson").write_text(json.dumps(BLACKSBURG), encoding="utf-8")
+    g = detect(p)
+    assert g is not None and g.crs.to_epsg() == 2272
