@@ -56,7 +56,8 @@ def main() -> int:
     entry = json.loads(entry_path.read_text(encoding="utf-8"))
     entry["categories"] = CATEGORIES
     lock = json.loads((ROOT / "plugin" / "engine.lock.json").read_text(encoding="utf-8"))
-    title = f"{manifest['name']} {args.version}"
+    listed = subprocess.run(["gh", "api", f"repos/{UPSTREAM}/contents/registry/{pid}.json", "--silent"], capture_output=True).returncode == 0
+    title = f"{'Update' if listed else 'Add'} {manifest['name']} {args.version}"
     body = "\n".join(
         [
             f"Updates **{manifest['name']}** (`{pid}`) to {args.version}.",
@@ -69,6 +70,9 @@ def main() -> int:
             "- the engine API contract (every engine path the plugin uses, checked against the engine's own catalog);",
             "- results against saved baselines for three models;",
             "- the package installed and run end to end in the latest RustGIS (`rustgis-cli` and the `rustgis` Python package).",
+            "",
+            "Permissions: `files` (the model, and the .rpt/.out written beside it), `edit` (the Open Model command adds layers;"
+            " Style Results sets symbology), `network` (About › Updates reads https://pypi.org/pypi/openswmm/json via host.fetch).",
             "",
             f"Source: {manifest['homepage']}",
         ]
