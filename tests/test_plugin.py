@@ -155,3 +155,24 @@ def test_style_results_with_nothing_to_style():
 def test_unknown_ids_fail():
     with pytest.raises(PluginCallError):
         call_plugin({"kind": "command", "id": "no-such-command"})
+
+
+def test_protocol_is_plain_ascii_whatever_the_system_encoding():
+    # On Windows Python writes to a pipe in the system code page (cp1252), and RustGIS reads
+    # UTF-8: a line with "°" or "›" in it was skipped and the plugin hung waiting for an
+    # answer. Run as Windows would and check every line is ASCII.
+    import json
+    import os
+    import subprocess
+    import sys
+
+    from fake_rustgis import PLUGIN
+
+    env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
+    request = json.dumps({"abi": 1, "kind": "command", "id": "add-model", "params": {}, "lang": "en"})
+    replies = "\n".join([request] + ['{"ok":{}}'] * 12) + "\n"
+    out = subprocess.run([sys.executable, "main.py"], cwd=PLUGIN, input=replies.encode(), capture_output=True, env=env, timeout=120).stdout
+    lines = out.splitlines()
+    assert lines and all(line.isascii() for line in lines)
+    assert any(b'"host.notify"' in line for line in lines)
+    assert json.loads(lines[-1])["ok"]["layers"]

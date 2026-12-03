@@ -24,6 +24,7 @@ can't garble the protocol.
 from __future__ import annotations
 
 import base64
+import io
 import json
 import sys
 from collections.abc import Callable, Iterable
@@ -48,7 +49,12 @@ class _Transport:
     """The lines to and from RustGIS: standard input and the real standard output."""
 
     def __init__(self) -> None:
-        self.input = sys.stdin
+        # RustGIS speaks UTF-8. Python's standard streams use the system's code page on
+        # Windows (cp1252 for most), so read the input as UTF-8 ourselves, and write JSON as
+        # ASCII (\uXXXX escapes), which reads the same in any encoding. Otherwise a message
+        # with "°" or "›" isn't UTF-8 when it reaches RustGIS, which skips the line, and the
+        # plugin waits for an answer that never comes.
+        self.input = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8", errors="replace", newline="\n") if hasattr(sys.stdin, "buffer") else sys.stdin
         self.output = sys.stdout
 
     def send(self, message: dict) -> None:
@@ -57,7 +63,7 @@ class _Transport:
         Args:
             message: The JSON object to send.
         """
-        self.output.write(json.dumps(message, ensure_ascii=False, separators=(",", ":")) + "\n")
+        self.output.write(json.dumps(message, ensure_ascii=True, separators=(",", ":")) + "\n")
         self.output.flush()
 
     def call(self, op: str, params: dict) -> Any:

@@ -4,6 +4,10 @@ Engine updates are added here by the engine-watch workflow (`scripts/bump_engine
 
 ## 0.1.2 - 2026-12-03
 
+- Fixes commands hanging on Windows ("Running…" forever). Python wrote messages to RustGIS in
+  the Windows code page, so a message with "°" or "›" wasn't UTF-8; RustGIS skipped the line
+  and the plugin waited for an answer that never came. The plugin now writes plain ASCII
+  JSON and reads its input as UTF-8, whatever the system's encoding.
 - A model drawn in feet without a coordinate system now lands on the longitude and latitude
   given for it. PROJ takes its false easting in metres, so models with large coordinates,
   such as unlabelled state plane ones, were placed well away from the anchor.
