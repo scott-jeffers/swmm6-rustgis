@@ -1,8 +1,8 @@
 {
   "id": "swmm6",
   "name": "SWMM 6",
-  "version": "0.2.1",
-  "description": "Stormwater and sewer modelling with the OpenSWMM 6 engine: open SWMM models as map layers, run them, map flooding and surcharge, chart results over time, and save edits made on the map back to the .inp. Kept current with the engine by automated tests.",
+  "version": "0.3.0",
+  "description": "Stormwater and sewer modelling with the OpenSWMM 6 engine. Your model lives on the map: edit its layers, Run, and the results land in the same layers. Animate results on the time slider, draw HGL profiles, trace the network, check the model, and compare scenarios. Coordinate systems are worked out for you. Kept current with the engine by automated tests.",
   "author": "Scott Jeffers",
   "homepage": "https://github.com/scott-jeffers/swmm6-rustgis",
   "license": "MIT",
@@ -87,6 +87,127 @@
       "params": "{}"
     },
     {
+      "id": "run",
+      "label": "Run",
+      "help": "Run the model: edits made on its layers are saved to the .inp (a backup is kept), the model runs, and the results go into the same layers, styling kept. A long run carries on in the background: Refresh Results then shows it.",
+      "icon": "run",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last)}"
+    },
+    {
+      "id": "refresh-results",
+      "label": "Refresh\nResults",
+      "help": "Show the results of a run that finished in the background (or of the .out beside the model).",
+      "icon": "reload",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"path\"?: an .out to load}"
+    },
+    {
+      "id": "load-results",
+      "label": "Load\nResults",
+      "help": "Load results from any SWMM .out (this plugin's, SWMM 5's, PCSWMM's) into the model's layers: peaks, times of peak, status and results over time.",
+      "icon": "add_data",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"path\"?: an .out (blank: the Open dialog)}"
+    },
+    {
+      "id": "animate",
+      "label": "Animate",
+      "help": "Put the results over time on the time slider: nodes coloured by how full they are, links by how full they run, a step per reporting time, opened at the peak. Press Play, or export a GIF.",
+      "icon": "time_slider",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"show\"?: \"Nodes and links\" | \"Nodes\" | \"Links\"}"
+    },
+    {
+      "id": "stop-animation",
+      "label": "Stop\nAnimation",
+      "help": "Take the results over time off the map and show the peak results again.",
+      "icon": "time_off",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last)}"
+    },
+    {
+      "id": "hgl-profile",
+      "label": "HGL\nProfile",
+      "help": "A long-section of the hydraulic grade line between two selected nodes (or from one node down to its outfall), with the ground, pipes and the HGL at every reporting time. Opens in your browser.",
+      "icon": "chart",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last)}"
+    },
+    {
+      "id": "trace-upstream",
+      "label": "Trace\nUpstream",
+      "help": "Select everything upstream of the selected nodes or links, with its drainage area.",
+      "icon": "up",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last)}"
+    },
+    {
+      "id": "trace-downstream",
+      "label": "Trace\nDownstream",
+      "help": "Select everything downstream of the selected nodes or links, to the outfall.",
+      "icon": "down",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last)}"
+    },
+    {
+      "id": "check-model",
+      "label": "Check\nModel",
+      "help": "Check the model for problems before running: orphan and dead-end nodes, adverse slopes, crowns above rims, missing outlets, parts that drain nowhere. They go on the map as Model Check.",
+      "icon": "message_log",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last)}"
+    },
+    {
+      "id": "update-lengths",
+      "label": "Update\nLengths",
+      "help": "Set conduit lengths from their lines on the map (the selected conduits, or all). Run saves them to the .inp.",
+      "icon": "measure",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last)}"
+    },
+    {
+      "id": "save-scenario",
+      "label": "Save\nScenario",
+      "help": "Save the model as it is now, with its latest results, as a named scenario to compare against.",
+      "icon": "save_as",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"name\": text}",
+      "form": [
+        {
+          "name": "name",
+          "label": "Scenario name",
+          "kind": "text",
+          "default": "Existing",
+          "required": true,
+          "help": "For example Existing, or Bigger C4."
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "label": "Compare",
+      "help": "Compare the latest results with a saved scenario's, on the model's layers: green where it's better or fixed, red where problems are new.",
+      "icon": "unique",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"scenario\"?: text (default: the last saved)}",
+      "form": [
+        {
+          "name": "scenario",
+          "label": "Compare with scenario (blank: the last saved)",
+          "kind": "text",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "style-results",
+      "label": "Style\nResults",
+      "help": "Colour SWMM result layers by status: red where nodes flood or links run over capacity, orange where they surcharge or run full.",
+      "icon": "symbology",
+      "params": "{\"layer\"?: a result layer's name (default: every SWMM result layer)}"
+    },
+    {
       "id": "about",
       "label": "About\nSWMM 6",
       "help": "The OpenSWMM engine in use, its compatibility with this plugin, updates and credits.",
@@ -108,13 +229,6 @@
           "help": "What to show."
         }
       ]
-    },
-    {
-      "id": "style-results",
-      "label": "Style\nResults",
-      "help": "Colour SWMM result layers by status: red where nodes flood or links run over capacity, orange where they surcharge or run full.",
-      "icon": "symbology",
-      "params": "{\"layer\"?: a result layer's name (default: every SWMM result layer)}"
     }
   ],
   "tools": [
@@ -394,22 +508,41 @@
         "items": [
           "add-model",
           "add-model-options",
-          "open-demo",
-          "tool:save-model"
+          "open-demo"
         ]
       },
       {
         "label": "Simulate",
         "items": [
-          "tool:run-model"
+          "run",
+          "refresh-results",
+          "load-results"
         ]
       },
       {
         "label": "Results",
         "items": [
           "style-results",
-          "tool:snapshot",
+          "animate",
+          "stop-animation",
+          "hgl-profile",
           "tool:time-series"
+        ]
+      },
+      {
+        "label": "Network",
+        "items": [
+          "trace-upstream",
+          "trace-downstream",
+          "check-model",
+          "update-lengths"
+        ]
+      },
+      {
+        "label": "Scenarios",
+        "items": [
+          "save-scenario",
+          "compare"
         ]
       },
       {

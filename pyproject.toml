@@ -12,3 +12,4 @@ select = ["E", "F", "W", "I", "B", "UP", "N"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/check_engine.py" = ["E402"]
+"plugin/swmm6/profile.py" = ["E501"]

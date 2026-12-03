@@ -28,7 +28,6 @@ def test_manifest_lists_what_main_handles():
 
     for t in MANIFEST["tools"]:
         assert t["id"] in ("open-model", "run-model", "save-model", "time-series", "snapshot")
-    assert set(COMMANDS) == {"add-model", "add-model-options", "open-demo", "about", "style-results"}
     assert set(main_commands()) == set(COMMANDS)
     assert main.PLUGIN_VERSION == MANIFEST["version"]
 
@@ -44,8 +43,9 @@ def main_commands():
 
 def test_open_demo_adds_layers_and_zooms():
     result, calls = call_plugin({"kind": "command", "id": "open-demo", "params": {}})
-    added = [c["params"]["name"] for c in calls if c["op"] == "host.addLayer"]
+    added = [c["params"]["name"] for c in calls if c["op"] == "gpkg.addLayer"]
     assert added == result["layers"] and "demo Nodes" in added
+    assert all(c["params"]["path"].endswith("demo.swmm6.gpkg") for c in calls if c["op"] == "gpkg.addLayer")
     assert any(c["op"] == "layer.zoomTo" for c in calls)
 
 
@@ -60,8 +60,10 @@ def test_open_model_works_out_the_coordinate_system(tmp_path):
     note = next(c["params"]["text"] for c in calls if c["op"] == "host.notify")
     assert "EPSG:2272" in note and "worked out automatically" in note
     assert "Philadelphia" in result["report"]
-    nodes = next(c["params"]["geojson"] for c in calls if c["op"] == "host.addLayer" and c["params"]["name"].endswith("Nodes"))
-    lon, lat = nodes["features"][0]["geometry"]["coordinates"]
+    from swmm6 import store
+
+    nodes = store.read_features(store.path_for(inp), "nodes")
+    lon, lat = nodes[0]["geometry"]["coordinates"]
     assert -75.21 < lon < -75.17 and 39.94 < lat < 39.97
     # The folder is remembered for the Open dialog.
     saved = next(c["params"]["values"] for c in calls if c["op"] == "host.setSettings")
@@ -77,7 +79,10 @@ def test_open_with_options_remembers_the_crs_beside_the_model(tmp_path):
     shutil.copy(DATA / "drexel" / "Drexel_Campus.inp", inp)
     _, calls = call_plugin({"kind": "command", "id": "add-model-options", "params": {"path": str(inp), "crs": "EPSG:2272", "remember": True}})
     assert inp.with_suffix(".prj").is_file()
-    # Opened again with nothing given, it's in EPSG:2272 because of the .prj.
+    # Opened again afresh with nothing given, it's in EPSG:2272 because of the .prj.
+    from swmm6 import store
+
+    store.path_for(inp).unlink()
     result, calls = call_plugin({"kind": "command", "id": "add-model", "params": {"path": str(inp)}})
     assert "site.prj" in result["report"]
 
@@ -240,3 +245,45 @@ def test_open_model_without_a_desktop_says_how_to_give_a_path():
             call_plugin({"kind": "command", "id": "add-model", "params": {}})
     finally:
         del os.environ["SWMM6_NO_DIALOG"]
+
+
+def _drexel(tmp_path):
+    import shutil
+
+    from conftest import DATA
+
+    inp = tmp_path / "Drexel_Campus.inp"
+    shutil.copy(DATA / "drexel" / "Drexel_Campus.inp", inp)
+    call_plugin({"kind": "command", "id": "add-model", "params": {"path": str(inp)}})
+    return inp
+
+
+def test_run_puts_results_into_the_open_layers(tmp_path):
+    inp = _drexel(tmp_path)
+    result, calls = call_plugin({"kind": "command", "id": "run", "params": {"model": str(inp)}})
+    assert result["state"] == "done" and "Simulated" in result["report"]
+    assert inp.with_suffix(".out").is_file()
+    assert not any(c["op"] in ("host.addLayer",) for c in calls), "results go into the model's own layers"
+    assert any(c["op"] in ("gpkg.addLayer", "layer.reloadData") for c in calls)
+
+
+def test_run_asks_for_unsaved_edits_to_be_saved_first(tmp_path):
+    inp = _drexel(tmp_path)
+    layers = [{"id": "9", "name": "Drexel_Campus Links", "raster": False, "visible": True, "geometry": "LineString", "features": 114, "fields": []}]
+    # Saving them is the user's (Edit › Save Edits): the plugin says so rather than saving.
+    with pytest.raises(PluginCallError, match="Save your edits first"):
+        call_plugin(
+            {"kind": "command", "id": "run", "params": {"model": str(inp)}},
+            answers={"host.layers": layers, "gpkg.pendingEdits": {"updates": 3, "inserts": 0, "deletes": 0}},
+        )
+
+
+def test_check_model_and_scenarios_by_command(tmp_path):
+    inp = _drexel(tmp_path)
+    result, _ = call_plugin({"kind": "command", "id": "check-model", "params": {"model": str(inp)}})
+    assert result["report"].startswith("Model check of Drexel_Campus.inp")
+    call_plugin({"kind": "command", "id": "run", "params": {"model": str(inp)}})
+    result, _ = call_plugin({"kind": "command", "id": "save-scenario", "params": {"model": str(inp), "name": "Existing"}})
+    assert (tmp_path / "Drexel_Campus scenarios" / "Existing.out").is_file()
+    result, _ = call_plugin({"kind": "command", "id": "compare", "params": {"model": str(inp), "scenario": "Existing"}})
+    assert "Against 'Existing'" in result["report"]

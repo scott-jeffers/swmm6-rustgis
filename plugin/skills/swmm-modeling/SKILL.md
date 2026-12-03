@@ -18,7 +18,16 @@ tools run through `gp.run` with the ids below; each takes a model or results fil
 | `plugin:swmm6/time-series` | A table of a variable over time | `results` (.out), `kind` (node, link, subcatchment, system), `names` (comma-separated; blank: the 5 largest peaks), `variable` |
 | `plugin:swmm6/snapshot` | Layers of every element's values at one time | `model`, `results` (blank: the .out beside the model), `when` (`peak`, an index, or `2026-06-01 00:30`) |
 
-Commands (these work on an empty map, where tools don't): `plugin:swmm6/add-model` with
+The live model (commands; they work on the model opened last, or the one `model` names):
+`plugin:swmm6/run` saves the map's edits to the .inp, runs it and puts the results into the
+model's own layers (`<model> Nodes`, `<model> Links`...: `status`, `peak_depth`, `peak_flow`,
+the engine's summary fields); `refresh-results`; `load-results` with `{"path": "x.out"}`;
+`animate` (time slider); `hgl-profile` (select one or two nodes first); `trace-upstream`
+and `trace-downstream` (select first); `check-model`; `update-lengths`; `save-scenario` with
+`{"name": "Existing"}`; `compare` with `{"scenario": "Existing"}`. Edits the user made must
+be saved by the user (Edit › Save Edits) before `run`; never try to save them yourself.
+
+Opening (these work on an empty map, where tools don't): `plugin:swmm6/add-model` with
 `{"path": "C:/Models/site.inp"}` adds a model's layers (without a path it shows the user the
 system's Open dialog, so always pass one from a script or the assistant);
 `plugin:swmm6/add-model-options` the same with `crs` and `remember` (save `<model>.prj`);

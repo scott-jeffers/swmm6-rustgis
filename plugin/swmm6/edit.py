@@ -31,6 +31,10 @@ class EditReport:
     untouched: dict[str, int] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
 
+    @property
+    def changed(self) -> bool:
+        return any(self.updated.values()) or any(self.added.values())
+
     def lines(self) -> list[str]:
         out = []
         for kind, n in self.updated.items():
@@ -101,18 +105,22 @@ def apply(
                 continue
             seen.add(name)
             try:
-                if m.has("node", name):
+                new = not m.has("node", name)
+                if not new:
                     node = m.element("node", name)
-                    rep.updated["node"] += 1
                 else:
                     node = m.add_node(name, p.get("type") or "JUNCTION")
                     rep.added["node"].append(name)
+                changed = False
                 pts = _points(f.get("geometry"))
                 if pts:
                     xy = place.to_model([pts[0]])[0]
                     if not _near([m.node_xy(name)], [xy]):
                         m.set_node_xy(name, *xy)
-                _set_attrs(m, node, p, attrs["node"], rep, f"node {name}")
+                        changed = True
+                changed |= _set_attrs(m, node, p, attrs["node"], rep, f"node {name}")
+                if changed and not new:
+                    rep.updated["node"] += 1
             except Exception as e:  # noqa: BLE001 - report and go on
                 rep.problems.append(f"Node {name}: {e}")
         rep.untouched["node"] = sum(1 for n in m.elements("node") if n.id not in seen)
@@ -127,12 +135,14 @@ def apply(
                 continue
             seen.add(name)
             try:
-                if m.has("link", name):
+                changed = False
+                new = not m.has("link", name)
+                if not new:
                     link = m.element("link", name)
-                    rep.updated["link"] += 1
                     a, b = p.get("from_node"), p.get("to_node")
                     if not _blank(a) and not _blank(b) and (a != link.from_node.id or b != link.to_node.id):
                         link.set_nodes(str(a), str(b))
+                        changed = True
                 else:
                     a, b = p.get("from_node"), p.get("to_node")
                     if _blank(a) or _blank(b):
@@ -147,9 +157,16 @@ def apply(
                     current = m.link_line(link) or []
                     if not _near(current[1:-1], inner):
                         m.set_link_vertices(name, inner)
+                        changed = True
                 if not _blank(p.get("xsect_shape")):
-                    m.set_xsect(link, p.get("xsect_shape"), p.get("xsect_geom1"), p.get("xsect_geom2"), p.get("xsect_geom3"), p.get("xsect_geom4"))
-                _set_attrs(m, link, p, attrs["link"], rep, f"link {name}")
+                    now = m.xsect(link)
+                    keys = ("xsect_shape", "xsect_geom1", "xsect_geom2", "xsect_geom3", "xsect_geom4")
+                    if any(not _blank(p.get(k)) and not _same(now.get(k), p.get(k)) for k in keys):
+                        m.set_xsect(link, *(p.get(k) for k in keys))
+                        changed = True
+                changed |= _set_attrs(m, link, p, attrs["link"], rep, f"link {name}")
+                if changed and not new:
+                    rep.updated["link"] += 1
             except Exception as e:  # noqa: BLE001
                 rep.problems.append(f"Link {name}: {e}")
         rep.untouched["link"] = sum(1 for x in m.elements("link") if x.id not in seen)
@@ -168,13 +185,16 @@ def apply(
                 continue
             try:
                 sub = m.element("subcatchment", name)
-                rep.updated["subcatchment"] += 1
+                changed = False
                 pts = _points(f.get("geometry"))
                 if len(pts) >= 3:
                     ring = place.to_model(pts)
                     if not _near(m.subcatchment_ring(sub) or [], ring):
                         m.set_subcatchment_ring(name, ring)
-                _set_attrs(m, sub, p, attrs["subcatchment"], rep, f"subcatchment {name}")
+                        changed = True
+                changed |= _set_attrs(m, sub, p, attrs["subcatchment"], rep, f"subcatchment {name}")
+                if changed:
+                    rep.updated["subcatchment"] += 1
             except Exception as e:  # noqa: BLE001
                 rep.problems.append(f"Subcatchment {name}: {e}")
         rep.untouched["subcatchment"] = sum(1 for x in m.elements("subcatchment") if x.id not in seen)
@@ -187,21 +207,26 @@ def apply(
                 continue
             try:
                 g = m.element("gage", name)
-                rep.updated["gage"] += 1
+                changed = False
                 pts = _points(f.get("geometry"))
                 if pts:
                     xy = place.to_model([pts[0]])[0]
                     if not _near([m.gage_xy(g)], [xy]):
                         m.set_gage_xy(name, *xy)
-                _set_attrs(m, g, p, attrs["gage"], rep, f"rain gage {name}")
+                        changed = True
+                changed |= _set_attrs(m, g, p, attrs["gage"], rep, f"rain gage {name}")
+                if changed:
+                    rep.updated["gage"] += 1
             except Exception as e:  # noqa: BLE001
                 rep.problems.append(f"Rain gage {name}: {e}")
     return rep
 
 
-def _set_attrs(m: engine.Model, element: Any, props: dict, writable: dict[str, engine.Attribute], rep: EditReport, what: str) -> None:
-    """Sets the writable attributes a feature carries, when they differ from the model's."""
+def _set_attrs(m: engine.Model, element: Any, props: dict, writable: dict[str, engine.Attribute], rep: EditReport, what: str) -> bool:
+    """Sets the writable attributes a feature carries, when they differ from the model's.
+    Returns whether any did."""
     current = m.read(element, list(writable.values()))
+    changed = False
     for name, v in props.items():
         a = writable.get(name)
         if a is None or _blank(v) or name not in current:
@@ -210,8 +235,10 @@ def _set_attrs(m: engine.Model, element: Any, props: dict, writable: dict[str, e
             continue
         try:
             m.write_attr(element, a, v)
+            changed = True
         except Exception as e:  # noqa: BLE001
             rep.problems.append(f"Couldn't set {name} of {what} to {v!r}: {e}")
+    return changed
 
 
 #: Geometry that moved less than this (in model units) is left as it was, so a model saved

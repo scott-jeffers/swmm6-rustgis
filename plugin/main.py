@@ -9,10 +9,10 @@ the modelling, in the background with progress and Cancel:
 - time-series: a variable over time, from a run's results;
 - snapshot: every element's values at one moment (the peak, by default).
 
-Commands, which work on an empty map: add-model (Open Model: the system's Open dialog, then
-the model's layers, its coordinate system worked out when it doesn't give one),
-add-model-options (the same with a coordinate system or place given), open-demo, about (the
-engine, its compatibility and updates) and style-results.
+Commands work on the live model: its layers are a GeoPackage beside the .inp
+(swmm6/store.py), which Run keeps in step with the .inp and the .out (swmm6/live.py,
+livecmds.py): open, run, load and refresh results, animate them, HGL profiles, tracing, model
+checks, lengths and scenarios. Opening works on an empty map, where tools don't.
 
 Everything that touches the engine is in swmm6/engine.py.
 """
@@ -25,6 +25,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import livecmds
 from rustgis_plugin import Request, ToolOutput, host, serve
 from swmm6 import edit, engine, layers, picker, results
 
@@ -50,6 +51,18 @@ def handle(req: Request) -> Any:
         "add-model": add_model,
         "add-model-options": add_model_options,
         "open-demo": open_demo,
+        "run": livecmds.run,
+        "refresh-results": livecmds.refresh,
+        "load-results": livecmds.load_results,
+        "animate": livecmds.animate,
+        "stop-animation": livecmds.stop_animation,
+        "trace-upstream": lambda r: livecmds.trace(r, downstream=False),
+        "trace-downstream": lambda r: livecmds.trace(r, downstream=True),
+        "check-model": livecmds.check_model,
+        "update-lengths": livecmds.update_lengths,
+        "hgl-profile": livecmds.hgl_profile,
+        "save-scenario": livecmds.save_scenario,
+        "compare": livecmds.compare,
         "about": about,
         "style-results": style_results,
     }
@@ -345,8 +358,8 @@ def add_model_options(req: Request) -> dict:
 
 
 def open_demo(req: Request) -> dict:
-    """The bundled Mill Creek demo."""
-    return open_on_map(req, DEMO)
+    """The bundled Mill Creek demo, copied where it can be edited and run."""
+    return livecmds.open_model(req, livecmds.demo_copy())
 
 
 def chosen_model(req: Request) -> Path | None:
@@ -354,7 +367,7 @@ def chosen_model(req: Request) -> Path | None:
     (None when that's cancelled)."""
     if str(req.params.get("path") or "").strip():
         return model_path(req, "path")
-    saved = settings()
+    saved = livecmds.settings()
     try:
         picked = picker.choose_file("Open a SWMM model", ["inp"], saved.get("folder"))
     except picker.NoDialogError as e:
@@ -369,68 +382,8 @@ def chosen_model(req: Request) -> Path | None:
 
 
 def open_on_map(req: Request, path: Path) -> dict:
-    crs_text = str(req.params.get("crs") or "").strip()
-    with engine.Model.open(path) as m:
-        place = layers.placement(m, crs_text, anchor(req), path)
-        net = layers.read_network(m, place)
-        msgs = describe(m, net, place.description)
-        extent = layers.model_points(m)
-    out = ToolOutput()
-    add_network(out, net, title(path))
-    added = []
-    for layer in out.to_dict()["layers"]:
-        host.add_layer(layer["name"], layer["geojson"])
-        added.append(layer["name"])
-    if added:
-        host.run("layer.zoomTo", {"layer": added})
-    notes = []
-    if crs_text and req.params.get("remember", False) and path != DEMO:
-        notes.append(remember_crs(path, place))
-    if place.local and len(extent) and max(max(abs(x), abs(y)) for x, y in extent) > 10000 and anchor(req) == (0.0, 0.0):
-        notes.append(
-            "Its coordinates look like a real map projection, but the model doesn't say which and none could be worked "
-            "out from the files beside it. Use SWMM › Open With Options to give its EPSG code (a US state plane in feet "
-            "such as EPSG:2272, or a UTM zone in metres), and tick Remember to have it opened that way from then on."
-        )
-    if path == DEMO:
-        notes.append("Run it with SWMM › Run SWMM Model (leave the model blank for the demo).")
-    else:
-        settings({"folder": str(path.parent), "last_model": str(path)})
-    if place.guessed:
-        where = f"Coordinate system {place.code or place.crs.name}, worked out automatically."
-    elif place.local:
-        where = "No coordinate system: drawn at the anchor point."
-    else:
-        where = f"Coordinate system {place.code or place.crs.name}."
-    host.notify(f"Opened {path.name}: {msgs[0]} {where}")
-    return {"layers": added, "report": "\n".join([f"Opened {path}", *msgs, *notes])}
-
-
-def remember_crs(path: Path, place: layers.Placement) -> str:
-    """Writes <model>.prj beside the model, so it opens in this coordinate system from now on
-    (and in every tool)."""
-    from pyproj.enums import WktVersion
-
-    prj = path.with_suffix(".prj")
-    try:
-        wkt = place.crs.to_wkt(WktVersion.WKT1_ESRI) or place.crs.to_wkt()
-    except Exception:  # noqa: BLE001 - not every CRS has an ESRI form
-        wkt = place.crs.to_wkt()
-    try:
-        prj.write_text(wkt, encoding="utf-8")
-    except OSError as e:
-        return f"Couldn't save {prj.name} beside the model ({e}): give the coordinate system again next time."
-    return f"Saved {prj.name} beside the model: it opens in {place.code or 'this coordinate system'} from now on, in every SWMM tool."
-
-
-def settings(values: dict | None = None) -> dict:
-    """The plugin's saved settings (commands only), after merging ``values`` into them."""
-    try:
-        if values is None:
-            return host.call("host.settings") or {}
-        return host.call("host.setSettings", {"values": values}) or {}
-    except Exception:  # noqa: BLE001 - an older RustGIS, or a host without settings
-        return {}
+    anchor(req)  # checks the anchor
+    return livecmds.open_model(req, path)
 
 
 def about(req: Request) -> dict:
@@ -540,17 +493,30 @@ def style_results(req: Request) -> dict:
     """Colours result layers by status: red where it floods or runs over capacity."""
     wanted = req.params.get("layer")
     styled = []
+    try:
+        styled += livecmds.style(livecmds.active(req))
+    except ValueError:
+        pass
     for layer in host.layers():
         fields = {f.get("name") for f in layer.get("fields") or []}
         name = layer.get("name")
-        if layer.get("raster") or not fields & {"status", "runoff_coeff"} or (wanted and name != wanted):
+        if layer.get("raster") or not fields & {"status", "runoff_coeff"} or (wanted and name != wanted) or name in styled:
             continue
         if "runoff_coeff" in fields:
-            host.run("layer.symbology", {"layer": name, "type": "graduated", "field": "runoff_coeff", "classes": 5})
-            host.run("layer.transparency", {"layer": name, "value": 40})
-            styled.append(name)
+            try:
+                host.run("layer.symbology", {"layer": name, "type": "graduated", "field": "runoff_coeff", "classes": 5})
+                host.run("layer.transparency", {"layer": name, "value": 40})
+                styled.append(name)
+            except Exception:  # noqa: BLE001 - no runoff coefficients (results loaded from an .out)
+                pass
             continue
-        kind = "link" if "max_full_flow" in fields else "node" if "flood_hours_flooded" in fields or "depth_maximum_depth" in fields else None
+        kind = (
+            "link"
+            if fields & {"max_full_flow", "from_node"}
+            else "node"
+            if fields & {"flood_hours_flooded", "depth_maximum_depth", "peak_depth", "invert_elev"}
+            else None
+        )
         if kind is None:
             continue
         colors = STATUS_COLORS[kind]
@@ -570,4 +536,8 @@ def style_results(req: Request) -> dict:
 
 
 if __name__ == "__main__":
+    import sys
+
+    if len(sys.argv) >= 4 and sys.argv[1] == "--worker" and sys.argv[2] == "run":
+        sys.exit(livecmds.worker(sys.argv[3], PLUGIN_VERSION))
     serve(handle)

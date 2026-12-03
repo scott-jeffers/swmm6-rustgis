@@ -2,6 +2,24 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.3.0 - 2026-12-03
+
+- **The model lives on the map.** Opening a model writes `<model>.swmm6.gpkg` beside it, and
+  its layers are that GeoPackage, edited in place. **Run** writes your saved edits into the
+  .inp (keeping `<model>.backup.inp`), runs the model and puts the results into the same
+  layers, styling kept: no more duplicate result layers, nothing to reload. A long run carries
+  on in the background (**Refresh Results**). **Load Results** reads any .out, SWMM 5's and
+  PCSWMM's included.
+- **Animate**: the results over time on RustGIS's time slider, a step per reporting time,
+  opened at the peak; export a GIF from Map › Time.
+- **HGL Profile**: a long-section between two nodes (or down to the outfall) with the
+  ground, pipes, peak HGL and the HGL at every reporting time, with Play.
+- **Network tools**: Trace Upstream (with drainage area), Trace Downstream, Check Model (a
+  dozen checks, on the map) and Update Lengths.
+- **Scenarios**: Save Scenario and Compare, which maps what got better, worse, fixed or new.
+- Results from an .out alone now include each subcatchment's runoff coefficient.
+- Saving edits only counts elements that actually changed.
+
 ## 0.2.1 - 2026-12-03
 
 - A model saved in Downloads (or the desktop, or any crowded folder) has its coordinate

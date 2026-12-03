@@ -42,6 +42,8 @@ def main() -> int:
         return 1
 
     work = Path(tempfile.mkdtemp(prefix="swmm6-smoke-"))
+    if args.png:
+        args.png.parent.mkdir(parents=True, exist_ok=True)
     os.environ["RUSTGIS_PLUGINS_DIR"] = str(work / "plugins")
     import rustgis  # after RUSTGIS_PLUGINS_DIR is set
 
@@ -82,6 +84,86 @@ def main() -> int:
     s.run(f"plugin:{pid}/add-model", path=str(drexel))
     w, so, e, n = extent("Drexel_Campus Nodes")
     assert -75.21 < w < e < -75.17 and 39.94 < so < n < 39.97, (w, so, e, n)
+    before = len(layer_names())
+
+    step("run: results into the same layers")
+    r = s.run(f"plugin:{pid}/run")
+    print("  ", r.get("report", "").replace("\n", " | ")[:300])
+    assert r.get("state") == "done", r
+    assert len(layer_names()) == before, "a run must not add layers"
+    fields = {f["name"] for f in s.run("layer.fields", layer="Drexel_Campus Nodes")}
+    assert {"status", "peak_depth", "depth_maximum_hgl"} <= fields, fields
+    assert drexel.with_suffix(".out").is_file()
+
+    step("save-scenario Existing")
+    print("  ", s.run(f"plugin:{pid}/save-scenario", name="Existing").get("report", "")[:200])
+
+    step("edit on the map, run again: the edit goes into the .inp")
+    s.run("edit.enable", on=True)
+    bigger = 'CASE WHEN "status" = \'Over capacity\' THEN "xsect_geom1" * 1.5 ELSE "xsect_geom1" END'
+    s.run("edit.calculateField", layer="Drexel_Campus Links", field="xsect_geom1", expression=bigger)
+    try:
+        s.run(f"plugin:{pid}/run")
+        raise AssertionError("Run must ask for unsaved edits to be saved first")
+    except rustgis.RustGISError as e:
+        assert "Save your edits first" in str(e), e
+    s.run("gpkg.saveEdits", layer="Drexel_Campus Links")  # the user's Save Edits
+    r = s.run(f"plugin:{pid}/run")
+    print("  ", r.get("report", "").replace("\n", " | ")[:300])
+    assert "Saved" in r.get("report", ""), r
+    assert (work / "Drexel_Campus.backup.inp").is_file()
+
+    step("compare with Existing")
+    r = s.run(f"plugin:{pid}/compare")
+    print("  ", r.get("report", "").replace("\n", " | ")[:300])
+    assert "cmp_change" in {f["name"] for f in s.run("layer.fields", layer="Drexel_Campus Nodes")}
+
+    step("trace upstream and downstream of the outfall's neighbour")
+    s.run("select.byAttributes", layer="Drexel_Campus Nodes", where="\"name\" = 'MH055'", mode="new")
+    r = s.run(f"plugin:{pid}/trace-downstream")
+    print("  ", r.get("report", "")[:200])
+    assert r["links"] > 5
+    s.run("select.byAttributes", layer="Drexel_Campus Nodes", where="\"name\" = 'OF1'", mode="new")
+    r = s.run(f"plugin:{pid}/trace-upstream")
+    print("  ", r.get("report", "").replace("\n", " | ")[:200])
+    assert r["nodes"] > 50
+
+    step("hgl-profile from MH055 to its outfall")
+    s.run("select.byAttributes", layer="Drexel_Campus Nodes", where="\"name\" = 'MH055'", mode="new")
+    r = s.run(f"plugin:{pid}/hgl-profile")
+    print("  ", r.get("report", "")[:200])
+    assert Path(r["path"]).is_file()
+
+    step("check-model")
+    r = s.run(f"plugin:{pid}/check-model")
+    print("  ", r.get("report", "").split("\n")[0])
+
+    step("update-lengths")
+    s.run("select.clear")
+    print("  ", s.run(f"plugin:{pid}/update-lengths").get("report", "")[:200])
+
+    step("load-results from the .out, refresh-results")
+    s.run(f"plugin:{pid}/load-results", path=str(drexel.with_suffix(".out")))
+    s.run(f"plugin:{pid}/refresh-results")
+
+    step("animate on the time slider")
+    r = s.run(f"plugin:{pid}/animate")
+    info = s.run("time.info")
+    print("  ", r.get("steps"), "steps;", info.get("date"), [x.get("shown") for x in info.get("layers", [])])
+    assert r.get("steps", 0) > 100 and all(x.get("shown") for x in info.get("layers", []))
+    if args.png:
+        s.run("layer.zoomTo", layer="Drexel_Campus Nodes Over Time")
+        s.run("share.exportMap", path=str(args.png.with_name("smoke-animate.png")), width=1200, height=900)
+    s.run(f"plugin:{pid}/stop-animation")
+    s.run(f"plugin:{pid}/style-results")
+    if args.png:
+        s.run("layer.zoomTo", layer="Drexel_Campus Nodes")
+        s.run("share.exportMap", path=str(args.png.with_name("smoke-live.png")), width=1200, height=900)
+
+    # The tools, for scripts and models, in a session of their own (their layers have the
+    # same names as the live ones).
+    s = rustgis.Session(plugins=True)
+    s.run("layer.addSample", name="cities")  # tools need a map with layers
 
     step("open-model, the tool")
     s.run_tool(f"plugin:{pid}/open-model", model=str(model))

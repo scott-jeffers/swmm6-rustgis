@@ -100,6 +100,9 @@ def main() -> int:
             if params not in ("{}", "") and ":" in params and "?" not in params:
                 print(f"   command {c['id']}: skipped (it needs parameters)")
                 continue
+            if "the model opened last" in params:
+                print(f"   command {c['id']}: skipped (it works on an open model: smoke_session.py runs it)")
+                continue
             if "Open dialog" in params:
                 # Without a path it shows the system's Open dialog: give it the demo's path.
                 r = run(args.cli, [f"{cid}=" + json.dumps({"path": str(ROOT / "plugin" / "data" / "demo.inp")})], plugins_dir)

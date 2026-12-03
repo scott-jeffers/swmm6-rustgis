@@ -18,8 +18,8 @@ tested on every desktop and shipped only when it passes (see
 
 ![The bundled Mill Creek demo after a run, drawn by RustGIS: flooding junctions and the over-capacity pipe in red, surcharged junctions and pipes flowing full in orange, subcatchments shaded by runoff coefficient](docs/demo-results.png)
 
-*The bundled Mill Creek demo after Run SWMM Model and Style Results. CI draws this map in
-RustGIS on every run.*
+*The bundled Mill Creek demo after a run and Style Results. CI draws this map in RustGIS on
+every release.*
 
 ## Install
 
@@ -45,38 +45,62 @@ for each new release.
 
 ## Quick start
 
-1. Open the **SWMM** tab and click **Try the Demo** to load the bundled Mill Creek demo: six
-   subcatchments, a storm sewer, a detention pond and one undersized pipe. (For your own
-   model, click **Open Model** and pick its .inp.)
-2. Click **Run SWMM Model** and leave the model blank to run the demo. The results come in
-   as new layers, with a run summary and the system time series.
-3. Click **Style Results**. Junctions J2 and J4 flood, so they turn red. So does pipe C4,
-   which runs at 173% of its full-flow capacity.
-4. Click any feature to see its results. The **Field Guide** table explains every field
-   and gives its units.
+1. Open the **SWMM** tab and click **Try the Demo**: the Mill Creek demo opens, a storm sewer
+   with a detention pond and one undersized pipe. For your own model, click **Open Model**
+   and pick its .inp.
+2. Click **Run**. The results go into the model's own layers, coloured: red where nodes flood
+   or pipes run over capacity, orange where they surcharge or run full.
+3. Click **Animate** and press Play on the time slider to watch the storm go through the
+   network. Select a flooding node and click **HGL Profile** for its long-section.
+4. To try a fix, click **Save Scenario** ("Existing"), make the pipe bigger in the Links
+   layer (`xsect_geom1`), save your edits (**Edit › Save Edits**), **Run** again, and click
+   **Compare**: what got better turns green.
 
-To try a fix, open the demo's **Links** layer and change C4's `xsect_geom1` (its diameter)
-from 0.6 to 0.9. Then run again with that layer as **Edited links layer**. J4 stops flooding.
+## How it works: the model lives on the map
+
+Opening a model writes `<model>.swmm6.gpkg` beside the .inp: a GeoPackage with a table for
+each layer, which RustGIS edits in place. That is what keeps the map, the .inp and the .out
+in step without reloading anything:
+
+- **Edit** the layers as you would any GeoPackage: move nodes, change a pipe's size or
+  roughness, redraw a subcatchment. Save your edits (**Edit › Save Edits**).
+- **Run** writes those edits into the .inp (keeping the previous version as
+  `<model>.backup.inp`), runs it with the OpenSWMM 6 engine, and writes the results into the
+  same rows: the engine's summary tables, the peak of every variable and when it happened,
+  and a `status`. The layers refresh with their styling kept. A run that takes more than a
+  minute or so carries on in the background: **Refresh Results** shows it when it's done.
+- **Load Results** reads any .out into the layers, including one written by SWMM 5 or
+  PCSWMM.
+- Opening the model again reopens the GeoPackage, with your edits and results in it, unless
+  the .inp was changed elsewhere since.
 
 ## What's in it
 
-The **SWMM** ribbon tab has these groups:
+The **SWMM** ribbon tab:
 
 | Group | Button | What it does |
 |---|---|---|
-| Model | **Open Model** | Opens your system's file dialog, then adds the .inp to the map as layers: Nodes, Links, Subcatchments, Subcatchment Outlets and Rain Gages. Each feature carries every attribute the engine lists. The coordinate system is worked out for you (below). Works on an empty map. |
-| Model | **Open With Options** | The same, with a coordinate system you give (remembered beside the model as a `.prj`), or a place for a model drawn on a blank canvas. |
+| Model | **Open Model** | Your system's file dialog, then the model on the map: Nodes, Links, Subcatchments, Subcatchment Outlets and Rain Gages, with every attribute the engine lists. The coordinate system is worked out for you (below). Works on an empty map. |
+| Model | **Open With Options** | The same with a coordinate system you give (remembered beside the model as a `.prj`), or a place for a model drawn on a blank canvas. |
 | Model | **Try the Demo** | The bundled Mill Creek demo. |
-| Model | **Save Layers to SWMM Model** | Writes edited layers into a .inp. Changes to geometry and attributes are saved, and new nodes and links are added. Everything else in the template is kept: time series, curves, controls, pollutants and options. |
-| Simulate | **Run SWMM Model** | Runs the model, optionally with edited layers in place of the model's own. The results layers carry peak depth and HGL, flooding hours and volume, surcharge, peak flow and velocity, max/full flow and depth, and a `status` field. The run adds a **Summary** table (continuity errors, mass balance, findings, engine warnings) and a **System Time Series** table. |
-| Results | **Style Results** | Colours result layers by `status`: red where nodes flood or links run over capacity, orange where they surcharge or run full. Subcatchments are shaded by runoff coefficient. |
-| Results | **SWMM Results Snapshot** | Every element's values at one reporting time: the peak by default, a time index, or a date-time. |
-| Results | **SWMM Time Series** | A table of one variable over time (depth, flow, runoff, flooding…) for chosen elements or the whole system. Leave the names blank to get the five largest peaks. |
-| Engine | **About SWMM 6** | Four tabs. **Engine** shows the engine version and capabilities. **Compatibility** checks the engine against what this plugin relies on. **Updates** checks PyPI for a newer engine. **Credits** lists the people behind it. |
+| Simulate | **Run** | Edits into the .inp, the simulation, the results into the layers. |
+| Simulate | **Refresh Results** | Shows a run that finished in the background. |
+| Simulate | **Load Results** | Any SWMM .out into the layers. |
+| Results | **Style Results** | Colours by `status`; subcatchments by runoff coefficient. |
+| Results | **Animate** / **Stop Animation** | The results over time on the time slider, one step per reporting time, opened at the peak: nodes by how full they are (flooding ones grow), links by how full they run. Map › Time exports a GIF. |
+| Results | **HGL Profile** | Select two nodes (or one, to go down to its outfall): a long-section of the ground, pipes, peak HGL and the HGL at every reporting time, with Play, in your browser. |
+| Results | **SWMM Time Series** | A table of one variable over time for chosen elements or the whole system. |
+| Network | **Trace Upstream** / **Trace Downstream** | Selects everything upstream (with its drainage area) or downstream (to the outfall) of the selected nodes or links. |
+| Network | **Check Model** | Problems to fix before running, on the map as **Model Check**: no outfall, orphan and dead-end nodes, parts that drain nowhere, adverse or flat slopes, crowns above rims, zero lengths or sizes, very short conduits, pipes smaller than the one upstream, lengths that differ from the map, missing subcatchment outlets. |
+| Network | **Update Lengths** | Conduit lengths from their lines on the map (the selected conduits, or all). |
+| Scenarios | **Save Scenario** | The model as it is now, with its results, under a name. |
+| Scenarios | **Compare** | The latest results against a scenario's, on the layers: Fixed and Better in green, Worse in orange, New problems in red, with the changes in `cmp_` fields. |
+| Engine | **About SWMM 6** | The engine in use, its compatibility with this plugin, updates and credits. |
 
-Every tool is also in the **Tools** pane, under **Plugins › SWMM 6**. Scripts can run
-them with `gp.run` (`plugin:swmm6/run-model` and so on), as can RustGIS models and the
-command line.
+The tools (**Open SWMM Model**, **Run SWMM Model**, **Save Layers to SWMM Model**, **SWMM
+Time Series**, **SWMM Results Snapshot**) are in the **Tools** pane under **Plugins › SWMM
+6**, for scripts (`gp.run`), RustGIS models and the command line. They work on files and
+add layers of their own.
 
 The plugin also gives the RustGIS **AI Assistant** a skill. You can ask it to "run the
 model and tell me where it floods" or "what if C4 were 900 mm?".
@@ -109,20 +133,21 @@ A model drawn on a blank canvas (EPA's examples, for instance) is placed at the 
 latitude you give, 0°, 0° by default. Distances and angles keep their true scale, and saving
 maps the coordinates back exactly.
 
-### Saving edits
+### Saving edits into the .inp
 
 Features are matched to model elements by `name`:
 
 - A feature whose name is already in the model updates that element's geometry and every
-  writable attribute that differs.
+  writable attribute that differs. Nothing else in the .inp changes: time series, curves,
+  controls, pollutants and options are kept.
 - A feature with a new name becomes a new node, or a new link between its `from_node` and
   `to_node`.
 - A model element with no feature is kept as it was.
 - Adding new subcatchments isn't supported yet. New subcatchment features are reported and
   skipped.
 
-Coordinates that haven't moved are left exactly as they were. The **Field Guide** says
-which fields are written back.
+Saving edits into the GeoPackage is yours to do (**Edit › Save Edits**): RustGIS doesn't let
+a plugin do it, and Run says so if there are edits still to save.
 
 ## Staying current with OpenSWMM
 
