@@ -46,6 +46,19 @@ def test_a_model_without_a_crs_is_placed_at_the_anchor(model):
     assert abs((min(lats) + max(lats)) / 2 - 35.0) < 0.01
 
 
+def test_the_middle_of_a_model_in_feet_lands_on_the_anchor():
+    # State-plane-sized coordinates in feet, no CRS: the middle must land on the anchor exactly.
+    from swmm6.geo import Placement
+
+    place = Placement.build("", "", "FEET", "US", (2685888.0, 237999.0), (-75.19, 39.956))
+    lon, lat = place.to_lonlat([(2685888.0, 237999.0)])[0]
+    assert lon == pytest.approx(-75.19, abs=1e-9) and lat == pytest.approx(39.956, abs=1e-9)
+    # 1000 ft east is about 305 m east.
+    lon2, _ = place.to_lonlat([(2686888.0, 237999.0)])[0]
+    assert (lon2 - lon) * 111320 * 0.7663 == pytest.approx(304.8, rel=0.01)
+    assert place.to_model([[lon, lat]])[0] == pytest.approx((2685888.0, 237999.0), abs=1e-6)
+
+
 def test_a_crs_given_wins(model):
     _, _, _, net, place = network(model("example1"), crs="EPSG:2272")
     assert not place.local and "2272" in place.description

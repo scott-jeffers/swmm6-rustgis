@@ -64,7 +64,9 @@ class Placement:
             units = "ft" if unit_system == "US" else "m"
         lon, lat = anchor
         x0, y0 = center or (0.0, 0.0)
-        proj = f"+proj=tmerc +lat_0={lat!r} +lon_0={lon!r} +k=1 +x_0={x0!r} +y_0={y0!r} +units={units} +ellps=WGS84 +no_defs +type=crs"
+        # PROJ takes the false easting and northing in metres whatever +units says.
+        metres = 0.3048 if units == "ft" else 1.0
+        proj = f"+proj=tmerc +lat_0={lat!r} +lon_0={lon!r} +k=1 +x_0={x0 * metres!r} +y_0={y0 * metres!r} +units={units} +ellps=WGS84 +no_defs +type=crs"
         crs = CRS.from_proj4(proj)
         where = f"{abs(lat):.5f}°{'N' if lat >= 0 else 'S'}, {abs(lon):.5f}°{'E' if lon >= 0 else 'W'}"
         return cls._of(crs, f"local drawing in {'feet' if units == 'ft' else 'metres'}, centred at {where} (the model has no CRS)", local=True)

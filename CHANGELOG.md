@@ -2,6 +2,12 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.1.2 - 2026-12-03
+
+- A model drawn in feet without a coordinate system now lands on the longitude and latitude
+  given for it. PROJ takes its false easting in metres, so models with large coordinates,
+  such as unlabelled state plane ones, were placed well away from the anchor.
+
 ## 0.1.1 - 2026-12-03
 
 - Run SWMM Model with edited layers now gives the same results as saving the edits and
