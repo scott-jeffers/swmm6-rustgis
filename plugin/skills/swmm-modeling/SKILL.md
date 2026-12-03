@@ -12,13 +12,17 @@ tools run through `gp.run` with the ids below; each takes a model or results fil
 
 | Tool | What it does | Key parameters |
 |---|---|---|
-| `plugin:swmm6/open-model` | Adds a .inp model as layers: `<model> Nodes`, `Links`, `Subcatchments`, `Subcatchment Outlets`, `Rain Gages`, plus `Options` and `Field Guide` tables | `model` (.inp path), `crs` (blank: the model's own), `anchor_lon`/`anchor_lat` (where to put a model with no CRS) |
+| `plugin:swmm6/open-model` | Adds a .inp model as layers: `<model> Nodes`, `Links`, `Subcatchments`, `Subcatchment Outlets`, `Rain Gages`, plus `Options` and `Field Guide` tables | `model` (.inp path), `crs` (blank: the model's own, else worked out from the files beside it), `anchor_lon`/`anchor_lat` (where to put a model with no CRS) |
 | `plugin:swmm6/run-model` | Runs the model and adds `<model> Results ...` layers with peak depths, flooding, surcharge, peak flows and a `status` field, plus `Results Summary` and `Results System Time Series` tables. Writes `<model>.rpt` and `<model>.out` beside the model | `model`, `save_files` (true), optional `nodes`, `links`, `subcatchments`: edited layers to run in place of the model's |
 | `plugin:swmm6/save-model` | Writes edited layers back into a .inp, keeping everything else the template has | `template` (the .inp the layers came from), `nodes`, `links`, `subcatchments`, `gages` (layer names), `output` (blank: `<template>_edited.inp`) |
 | `plugin:swmm6/time-series` | A table of a variable over time | `results` (.out), `kind` (node, link, subcatchment, system), `names` (comma-separated; blank: the 5 largest peaks), `variable` |
 | `plugin:swmm6/snapshot` | Layers of every element's values at one time | `model`, `results` (blank: the .out beside the model), `when` (`peak`, an index, or `2026-06-01 00:30`) |
 
-Commands: `plugin:swmm6/style-results` colours result layers by `status` (red: flooding or
+Commands (these work on an empty map, where tools don't): `plugin:swmm6/add-model` with
+`{"path": "C:/Models/site.inp"}` adds a model's layers (without a path it shows the user the
+system's Open dialog, so always pass one from a script or the assistant);
+`plugin:swmm6/add-model-options` the same with `crs` and `remember` (save `<model>.prj`);
+`plugin:swmm6/open-demo` the bundled demo; `plugin:swmm6/style-results` colours result layers by `status` (red: flooding or
 over capacity; orange: surcharged or full); `plugin:swmm6/about` with `{"part": "Engine" |
 "Compatibility" | "Updates" | "Credits"}`.
 
@@ -41,8 +45,11 @@ over capacity; orange: surcharged or full); `plugin:swmm6/about` with `{"part": 
   run-model with `links` set to that layer, and compare `status` before and after.
 - "Chart the hydrograph at J4": time-series with `kind` node, `names` J4, `variable`
   total_inflow (or depth), on the `.out` beside the model.
-- A model without a CRS lands at 0°, 0°: ask the user for its EPSG code (for example
-  EPSG:2272 for Pennsylvania South state plane, feet) and pass it as `crs` to every tool, the
-  same each time, so saved edits go back to the right coordinates.
+- A model without a CRS has one worked out from the files kept with it (a .prj, a project
+  JSON, GeoJSON layers beside it, places its title names); the open message says which and
+  why. When nothing gives it away the model lands at 0°, 0°: ask the user for its EPSG code
+  (for example EPSG:2272 for Pennsylvania South state plane, feet) and run
+  `add-model-options` with `crs` and `remember: true`, which saves `<model>.prj` so every
+  tool uses it from then on.
 
 Say which engine version ran (the Summary table's Engine row) when reporting results.

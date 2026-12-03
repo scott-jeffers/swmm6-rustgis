@@ -17,9 +17,10 @@ field. Results, when there are any, are added by ``results.attach``.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
-from . import engine
+from . import crs_detect, engine
 from .geo import Placement, center_of
 
 #: Fields every layer has before the engine's attributes, by kind.
@@ -49,9 +50,19 @@ def model_points(m: engine.Model) -> list[tuple[float, float]]:
     return pts
 
 
-def placement(m: engine.Model, crs_text: str, anchor: tuple[float, float]) -> Placement:
-    """Where this model goes on the map (see geo.Placement)."""
-    return Placement.build(crs_text, m.crs, m.map_units, m.unit_system, center_of(model_points(m), m.map_dimensions), anchor)
+def placement(m: engine.Model, crs_text: str, anchor: tuple[float, float], path: Path | None = None) -> Placement:
+    """Where this model goes on the map (see geo.Placement). A model that doesn't say which
+    coordinate system it's in, opened without one or an anchor, has it worked out from the
+    files kept with it (see crs_detect)."""
+    pts = model_points(m)
+    guess = None
+    needs = not (crs_text or "").strip() and not m.crs and m.map_units != "DEGREES" and anchor == (0.0, 0.0)
+    if needs:
+        units = {"FEET": "ft", "METERS": "m"}.get(m.map_units)
+        dims = m.map_dimensions
+        evidence = pts or ([(dims[0], dims[1]), (dims[2], dims[3])] if dims else [])
+        guess = crs_detect.detect(path, evidence, units)
+    return Placement.build(crs_text, m.crs, m.map_units, m.unit_system, center_of(pts, m.map_dimensions), anchor, guess)
 
 
 class Network:

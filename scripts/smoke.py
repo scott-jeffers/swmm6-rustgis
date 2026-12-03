@@ -100,7 +100,11 @@ def main() -> int:
             if params not in ("{}", "") and ":" in params and "?" not in params:
                 print(f"   command {c['id']}: skipped (it needs parameters)")
                 continue
-            r = run(args.cli, [cid], plugins_dir)
+            if "Open dialog" in params:
+                # Without a path it shows the system's Open dialog: give it the demo's path.
+                r = run(args.cli, [f"{cid}=" + json.dumps({"path": str(ROOT / "plugin" / "data" / "demo.inp")})], plugins_dir)
+            else:
+                r = run(args.cli, [cid], plugins_dir)
             if r.returncode == 0:
                 print(f"   command {c['id']}: ok")
             else:

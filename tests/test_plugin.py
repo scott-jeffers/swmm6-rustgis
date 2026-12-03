@@ -28,15 +28,68 @@ def test_manifest_lists_what_main_handles():
 
     for t in MANIFEST["tools"]:
         assert t["id"] in ("open-model", "run-model", "save-model", "time-series", "snapshot")
-    assert set(COMMANDS) == {"add-model", "about", "style-results"}
+    assert set(COMMANDS) == {"add-model", "add-model-options", "open-demo", "about", "style-results"}
+    assert set(main_commands()) == set(COMMANDS)
     assert main.PLUGIN_VERSION == MANIFEST["version"]
 
 
-def test_add_model_command_adds_layers_and_zooms():
-    result, calls = call_plugin({"kind": "command", "id": "add-model", "params": {}})
+def main_commands():
+    import inspect
+
+    import main
+
+    src = inspect.getsource(main.handle)
+    return [c for c in COMMANDS if f'"{c}"' in src]
+
+
+def test_open_demo_adds_layers_and_zooms():
+    result, calls = call_plugin({"kind": "command", "id": "open-demo", "params": {}})
     added = [c["params"]["name"] for c in calls if c["op"] == "host.addLayer"]
     assert added == result["layers"] and "demo Nodes" in added
     assert any(c["op"] == "layer.zoomTo" for c in calls)
+
+
+def test_open_model_works_out_the_coordinate_system(tmp_path):
+    import shutil
+
+    from conftest import DATA
+
+    inp = tmp_path / "Drexel_Campus.inp"
+    shutil.copy(DATA / "drexel" / "Drexel_Campus.inp", inp)
+    result, calls = call_plugin({"kind": "command", "id": "add-model", "params": {"path": str(inp)}})
+    note = next(c["params"]["text"] for c in calls if c["op"] == "host.notify")
+    assert "EPSG:2272" in note and "worked out automatically" in note
+    assert "Philadelphia" in result["report"]
+    nodes = next(c["params"]["geojson"] for c in calls if c["op"] == "host.addLayer" and c["params"]["name"].endswith("Nodes"))
+    lon, lat = nodes["features"][0]["geometry"]["coordinates"]
+    assert -75.21 < lon < -75.17 and 39.94 < lat < 39.97
+    # The folder is remembered for the Open dialog.
+    saved = next(c["params"]["values"] for c in calls if c["op"] == "host.setSettings")
+    assert saved["folder"] == str(tmp_path)
+
+
+def test_open_with_options_remembers_the_crs_beside_the_model(tmp_path):
+    import shutil
+
+    from conftest import DATA
+
+    inp = tmp_path / "site.inp"
+    shutil.copy(DATA / "drexel" / "Drexel_Campus.inp", inp)
+    _, calls = call_plugin({"kind": "command", "id": "add-model-options", "params": {"path": str(inp), "crs": "EPSG:2272", "remember": True}})
+    assert inp.with_suffix(".prj").is_file()
+    # Opened again with nothing given, it's in EPSG:2272 because of the .prj.
+    result, calls = call_plugin({"kind": "command", "id": "add-model", "params": {"path": str(inp)}})
+    assert "site.prj" in result["report"]
+
+
+def test_open_model_explains_a_model_it_cant_place(tmp_path):
+    from conftest import DATA
+
+    inp = tmp_path / "site.inp"
+    text = (DATA / "drexel" / "Drexel_Campus.inp").read_text(encoding="utf-8")
+    inp.write_text("[TITLE]\nA campus\n\n[OPTIONS]" + text.split("[OPTIONS]", 1)[1], encoding="utf-8")
+    result, _ = call_plugin({"kind": "command", "id": "add-model", "params": {"path": str(inp)}})
+    assert "Open With Options" in result["report"]
 
 
 def test_open_the_demo_with_defaults():
@@ -169,10 +222,21 @@ def test_protocol_is_plain_ascii_whatever_the_system_encoding():
     from fake_rustgis import PLUGIN
 
     env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
-    request = json.dumps({"abi": 1, "kind": "command", "id": "add-model", "params": {}, "lang": "en"})
+    request = json.dumps({"abi": 1, "kind": "command", "id": "open-demo", "params": {}, "lang": "en"})
     replies = "\n".join([request] + ['{"ok":{}}'] * 12) + "\n"
     out = subprocess.run([sys.executable, "main.py"], cwd=PLUGIN, input=replies.encode(), capture_output=True, env=env, timeout=120).stdout
     lines = out.splitlines()
     assert lines and all(line.isascii() for line in lines)
     assert any(b'"host.notify"' in line for line in lines)
     assert json.loads(lines[-1])["ok"]["layers"]
+
+
+def test_open_model_without_a_desktop_says_how_to_give_a_path():
+    import os
+
+    os.environ["SWMM6_NO_DIALOG"] = "1"
+    try:
+        with pytest.raises(PluginCallError, match="Open With Options"):
+            call_plugin({"kind": "command", "id": "add-model", "params": {}})
+    finally:
+        del os.environ["SWMM6_NO_DIALOG"]

@@ -70,11 +70,18 @@ def main() -> int:
     def extent(name: str) -> list[float]:
         return next(x["extent"] for x in s.run("info.project")["layers"] if x["name"] == name)
 
-    step("add-model on an empty map (the bundled demo)")
-    print("  ", s.run(f"plugin:{pid}/add-model").get("layers"))
+    step("open-demo on an empty map")
+    print("  ", s.run(f"plugin:{pid}/open-demo").get("layers"))
     assert "demo Nodes" in layer_names(), layer_names()
     w, so, e, n = extent("demo Nodes")
     assert -75.01 < w < e < -74.99 and 40.64 < so < n < 40.66, (w, so, e, n)
+
+    step("add-model with a path (no dialog), its coordinate system worked out")
+    drexel = work / "Drexel_Campus.inp"
+    shutil.copy(ROOT / "tests" / "data" / "drexel" / "Drexel_Campus.inp", drexel)
+    s.run(f"plugin:{pid}/add-model", path=str(drexel))
+    w, so, e, n = extent("Drexel_Campus Nodes")
+    assert -75.21 < w < e < -75.17 and 39.94 < so < n < 39.97, (w, so, e, n)
 
     step("open-model, the tool")
     s.run_tool(f"plugin:{pid}/open-model", model=str(model))

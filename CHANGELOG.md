@@ -2,6 +2,22 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.2.0 - 2026-12-03
+
+- **Open Model opens your system's file dialog.** No more typing paths: pick the .inp and its
+  layers go on the map, on an empty map too. The dialog starts in the folder you used last.
+- **The coordinate system is worked out for you.** A model that doesn't say which coordinate
+  system it's drawn in (most SWMM 5 models) has it worked out from the evidence kept with it:
+  a `.prj`, a project file naming it, GeoJSON layers in its folder, places named in its title
+  or folder. A coordinate system is only taken when the model lands inside its area, and the
+  status bar and report say which was used and why. The Drexel campus example opens in
+  EPSG:2272 by itself. Every tool (run, save, snapshot) works it out the same way.
+- **Open With Options** gives a coordinate system by hand and remembers it beside the model
+  (`<model>.prj`), or places a model drawn on a blank canvas.
+- **Try the Demo** opens the bundled Mill Creek demo.
+- The SWMM tab's buttons have their own icons.
+- The Windows hang and feet-anchor fixes from 0.1.2 (below), which wasn't released on its own.
+
 ## 0.1.2 - 2026-12-03
 
 - Fixes commands hanging on Windows ("Running…" forever). Python wrote messages to RustGIS in

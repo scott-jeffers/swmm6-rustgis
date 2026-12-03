@@ -6,6 +6,7 @@ reads layers in longitude and latitude, so every coordinate goes through a ``Pla
 
 - the CRS asked for in the tool, else the model's own ``[OPTIONS] CRS``: a real projection,
   transformed exactly with pyproj, both ways;
+- else the CRS worked out from the files kept with the model (``crs_detect``);
 - else a *local* placement: the model's drawing is laid on a small transverse Mercator
   projection centred on an anchor (longitude/latitude, 0/0 by default), in the model's map
   units. It keeps every distance and angle of the drawing, and it is exactly invertible, so
@@ -18,6 +19,8 @@ from dataclasses import dataclass
 
 from pyproj import CRS, Transformer
 from pyproj.exceptions import CRSError
+
+from .crs_detect import Guess, describe
 
 WGS84 = CRS.from_epsg(4326)
 
@@ -34,10 +37,24 @@ class Placement:
     local: bool
     _fwd: Transformer
     _inv: Transformer
+    guessed: bool = False
+
+    @property
+    def code(self) -> str:
+        """EPSG:xxxx, or "" for a CRS without a code."""
+        c = self.crs.to_epsg()
+        return f"EPSG:{c}" if c else ""
 
     @classmethod
     def build(
-        cls, crs_text: str, model_crs: str, map_units: str, unit_system: str, center: tuple[float, float] | None, anchor: tuple[float, float]
+        cls,
+        crs_text: str,
+        model_crs: str,
+        map_units: str,
+        unit_system: str,
+        center: tuple[float, float] | None,
+        anchor: tuple[float, float],
+        guess: Guess | None = None,
     ) -> Placement:
         """The placement for a model.
 
@@ -49,6 +66,8 @@ class Placement:
             center: The middle of the model's drawing, which a local placement puts at the
                 anchor.
             anchor: Longitude and latitude for a local placement.
+            guess: The CRS worked out for a model without one (crs_detect.detect), used
+                unless an anchor is given.
 
         Raises:
             ValueError: The CRS given can't be read.
@@ -60,6 +79,8 @@ class Placement:
         units = UNITS.get((map_units or "").upper())
         if (map_units or "").upper() == "DEGREES":
             return cls._of(WGS84, "longitude/latitude (the model's map units are degrees)", local=False)
+        if guess is not None and anchor == (0.0, 0.0):
+            return cls._of(guess.crs, describe(guess), local=False, guessed=True)
         if units is None:
             units = "ft" if unit_system == "US" else "m"
         lon, lat = anchor
@@ -72,10 +93,10 @@ class Placement:
         return cls._of(crs, f"local drawing in {'feet' if units == 'ft' else 'metres'}, centred at {where} (the model has no CRS)", local=True)
 
     @classmethod
-    def _of(cls, crs: CRS, description: str, local: bool) -> Placement:
+    def _of(cls, crs: CRS, description: str, local: bool, guessed: bool = False) -> Placement:
         fwd = Transformer.from_crs(crs, WGS84, always_xy=True)
         inv = Transformer.from_crs(WGS84, crs, always_xy=True)
-        return cls(crs, description, local, fwd, inv)
+        return cls(crs, description, local, fwd, inv, guessed)
 
     def to_lonlat(self, pts: list[tuple[float, float]]) -> list[list[float]]:
         """Model coordinates to [lon, lat] pairs."""

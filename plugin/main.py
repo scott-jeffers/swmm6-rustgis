@@ -9,7 +9,10 @@ the modelling, in the background with progress and Cancel:
 - time-series: a variable over time, from a run's results;
 - snapshot: every element's values at one moment (the peak, by default).
 
-Commands: about (the engine, its compatibility and updates) and style-results.
+Commands, which work on an empty map: add-model (Open Model: the system's Open dialog, then
+the model's layers, its coordinate system worked out when it doesn't give one),
+add-model-options (the same with a coordinate system or place given), open-demo, about (the
+engine, its compatibility and updates) and style-results.
 
 Everything that touches the engine is in swmm6/engine.py.
 """
@@ -23,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from rustgis_plugin import Request, ToolOutput, host, serve
-from swmm6 import edit, engine, layers, results
+from swmm6 import edit, engine, layers, picker, results
 
 HERE = Path(__file__).resolve().parent
 MANIFEST = json.loads((HERE / "plugin.json").read_text(encoding="utf-8"))
@@ -43,7 +46,13 @@ def handle(req: Request) -> Any:
         "time-series": time_series,
         "snapshot": snapshot,
     }
-    commands = {"add-model": add_model, "about": about, "style-results": style_results}
+    commands = {
+        "add-model": add_model,
+        "add-model-options": add_model_options,
+        "open-demo": open_demo,
+        "about": about,
+        "style-results": style_results,
+    }
     table = tools if req.kind == "tool" else commands
     if req.id not in table:
         raise ValueError(f"SWMM 6 has no {req.kind} '{req.id}'")
@@ -146,7 +155,7 @@ def open_model(req: Request) -> ToolOutput:
     path = model_path(req, demo=True)
     host.progress(f"Reading {path.name}")
     with engine.Model.open(path) as m:
-        place = layers.placement(m, str(req.params.get("crs") or ""), anchor(req))
+        place = layers.placement(m, str(req.params.get("crs") or ""), anchor(req), path)
         net = layers.read_network(m, place)
         out = ToolOutput()
         add_network(out, net, title(path))
@@ -169,7 +178,7 @@ def run_model(req: Request) -> ToolOutput:
         with engine.Model.open(path, rpt, outf) as m:
             if m.errors:
                 raise ValueError(f"{path.name} has input errors: " + " | ".join(m.errors[:10]))
-            place = layers.placement(m, str(req.params.get("crs") or ""), anchor(req))
+            place = layers.placement(m, str(req.params.get("crs") or ""), anchor(req), path)
             report = None
             ignored: list[str] = []
             if edited:
@@ -250,7 +259,7 @@ def save_model(req: Request) -> ToolOutput:
         raise ValueError("Choose at least one layer to save")
     host.progress(f"Applying the layers to {template.name}")
     with engine.Model.open(template) as m:
-        place = layers.placement(m, str(req.params.get("crs") or ""), anchor(req))
+        place = layers.placement(m, str(req.params.get("crs") or ""), anchor(req), template)
         report = edit.apply(m, place, given["nodes"], given["links"], given["subcatchments"], given["gages"])
         m.write(target)
     out = ToolOutput()
@@ -295,7 +304,7 @@ def snapshot(req: Request) -> ToolOutput:
         raise ValueError(f"No results at {outf}: run the model with 'Keep the report and results files' first")
     when, values, index = results.snapshot(str(outf), str(req.params.get("when") or "peak"))
     with engine.Model.open(path) as m:
-        place = layers.placement(m, str(req.params.get("crs") or ""), anchor(req))
+        place = layers.placement(m, str(req.params.get("crs") or ""), anchor(req), path)
         net = layers.read_network(m, place)
     out = ToolOutput()
     prefix = f"{title(path)} at {when}"
@@ -320,13 +329,52 @@ def snapshot(req: Request) -> ToolOutput:
 
 
 def add_model(req: Request) -> dict:
-    """Open SWMM Model as a command: the same layers, added with host requests, so it works on
-    an empty map (RustGIS runs tools only on a map with layers)."""
-    path = model_path(req, "path", demo=True)
+    """Open Model: the system's Open dialog (or the ``path`` given), then the model's layers,
+    added with host requests so it works on an empty map (RustGIS runs tools only on a map
+    with layers). The coordinate system is the model's own, or worked out (crs_detect)."""
+    path = chosen_model(req)
+    if path is None:
+        host.notify("Open Model: no model chosen.")
+        return {"report": "No model chosen."}
+    return open_on_map(req, path)
+
+
+def add_model_options(req: Request) -> dict:
+    """Open With Options: Open Model with a coordinate system or a place given."""
+    return add_model(req)
+
+
+def open_demo(req: Request) -> dict:
+    """The bundled Mill Creek demo."""
+    return open_on_map(req, DEMO)
+
+
+def chosen_model(req: Request) -> Path | None:
+    """The model a command opens: its ``path``, else the one picked in the Open dialog
+    (None when that's cancelled)."""
+    if str(req.params.get("path") or "").strip():
+        return model_path(req, "path")
+    saved = settings()
+    try:
+        picked = picker.choose_file("Open a SWMM model", ["inp"], saved.get("folder"))
+    except picker.NoDialogError as e:
+        raise ValueError(f"There's no Open dialog here ({e}): give the model's path in SWMM › Open With Options") from e
+    except TimeoutError as e:
+        raise ValueError(f"{e}: RustGIS gives a command 2 minutes. Click Open Model again.") from e
+    if picked is None:
+        return None
+    if picked.suffix.lower() != ".inp" or not picked.is_file():
+        raise ValueError(f"{picked.name} isn't a SWMM model (.inp)")
+    return picked
+
+
+def open_on_map(req: Request, path: Path) -> dict:
+    crs_text = str(req.params.get("crs") or "").strip()
     with engine.Model.open(path) as m:
-        place = layers.placement(m, str(req.params.get("crs") or ""), anchor(req))
+        place = layers.placement(m, crs_text, anchor(req), path)
         net = layers.read_network(m, place)
         msgs = describe(m, net, place.description)
+        extent = layers.model_points(m)
     out = ToolOutput()
     add_network(out, net, title(path))
     added = []
@@ -335,9 +383,54 @@ def add_model(req: Request) -> dict:
         added.append(layer["name"])
     if added:
         host.run("layer.zoomTo", {"layer": added})
-    note = "" if path != DEMO else " Run it with SWMM › Run SWMM Model (leave the model blank for the demo)."
-    host.notify(f"Opened {path.name}: " + " ".join(msgs[:2]) + note)
-    return {"layers": added, "report": "\n".join([f"Opened {path}", *msgs])}
+    notes = []
+    if crs_text and req.params.get("remember", False) and path != DEMO:
+        notes.append(remember_crs(path, place))
+    if place.local and len(extent) and max(max(abs(x), abs(y)) for x, y in extent) > 10000 and anchor(req) == (0.0, 0.0):
+        notes.append(
+            "Its coordinates look like a real map projection, but the model doesn't say which and none could be worked "
+            "out from the files beside it. Use SWMM › Open With Options to give its EPSG code (a US state plane in feet "
+            "such as EPSG:2272, or a UTM zone in metres), and tick Remember to have it opened that way from then on."
+        )
+    if path == DEMO:
+        notes.append("Run it with SWMM › Run SWMM Model (leave the model blank for the demo).")
+    else:
+        settings({"folder": str(path.parent), "last_model": str(path)})
+    if place.guessed:
+        where = f"Coordinate system {place.code or place.crs.name}, worked out automatically."
+    elif place.local:
+        where = "No coordinate system: drawn at the anchor point."
+    else:
+        where = f"Coordinate system {place.code or place.crs.name}."
+    host.notify(f"Opened {path.name}: {msgs[0]} {where}")
+    return {"layers": added, "report": "\n".join([f"Opened {path}", *msgs, *notes])}
+
+
+def remember_crs(path: Path, place: layers.Placement) -> str:
+    """Writes <model>.prj beside the model, so it opens in this coordinate system from now on
+    (and in every tool)."""
+    from pyproj.enums import WktVersion
+
+    prj = path.with_suffix(".prj")
+    try:
+        wkt = place.crs.to_wkt(WktVersion.WKT1_ESRI) or place.crs.to_wkt()
+    except Exception:  # noqa: BLE001 - not every CRS has an ESRI form
+        wkt = place.crs.to_wkt()
+    try:
+        prj.write_text(wkt, encoding="utf-8")
+    except OSError as e:
+        return f"Couldn't save {prj.name} beside the model ({e}): give the coordinate system again next time."
+    return f"Saved {prj.name} beside the model: it opens in {place.code or 'this coordinate system'} from now on, in every SWMM tool."
+
+
+def settings(values: dict | None = None) -> dict:
+    """The plugin's saved settings (commands only), after merging ``values`` into them."""
+    try:
+        if values is None:
+            return host.call("host.settings") or {}
+        return host.call("host.setSettings", {"values": values}) or {}
+    except Exception:  # noqa: BLE001 - an older RustGIS, or a host without settings
+        return {}
 
 
 def about(req: Request) -> dict:

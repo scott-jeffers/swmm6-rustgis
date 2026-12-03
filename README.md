@@ -45,9 +45,9 @@ for each new release.
 
 ## Quick start
 
-1. Open the **SWMM** tab and click **Open Model**. Leave the path blank to load the bundled
-   Mill Creek demo: six subcatchments, a storm sewer, a detention pond and one undersized
-   pipe.
+1. Open the **SWMM** tab and click **Try the Demo** to load the bundled Mill Creek demo: six
+   subcatchments, a storm sewer, a detention pond and one undersized pipe. (For your own
+   model, click **Open Model** and pick its .inp.)
 2. Click **Run SWMM Model** and leave the model blank to run the demo. The results come in
    as new layers, with a run summary and the system time series.
 3. Click **Style Results**. Junctions J2 and J4 flood, so they turn red. So does pipe C4,
@@ -64,7 +64,9 @@ The **SWMM** ribbon tab has these groups:
 
 | Group | Button | What it does |
 |---|---|---|
-| Model | **Open Model** | Adds a .inp to the map as layers: Nodes, Links, Subcatchments, Subcatchment Outlets and Rain Gages. Each feature carries every attribute the engine lists. Leave the path blank for the demo. |
+| Model | **Open Model** | Opens your system's file dialog, then adds the .inp to the map as layers: Nodes, Links, Subcatchments, Subcatchment Outlets and Rain Gages. Each feature carries every attribute the engine lists. The coordinate system is worked out for you (below). Works on an empty map. |
+| Model | **Open With Options** | The same, with a coordinate system you give (remembered beside the model as a `.prj`), or a place for a model drawn on a blank canvas. |
+| Model | **Try the Demo** | The bundled Mill Creek demo. |
 | Model | **Save Layers to SWMM Model** | Writes edited layers into a .inp. Changes to geometry and attributes are saved, and new nodes and links are added. Everything else in the template is kept: time series, curves, controls, pollutants and options. |
 | Simulate | **Run SWMM Model** | Runs the model, optionally with edited layers in place of the model's own. The results layers carry peak depth and HGL, flooding hours and volume, surcharge, peak flow and velocity, max/full flow and depth, and a `status` field. The run adds a **Summary** table (continuity errors, mass balance, findings, engine warnings) and a **System Time Series** table. |
 | Results | **Style Results** | Colours result layers by `status`: red where nodes flood or links run over capacity, orange where they surcharge or run full. Subcatchments are shaded by runoff coefficient. |
@@ -81,13 +83,31 @@ model and tell me where it floods" or "what if C4 were 900 mm?".
 
 ### Where your model lands on the map
 
-- A model whose `[OPTIONS]` has a `CRS` (EPSG:32618, say) is reprojected exactly, using
-  pyproj.
-- A model without one (EPA's examples, for instance) is drawn at the anchor longitude and
-  latitude you give, 0°, 0° by default. Distances and angles keep their true scale, and
-  saving maps the coordinates back exactly. If you know the model's coordinate system,
-  enter its EPSG code in **Coordinate system** to put it in its real place. Use the same
-  setting each time you open, run and save that model.
+Most SWMM models don't say which coordinate system they're drawn in: SWMM 5 has nowhere to
+put it. A state plane coordinate in feet falls inside the areas of over a hundred coordinate
+systems, so the numbers alone can't tell. The plugin works it out from evidence, as you
+would, and takes a coordinate system only when the model's coordinates land inside its area
+(and on top of the GIS data kept with it, when there is some):
+
+1. the model's own `[OPTIONS] CRS` (SWMM 6), or the one you give;
+2. coordinates that are already longitudes and latitudes;
+3. a `<model>.prj` beside the model;
+4. a coordinate system named in the files kept with it: a project or sidecar JSON
+   (`"crs": "EPSG:2272"`), another `.prj`, a GeoJSON `crs`;
+5. GeoJSON layers in longitude and latitude in the model's folder: the coordinate system that
+   puts the model on top of them;
+6. places named in the model's title and notes, or its folder's name, matched against the
+   areas of use in the EPSG registry. "Philadelphia" is a county in Pennsylvania South's, so
+   a Philadelphia model drawn in state plane feet opens in EPSG:2272.
+
+The status bar and the run report say which coordinate system was used and why, and any
+others that would also fit. If nothing gives it away, **Open Model** says so: give the EPSG
+code once in **Open With Options**, with **Remember** ticked, and it's saved beside the model
+as a `.prj` that every tool reads from then on.
+
+A model drawn on a blank canvas (EPA's examples, for instance) is placed at the longitude and
+latitude you give, 0°, 0° by default. Distances and angles keep their true scale, and saving
+maps the coordinates back exactly.
 
 ### Saving edits
 
