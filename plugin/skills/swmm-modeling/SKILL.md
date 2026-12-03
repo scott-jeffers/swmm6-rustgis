@@ -1,0 +1,48 @@
+---
+name: swmm-modeling
+description: Use when the user wants to work with a SWMM stormwater or sewer model (.inp) in RustGIS - open it on the map, run a simulation, find flooding or surcharged pipes, chart depths or flows over time, map results at the peak, or save edits made on the map back to the model.
+---
+
+# SWMM modelling with the SWMM 6 plugin
+
+The SWMM 6 plugin runs the OpenSWMM 6 engine (the community continuation of EPA SWMM). Its
+tools run through `gp.run` with the ids below; each takes a model or results file by path.
+
+## Tools
+
+| Tool | What it does | Key parameters |
+|---|---|---|
+| `plugin:swmm6/open-model` | Adds a .inp model as layers: `<model> Nodes`, `Links`, `Subcatchments`, `Subcatchment Outlets`, `Rain Gages`, plus `Options` and `Field Guide` tables | `model` (.inp path), `crs` (blank: the model's own), `anchor_lon`/`anchor_lat` (where to put a model with no CRS) |
+| `plugin:swmm6/run-model` | Runs the model and adds `<model> Results ...` layers with peak depths, flooding, surcharge, peak flows and a `status` field, plus `Results Summary` and `Results System Time Series` tables. Writes `<model>.rpt` and `<model>.out` beside the model | `model`, `save_files` (true), optional `nodes`, `links`, `subcatchments`: edited layers to run in place of the model's |
+| `plugin:swmm6/save-model` | Writes edited layers back into a .inp, keeping everything else the template has | `template` (the .inp the layers came from), `nodes`, `links`, `subcatchments`, `gages` (layer names), `output` (blank: `<template>_edited.inp`) |
+| `plugin:swmm6/time-series` | A table of a variable over time | `results` (.out), `kind` (node, link, subcatchment, system), `names` (comma-separated; blank: the 5 largest peaks), `variable` |
+| `plugin:swmm6/snapshot` | Layers of every element's values at one time | `model`, `results` (blank: the .out beside the model), `when` (`peak`, an index, or `2026-06-01 00:30`) |
+
+Commands: `plugin:swmm6/style-results` colours result layers by `status` (red: flooding or
+over capacity; orange: surcharged or full); `plugin:swmm6/about` with `{"part": "Engine" |
+"Compatibility" | "Updates" | "Credits"}`.
+
+## Fields worth knowing
+
+- Nodes: `status` (Flooding, Surcharged, OK), `depth_maximum_depth`, `depth_maximum_hgl`,
+  `flood_hours_flooded`, `flood_total_flood_volume`, `surcharge_hours_surcharged`,
+  `inflow_maximum_total_inflow`; inputs `invert_elev`, `max_depth`, `type`.
+- Links: `status` (Over capacity, Full, OK), `max_full_flow` (peak / full-pipe flow),
+  `max_full_depth`, `flow_maximum_flow`, `flow_maximum_veloc`; inputs `xsect_shape`,
+  `xsect_geom1` (diameter or depth), `length`, `roughness`, `offset_up`, `offset_dn`.
+- The `Field Guide` table lists every field with its meaning and units, and whether
+  save-model writes it. Units follow the model's flow units (US or SI).
+
+## Recipes
+
+- "Where does it flood?": run-model, then select `status = 'Flooding'` on the Results Nodes
+  layer; the Summary table's Findings rows give counts and the worst node.
+- "What if this pipe were bigger?": open-model, edit `xsect_geom1` on the Links layer, then
+  run-model with `links` set to that layer, and compare `status` before and after.
+- "Chart the hydrograph at J4": time-series with `kind` node, `names` J4, `variable`
+  total_inflow (or depth), on the `.out` beside the model.
+- A model without a CRS lands at 0°, 0°: ask the user for its EPSG code (for example
+  EPSG:2272 for Pennsylvania South state plane, feet) and pass it as `crs` to every tool, the
+  same each time, so saved edits go back to the right coordinates.
+
+Say which engine version ran (the Summary table's Engine row) when reporting results.

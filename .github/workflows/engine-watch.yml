@@ -1,0 +1,242 @@
+name: Engine watch
+
+# Keeps the plugin on the newest OpenSWMM engine, automatically and safely.
+#
+# Every day it asks PyPI for a newer openswmm (pre-releases included, but only one with wheels
+# for every desktop). For a new one it:
+#
+#   1. test     moves the pin on a branch and runs everything on Linux, Windows and both Macs:
+#               the engine contract (scripts/check_engine.py), the tests, and the results
+#               baselines;
+#   2. propose  opens (or updates) a pull request "OpenSWMM <version>", its body the engine's
+#               API changes and the test outcome, labelled:
+#                 engine-update    always
+#                 results-changed  the numbers moved beyond tolerance: a person decides (the
+#                                  refreshed baselines are in the pull request, so the diff
+#                                  shows exactly what moved)
+#                 needs-fix        the contract or a test broke: an issue is opened too
+#   3. ship     when everything passed: merges it, tags the new plugin version and runs the
+#               release (GitHub release, end-to-end check in RustGIS, registry pull request).
+#
+# Settings (repository variables): ENGINE_AUTO_RELEASE = "false" stops at the pull request.
+# Secrets: REGISTRY_TOKEN, a token that can fork and open pull requests, for the registry
+# step (without it the release still happens and the summary says what to submit).
+# Repository setting needed: Settings > Actions > General > "Allow GitHub Actions to create
+# and approve pull requests".
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "An openswmm version to try (blank: the newest installable one)"
+        required: false
+        default: ""
+      release:
+        description: "Release it when everything passes"
+        type: boolean
+        default: true
+
+concurrency:
+  group: engine-watch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      newer: ${{ steps.check.outputs.newer }}
+      version: ${{ steps.check.outputs.version }}
+      current: ${{ steps.check.outputs.current }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - id: check
+        env:
+          WANTED: ${{ inputs.version }}
+        run: |
+          python scripts/bump_engine.py --check | tee check.txt
+          current=$(grep '^current=' check.txt | cut -d= -f2)
+          if [ -n "$WANTED" ]; then
+            echo "version=$WANTED" >> "$GITHUB_OUTPUT"
+            echo "current=$current" >> "$GITHUB_OUTPUT"
+            echo "newer=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$(grep '^latest=' check.txt | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+            echo "current=$current" >> "$GITHUB_OUTPUT"
+            echo "newer=$(grep '^newer=' check.txt | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Summary
+        run: |
+          echo "Pinned: openswmm ${{ steps.check.outputs.current }}. Newest installable: ${{ steps.check.outputs.version }}." >> "$GITHUB_STEP_SUMMARY"
+
+  test:
+    name: Test openswmm ${{ needs.detect.outputs.version }} (${{ matrix.os }})
+    needs: detect
+    if: needs.detect.outputs.newer == 'true'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Move the pin
+        run: python scripts/bump_engine.py --apply "${{ needs.detect.outputs.version }}"
+      - name: Install
+        run: pip install -r plugin/requirements.txt pytest
+      - name: Contract
+        id: contract
+        continue-on-error: true
+        run: python scripts/check_engine.py
+      - name: Tests
+        id: tests
+        continue-on-error: true
+        run: pytest -q --deselect tests/test_baselines.py
+      - name: Baselines
+        id: baselines
+        continue-on-error: true
+        run: pytest -q tests/test_baselines.py
+      - name: Record the outcome
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p outcome
+          printf '{"os": "%s", "contract": "%s", "tests": "%s", "baselines": "%s"}\n' \
+            "${{ matrix.os }}" "${{ steps.contract.outcome }}" "${{ steps.tests.outcome }}" "${{ steps.baselines.outcome }}" > "outcome/${{ matrix.os }}.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: outcome-${{ matrix.os }}
+          path: outcome/
+
+  propose:
+    needs: [detect, test]
+    if: always() && needs.detect.outputs.newer == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.verdict.outputs.status }}
+      pr: ${{ steps.pr.outputs.number }}
+      plugin_version: ${{ steps.bump.outputs.plugin_version }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.detect.outputs.version }}
+      BRANCH: engine/openswmm-${{ needs.detect.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: outcome-*
+          path: outcome
+          merge-multiple: true
+      - id: verdict
+        name: The verdict
+        run: |
+          python - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, pathlib
+          rows = [json.loads(p.read_text()) for p in pathlib.Path("outcome").glob("*.json")]
+          broken = len(rows) < 4 or any(r["contract"] != "success" or r["tests"] != "success" for r in rows)
+          moved = any(r["baselines"] != "success" for r in rows)
+          status = "needs-fix" if broken else "results-changed" if moved else "ready"
+          table = "\n".join(f"| {r['os']} | {r['contract']} | {r['tests']} | {r['baselines']} |" for r in sorted(rows, key=lambda r: r["os"]))
+          pathlib.Path("outcome.md").write_text("| Desktop | Contract | Tests | Baselines |\n|---|---|---|---|\n" + table + "\n")
+          print(f"status={status}")
+          EOF
+          cat outcome.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Move the pin, record the engine and its API
+        id: bump
+        run: |
+          git switch -c "$BRANCH"
+          python scripts/bump_engine.py --apply "$VERSION" | tee bump.txt
+          echo "plugin_version=$(grep '^plugin_version=' bump.txt | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+          pip install -r plugin/requirements.txt pytest
+          python scripts/bump_engine.py --lock
+          python scripts/check_engine.py --markdown report.md --snapshot || true
+      - name: Refresh the baselines (results changed)
+        if: steps.verdict.outputs.status == 'results-changed'
+        run: SWMM6_UPDATE_BASELINES=1 pytest -q tests/test_baselines.py
+      - name: Commit and push
+        run: |
+          git config user.name "swmm6-engine-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A plugin engine tests/baselines CHANGELOG.md
+          git commit -m "OpenSWMM $VERSION" -m "Automated by the engine-watch workflow: $(echo '${{ steps.verdict.outputs.status }}')."
+          git push --force origin "$BRANCH"
+      - id: pr
+        name: Open or update the pull request
+        run: |
+          status="${{ steps.verdict.outputs.status }}"
+          {
+            case "$status" in
+              ready) echo "**Ready.** Every check passed on every desktop; this merges and releases on its own.";;
+              results-changed) echo "**Results changed.** The contract and tests pass, but results moved beyond tolerance. The refreshed baselines are in this pull request: check the diff of \`tests/baselines/\`, then merge to release.";;
+              *) echo "**Needs a fix.** The engine broke the contract or a test. The report below says where; fix \`plugin/swmm6/engine.py\` on this branch.";;
+            esac
+            echo
+            cat outcome.md
+            echo
+            cat report.md
+            echo
+            echo "_Opened by the [engine-watch workflow](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})._"
+          } > body.md
+          gh label create engine-update --force --color 0e8a16 --description "A new OpenSWMM engine" >/dev/null
+          gh label create results-changed --force --color fbca04 --description "Results moved beyond tolerance: a person decides" >/dev/null
+          gh label create needs-fix --force --color d73a4a --description "The engine broke the plugin" >/dev/null
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -z "$number" ]; then
+            gh pr create --head "$BRANCH" --base main --title "OpenSWMM $VERSION" --body-file body.md --label engine-update $( [ "$status" != ready ] && echo "--label $status" )
+            number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          else
+            gh pr edit "$number" --body-file body.md --add-label engine-update
+            [ "$status" != ready ] && gh pr edit "$number" --add-label "$status"
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      - name: Open an issue when it needs a fix
+        if: steps.verdict.outputs.status == 'needs-fix'
+        run: |
+          title="OpenSWMM $VERSION breaks the plugin"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          note="The engine-watch workflow found that openswmm $VERSION breaks the plugin: see pull request #${{ steps.pr.outputs.number }}. Users stay on openswmm ${{ needs.detect.outputs.current }} until it's fixed."
+          if [ -z "$existing" ]; then gh issue create --title "$title" --body "$note" --label needs-fix; else gh issue comment "$existing" --body "$note"; fi
+
+  ship:
+    needs: [detect, propose]
+    if: needs.propose.outputs.status == 'ready' && inputs.release != false && vars.ENGINE_AUTO_RELEASE != 'false'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Merge
+        run: gh pr merge "${{ needs.propose.outputs.pr }}" --squash --delete-branch
+      - id: tag
+        name: Tag the release
+        run: |
+          git fetch origin main
+          git checkout origin/main
+          version=$(python3 -c 'import json; print(json.load(open("plugin/plugin.json"))["version"])')
+          git tag "v$version"
+          git push origin "v$version"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: ship
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.ship.outputs.tag }}
+    secrets: inherit

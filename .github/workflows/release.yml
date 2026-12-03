@@ -1,0 +1,85 @@
+name: Release
+
+# Publishes a release: push a tag that matches plugin/plugin.json's version
+#   git tag v0.1.0 && git push origin v0.1.0
+# or let the engine-watch workflow call it after an engine update passes.
+#
+# The release carries the .rgplugin package, its registry entry and a map drawn by RustGIS
+# from the demo's results. With the REGISTRY_TOKEN secret it also opens the pull request that
+# lists the release in the RustGIS plugin registry (scripts/registry_pr.py), where a
+# maintainer reviews it; RustGIS then offers Update to everyone on an older version.
+on:
+  push:
+    tags: ["v*"]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  RUSTGIS_VERSION: ${{ vars.RUSTGIS_VERSION }}
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check and package
+        run: python scripts/package.py --tag "$TAG"
+      - name: Download rustgis-cli
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download $RUSTGIS_VERSION --repo opengeos/RustGIS --pattern 'RustGIS-*-linux-x86_64.tar.gz' --dir "$RUNNER_TEMP"
+          tar xzf "$RUNNER_TEMP"/RustGIS-*-linux-x86_64.tar.gz -C "$RUNNER_TEMP"
+          echo "RUSTGIS_CLI=$(ls "$RUNNER_TEMP"/RustGIS-*-linux-x86_64/rustgis-cli)" >> "$GITHUB_ENV"
+      - name: Run the plugin in rustgis-cli
+        run: python scripts/smoke.py --cli "$RUSTGIS_CLI" --strict
+      - name: Run every tool end to end in RustGIS's Python package
+        run: |
+          pip install rustgis
+          python scripts/smoke_session.py --png dist/demo-results.png
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(python -c 'import json; print(json.load(open("plugin/plugin.json"))["id"])')
+          version="${TAG#v}"
+          package="dist/$id-$version.rgplugin"
+          sha=$(sha256sum "$package" | cut -d' ' -f1)
+          engine=$(python -c 'import json; d=json.load(open("plugin/engine.lock.json")); print(d["version"])')
+          {
+            echo "**OpenSWMM engine $engine.** This plugin is not sandboxed: it runs as a Python program on your computer, on the desktop and the command line."
+            echo
+            echo "Install it from **Plugins › Plugin Manager › Browse** once it's in the registry, or now from **Plugins › Plugin Manager › Settings › Install From File…**, or with \`rustgis-cli plugins install $id-$version.rgplugin\`."
+            echo
+            echo "SHA-256: \`$sha\`"
+            echo
+            echo '```json'
+            cat "dist/$id.json"
+            echo '```'
+            echo
+            echo "## Changes"
+            echo
+            awk -v v="## $version" 'index($0, v)==1{f=1; next} /^## /{if(f) exit} f' CHANGELOG.md
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" "$package" "dist/$id.json" dist/demo-results.png --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag $( [[ "$engine" =~ (a|b|rc|dev) ]] && echo --prerelease )
+      - name: Open the registry pull request
+        env:
+          GH_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "No REGISTRY_TOKEN secret: submit dist/swmm6.json to opengeos/rustgis-plugins by hand (see README)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python scripts/registry_pr.py --version "${TAG#v}" | tee -a "$GITHUB_STEP_SUMMARY"

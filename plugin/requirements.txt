@@ -1,0 +1,5 @@
+# The OpenSWMM engine, pinned to the version this release was tested with. The engine-watch
+# workflow moves this pin when a new openswmm passes the tests (see scripts/bump_engine.py).
+openswmm==6.0.0a4.dev3
+numpy>=1.26
+pyproj>=3.6

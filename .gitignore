@@ -1,0 +1,8 @@
+__pycache__/
+/dist
+/.pytest_cache
+/.ruff_cache
+.venv/
+*.rpt
+*.out
+!tests/data/*.out

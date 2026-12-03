@@ -1,0 +1,157 @@
+"""The plugin as RustGIS runs it: a program speaking JSON lines (tests/fake_rustgis.py)."""
+
+from __future__ import annotations
+
+import copy
+
+import pytest
+from fake_rustgis import MANIFEST, PluginCallError, call_plugin
+
+TOOLS = {t["id"]: t for t in MANIFEST["tools"]}
+COMMANDS = {c["id"]: c for c in MANIFEST["commands"]}
+
+
+def tool(tid, layers=None, **params):
+    defaults = {p["name"]: p["default"] for p in TOOLS[tid]["params"] if "default" in p}
+    result, calls = call_plugin({"kind": "tool", "id": tid, "params": {**defaults, **params}, "layers": layers or {}})
+    assert calls == [], "tools make no host requests"
+    assert isinstance(result["layers"], list) and isinstance(result["messages"], list)
+    return result
+
+
+def by_suffix(items, suffix):
+    return next(x["geojson"] for x in items if x["name"].endswith(suffix))
+
+
+def test_manifest_lists_what_main_handles():
+    import main
+
+    for t in MANIFEST["tools"]:
+        assert t["id"] in ("open-model", "run-model", "save-model", "time-series", "snapshot")
+    assert set(COMMANDS) == {"add-model", "about", "style-results"}
+    assert main.PLUGIN_VERSION == MANIFEST["version"]
+
+
+def test_add_model_command_adds_layers_and_zooms():
+    result, calls = call_plugin({"kind": "command", "id": "add-model", "params": {}})
+    added = [c["params"]["name"] for c in calls if c["op"] == "host.addLayer"]
+    assert added == result["layers"] and "demo Nodes" in added
+    assert any(c["op"] == "layer.zoomTo" for c in calls)
+
+
+def test_open_the_demo_with_defaults():
+    r = tool("open-model")
+    names = [x["name"] for x in r["layers"]]
+    assert names == ["demo Subcatchments", "demo Subcatchment Outlets", "demo Links", "demo Nodes", "demo Rain Gages"]
+    assert {t["name"] for t in r["tables"]} == {"demo Options", "demo Field Guide"}
+
+
+def test_run_maps_results(model):
+    r = tool("run-model", model=str(model("demo")))
+    nodes = by_suffix(r["layers"], "Results Nodes")
+    status = {f["properties"]["name"]: f["properties"]["status"] for f in nodes["features"]}
+    assert status["J4"] == "Flooding"
+    assert any(t["name"].endswith("Summary") for t in r["tables"])
+    assert any("flooding" in m for m in r["messages"])
+
+
+def test_run_the_bundled_demo_leaves_nothing_in_the_plugin_folder():
+    from fake_rustgis import PLUGIN
+
+    tool("run-model")
+    assert not list((PLUGIN / "data").glob("demo.*.out")) and not (PLUGIN / "data" / "demo.out").exists()
+
+
+def test_run_with_layer_edits(model):
+    path = model("demo")
+    opened = tool("open-model", model=str(path))
+    links = copy.deepcopy(by_suffix(opened["layers"], "Links"))
+    for f in links["features"]:
+        if f["properties"]["name"] == "C4":
+            f["properties"]["xsect_geom1"] = 1.0
+    r = tool("run-model", model=str(path), links="Edited Links", layers={"Edited Links": links})
+    nodes = by_suffix(r["layers"], "Results Nodes")
+    status = {f["properties"]["name"]: f["properties"]["status"] for f in nodes["features"]}
+    assert status["J4"] != "Flooding"
+    assert any("Updated" in m for m in r["messages"])
+
+
+def test_run_ignores_a_layer_from_another_model(model):
+    from fake_rustgis import COUNTRIES
+
+    r = tool("run-model", model=str(model("demo")), subcatchments="Countries", layers={"Countries": COUNTRIES})
+    assert any("don't look like this model's layers" in m for m in r["messages"])
+
+
+def test_save_model(model, tmp_path):
+    path = model("demo")
+    opened = tool("open-model", model=str(path))
+    nodes = by_suffix(opened["layers"], "Nodes")
+    out = tmp_path / "saved.inp"
+    r = tool("save-model", template=str(path), nodes="N", output=str(out), layers={"N": nodes})
+    assert out.is_file()
+    assert any("Saved" in m for m in r["messages"])
+    with pytest.raises(PluginCallError, match="Overwrite"):
+        tool("save-model", template=str(path), nodes="N", output=str(path), layers={"N": nodes})
+    with pytest.raises(PluginCallError, match="at least one layer"):
+        tool("save-model", template=str(path), output=str(out))
+
+
+def test_time_series_and_snapshot(model):
+    path = model("demo")
+    tool("run-model", model=str(path))
+    out = path.with_suffix(".out")
+    r = tool("time-series", results=str(out), kind="system", variable="flooding")
+    assert len(r["tables"][0]["geojson"]["features"]) == 72
+    r = tool("snapshot", model=str(path))
+    assert any(x["name"].endswith("Nodes") for x in r["layers"])
+
+
+def test_errors_are_plain(tmp_path):
+    with pytest.raises(PluginCallError, match="No SWMM model"):
+        tool("open-model", model=str(tmp_path / "missing.inp"))
+    with pytest.raises(PluginCallError, match="No SWMM results"):
+        tool("time-series", results=str(tmp_path / "missing.out"))
+
+
+@pytest.mark.parametrize("part", ["Engine", "Compatibility", "Credits"])
+def test_about(part):
+    result, _ = call_plugin({"kind": "command", "id": "about", "params": {"part": part}})
+    assert result["report"]
+    if part == "Compatibility":
+        assert "Compatible." in result["report"]
+
+
+def test_about_updates_reads_pypi():
+    newer = {"json": {"releases": {"6.0.0a4.dev3": [], "6.0.0b1": []}}}
+    result, calls = call_plugin({"kind": "command", "id": "about", "params": {"part": "Updates"}}, {"host.fetch": newer})
+    assert "6.0.0b1 is out" in result["report"]
+    assert calls[0]["op"] == "host.fetch"
+    same = {"json": {"releases": {"6.0.0a4.dev3": []}}}
+    result, _ = call_plugin({"kind": "command", "id": "about", "params": {"part": "Updates"}}, {"host.fetch": same})
+    assert "up to date" in result["report"]
+
+
+def test_style_results():
+    layers = [
+        {"name": "demo Results Nodes", "raster": False, "fields": [{"name": "status"}, {"name": "flood_hours_flooded"}]},
+        {"name": "demo Results Links", "raster": False, "fields": [{"name": "status"}, {"name": "max_full_flow"}]},
+        {"name": "Countries", "raster": False, "fields": [{"name": "name"}]},
+    ]
+    layers.append({"name": "demo Results Subcatchments", "raster": False, "fields": [{"name": "runoff_coeff"}]})
+    result, calls = call_plugin({"kind": "command", "id": "style-results"}, {"host.layers": layers, "layer.symbolBy": {}})
+    assert result["styled"] == ["demo Results Nodes", "demo Results Links", "demo Results Subcatchments"]
+    assert any(c["op"] == "layer.symbology" for c in calls)
+    styled = [c["params"] for c in calls if c["op"] == "layer.symbolBy"]
+    assert "fill" in styled[0] and "stroke" in styled[1]
+
+
+def test_style_results_with_nothing_to_style():
+    result, calls = call_plugin({"kind": "command", "id": "style-results"})
+    assert result["styled"] == []
+    assert any(c["op"] == "host.notify" and "No SWMM result layers" in c["params"]["text"] for c in calls)
+
+
+def test_unknown_ids_fail():
+    with pytest.raises(PluginCallError):
+        call_plugin({"kind": "command", "id": "no-such-command"})

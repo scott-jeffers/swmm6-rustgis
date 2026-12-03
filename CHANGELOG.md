@@ -1,0 +1,23 @@
+# Changelog
+
+Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
+
+## 0.1.0 - 2026-12-03
+
+- First release, on OpenSWMM 6.0.0a4.dev3.
+- Open SWMM models (.inp) as layers: nodes, links, subcatchments, subcatchment outlets and
+  rain gages. Each layer carries every attribute the engine's API catalog lists.
+- Run models with the OpenSWMM 6 engine, optionally with edits made on the map, and map
+  the results: flooding, surcharge, peak depths and flows, a `status` field, a run summary
+  and the system time series.
+- Save layers edited on the map back to the .inp, keeping everything else the model has.
+- Time series and results snapshots from a run's .out file.
+- Style Results colours flooding and over-capacity elements, and shades subcatchments by
+  runoff coefficient.
+- Models without a CRS are placed exactly and reversibly at an anchor point.
+- The About command shows the engine in use, checks its compatibility and looks for
+  updates.
+- A skill for the RustGIS AI Assistant.
+- Automated engine updates: a daily watch for new OpenSWMM releases, an API contract check
+  against the engine's catalog, tests on every desktop, results baselines, and a release
+  when everything passes.

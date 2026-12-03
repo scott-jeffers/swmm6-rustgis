@@ -1,0 +1,86 @@
+name: CI
+
+# Tests the plugin on every push and pull request, and weekly against the latest RustGIS
+# (a new RustGIS can break a plugin as surely as a new engine).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 7 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # The RustGIS release the plugin is run in: the latest, unless the RUSTGIS_VERSION repository
+  # variable names one (v0.9.0).
+  RUSTGIS_VERSION: ${{ vars.RUSTGIS_VERSION }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: pre-commit/action@v3.0.1
+
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every desktop RustGIS runs Python plugins on: Linux, Windows, macOS Apple silicon and Intel.
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the plugin's requirements
+        run: pip install -r plugin/requirements.txt pytest
+      - name: Engine contract
+        run: python scripts/check_engine.py
+      - name: Tests
+        run: pytest -q
+
+  rustgis:
+    name: Run in RustGIS
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check and package
+        run: python scripts/package.py
+      - name: Download rustgis-cli
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download $RUSTGIS_VERSION --repo opengeos/RustGIS --pattern 'RustGIS-*-linux-x86_64.tar.gz' --dir "$RUNNER_TEMP"
+          tar xzf "$RUNNER_TEMP"/RustGIS-*-linux-x86_64.tar.gz -C "$RUNNER_TEMP"
+          echo "RUSTGIS_CLI=$(ls "$RUNNER_TEMP"/RustGIS-*-linux-x86_64/rustgis-cli)" >> "$GITHUB_ENV"
+      - name: Run the plugin in rustgis-cli
+        run: python scripts/smoke.py --cli "$RUSTGIS_CLI" --strict
+      - name: Run every tool end to end in RustGIS's Python package
+        run: |
+          pip install rustgis
+          python scripts/smoke_session.py --png dist/smoke-map.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plugin
+          path: |
+            dist/*.rgplugin
+            dist/*.json
+            dist/smoke-map.png

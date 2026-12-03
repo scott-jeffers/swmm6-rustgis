@@ -1,0 +1,139 @@
+{
+  "id": "swmm6",
+  "name": "SWMM 6",
+  "version": "0.1.0",
+  "description": "Stormwater and sewer modelling with the OpenSWMM 6 engine: open SWMM models as map layers, run them, map flooding and surcharge, chart results over time, and save edits made on the map back to the .inp. Kept current with the engine by automated tests.",
+  "author": "Scott Jeffers",
+  "homepage": "https://github.com/scott-jeffers/swmm6-rustgis",
+  "license": "MIT",
+  "runtime": "process",
+  "python": { "version": "3.12", "requirements": "requirements.txt" },
+  "run": ["python", "main.py"],
+  "minRustgisVersion": "0.9.0",
+  "permissions": ["edit", "files", "network"],
+  "skills": ["swmm-modeling"],
+  "commands": [
+    {
+      "id": "add-model",
+      "label": "Open\nModel",
+      "help": "Add a SWMM model (.inp) to the map as layers. Leave the path blank for the bundled Mill Creek demo. Works on an empty map; Run SWMM Model and the other tools then take it from there.",
+      "icon": "add_data",
+      "timeout": 300,
+      "params": "{\"path\"?: a .inp file (blank: the bundled demo), \"crs\"?: EPSG code (blank: the model's own), \"anchor_lon\"?: number, \"anchor_lat\"?: number}",
+      "form": [
+        { "name": "path", "label": "SWMM model (.inp path; blank: the demo)", "kind": "text", "default": "", "help": "The full path of a .inp file, for example C:\\Models\\site.inp." },
+        { "name": "crs", "label": "Coordinate system (blank: the model's own)", "kind": "text", "default": "", "help": "An EPSG code such as EPSG:2272 when the model's coordinates are in one and it doesn't say so." },
+        { "name": "anchor_lon", "label": "Longitude for a model without a CRS", "kind": "number", "default": 0 },
+        { "name": "anchor_lat", "label": "Latitude for a model without a CRS", "kind": "number", "default": 0 }
+      ]
+    },
+    {
+      "id": "about",
+      "label": "About\nSWMM 6",
+      "help": "The OpenSWMM engine in use, its compatibility with this plugin, updates and credits.",
+      "icon": "info",
+      "params": "{\"part\"?: \"Engine\" | \"Compatibility\" | \"Updates\" | \"Credits\"}",
+      "form": [
+        {
+          "name": "part",
+          "label": "Part",
+          "kind": "choice",
+          "tabs": true,
+          "choices": ["Engine", "Compatibility", "Updates", "Credits"],
+          "default": "Engine",
+          "help": "What to show."
+        }
+      ]
+    },
+    {
+      "id": "style-results",
+      "label": "Style\nResults",
+      "help": "Colour SWMM result layers by status: red where nodes flood or links run over capacity, orange where they surcharge or run full.",
+      "icon": "symbology",
+      "params": "{\"layer\"?: a result layer's name (default: every SWMM result layer)}"
+    }
+  ],
+  "tools": [
+    {
+      "id": "open-model",
+      "name": "Open SWMM Model",
+      "summary": "Adds a SWMM model (.inp) to the map as layers: nodes, links, subcatchments, their outlets and rain gages, with every attribute the engine lists.",
+      "toolbox": "SWMM 6",
+      "params": [
+        { "name": "model", "label": "SWMM model (.inp; blank: the bundled demo)", "kind": "file", "mode": "path", "extensions": ["inp"], "help": "Leave it blank to try the bundled Mill Creek demo." },
+        { "name": "crs", "label": "Coordinate system (blank: the model's own)", "kind": "text", "default": "", "help": "An EPSG code such as EPSG:2272 when the model's coordinates are in one and it doesn't say so." },
+        { "name": "anchor_lon", "label": "Longitude for a model without a CRS", "kind": "number", "default": 0, "help": "Where to put the middle of a model drawn without a coordinate system." },
+        { "name": "anchor_lat", "label": "Latitude for a model without a CRS", "kind": "number", "default": 0 }
+      ]
+    },
+    {
+      "id": "run-model",
+      "name": "Run SWMM Model",
+      "summary": "Runs a SWMM model with the OpenSWMM 6 engine, with any edits made on the map, and maps the results: flooding, surcharge, peak flows and depths, plus a run summary and system time series.",
+      "toolbox": "SWMM 6",
+      "params": [
+        { "name": "model", "label": "SWMM model (.inp; blank: the bundled demo)", "kind": "file", "mode": "path", "extensions": ["inp"] },
+        { "name": "nodes", "label": "Edited nodes layer (optional)", "kind": "pointLayer", "help": "Run with this layer's nodes in place of the model's: moved, re-attributed or new." },
+        { "name": "links", "label": "Edited links layer (optional)", "kind": "vectorLayer" },
+        { "name": "subcatchments", "label": "Edited subcatchments layer (optional)", "kind": "polygonLayer" },
+        { "name": "save_files", "label": "Keep the report and results files beside the model", "kind": "bool", "default": true },
+        { "name": "crs", "label": "Coordinate system (blank: the model's own)", "kind": "text", "default": "" },
+        { "name": "anchor_lon", "label": "Longitude for a model without a CRS", "kind": "number", "default": 0 },
+        { "name": "anchor_lat", "label": "Latitude for a model without a CRS", "kind": "number", "default": 0 }
+      ]
+    },
+    {
+      "id": "save-model",
+      "name": "Save Layers to SWMM Model",
+      "summary": "Writes nodes, links, subcatchments and rain gages edited on the map into a SWMM model (.inp), keeping everything else the template has.",
+      "toolbox": "SWMM 6",
+      "params": [
+        { "name": "template", "label": "Template model (.inp the layers came from)", "kind": "file", "mode": "path", "required": true, "extensions": ["inp"] },
+        { "name": "nodes", "label": "Nodes layer", "kind": "pointLayer" },
+        { "name": "links", "label": "Links layer", "kind": "vectorLayer" },
+        { "name": "subcatchments", "label": "Subcatchments layer", "kind": "polygonLayer" },
+        { "name": "gages", "label": "Rain gages layer", "kind": "pointLayer" },
+        { "name": "output", "label": "Save as (blank: <template>_edited.inp)", "kind": "text", "default": "" },
+        { "name": "overwrite", "label": "Overwrite the template", "kind": "bool", "default": false },
+        { "name": "crs", "label": "Coordinate system (as when it was opened)", "kind": "text", "default": "" },
+        { "name": "anchor_lon", "label": "Longitude for a model without a CRS", "kind": "number", "default": 0 },
+        { "name": "anchor_lat", "label": "Latitude for a model without a CRS", "kind": "number", "default": 0 }
+      ]
+    },
+    {
+      "id": "time-series",
+      "name": "SWMM Time Series",
+      "summary": "A table of one variable over time (depth, flow, runoff...) for chosen nodes, links or subcatchments, or for the whole system, from a run's results file.",
+      "toolbox": "SWMM 6",
+      "params": [
+        { "name": "results", "label": "SWMM results (.out)", "kind": "file", "mode": "path", "required": true, "extensions": ["out"] },
+        { "name": "kind", "label": "Of", "kind": "choice", "choices": ["node", "link", "subcatchment", "system"], "default": "node" },
+        { "name": "names", "label": "Names, comma-separated (blank: the 5 largest peaks)", "kind": "text", "default": "" },
+        { "name": "variable", "label": "Variable (blank: depth, flow, runoff or total_inflow)", "kind": "text", "default": "", "help": "Nodes: depth, head, volume, lateral_inflow, total_inflow, overflow. Links: flow, depth, velocity, volume, capacity. Subcatchments: rainfall, runoff, infil... System: rainfall, runoff, flooding, outflow..." }
+      ]
+    },
+    {
+      "id": "snapshot",
+      "name": "SWMM Results Snapshot",
+      "summary": "Maps every node's, link's and subcatchment's values at one reporting time: the peak by default, or a time you give.",
+      "toolbox": "SWMM 6",
+      "params": [
+        { "name": "model", "label": "SWMM model (.inp)", "kind": "file", "mode": "path", "required": true, "extensions": ["inp"] },
+        { "name": "results", "label": "Results (.out; blank: the one beside the model)", "kind": "file", "mode": "path", "extensions": ["out"] },
+        { "name": "when", "label": "When: peak, a time index or a date-time", "kind": "text", "default": "peak" },
+        { "name": "crs", "label": "Coordinate system (blank: the model's own)", "kind": "text", "default": "" },
+        { "name": "anchor_lon", "label": "Longitude for a model without a CRS", "kind": "number", "default": 0 },
+        { "name": "anchor_lat", "label": "Latitude for a model without a CRS", "kind": "number", "default": 0 }
+      ]
+    }
+  ],
+  "tab": {
+    "label": "SWMM",
+    "groups": [
+      { "label": "Model", "items": ["add-model", "tool:save-model"] },
+      { "label": "Simulate", "items": ["tool:run-model"] },
+      { "label": "Results", "items": ["style-results", "tool:snapshot", "tool:time-series"] },
+      { "label": "Engine", "items": ["about"] }
+    ]
+  }
+}
