@@ -2,6 +2,15 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.1.1 - 2026-12-03
+
+- Run SWMM Model with edited layers now gives the same results as saving the edits and
+  running the saved model. The engine doesn't recompute a conduit's full-flow geometry when
+  its size changes on an open model, so the plugin writes and re-opens the edited model
+  before running (reported in docs/UPSTREAM-NOTES.md).
+- The release workflow now opens the registry pull request reliably, and reports a failure
+  instead of hiding it.
+
 ## 0.1.0 - 2026-12-03
 
 - First release, on OpenSWMM 6.0.0a4.dev3.

@@ -184,6 +184,7 @@ def run_model(req: Request) -> ToolOutput:
                         feats = None
                     given[param] = feats
                 report = edit.apply(m, place, given["nodes"], given["links"], given["subcatchments"])
+                m.reload()
             last = [-1]
 
             def progress(frac: float) -> None:

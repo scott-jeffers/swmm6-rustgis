@@ -135,3 +135,32 @@ def test_numbers_are_tidy(model, tmp_path):
     import re
 
     assert not re.search(r"\d\.\d{13,}", out.read_text())
+
+
+def test_an_edited_run_matches_a_saved_one(model, tmp_path):
+    # The engine doesn't recompute a conduit's full-flow geometry when its size changes on an
+    # open model, so Model.reload() writes and re-reads the edited model before a run. This
+    # checks the result equals running the saved file.
+    from swmm6 import results
+
+    src = model("demo")
+
+    def peak(m):
+        m.run()
+        net = layers.read_network(m, layers.placement(m, "", (0, 0)))
+        results.attach(m, net)
+        return net.index["link"]["C4"]["flow_max_full_flow"], net.index["node"]["J4"]["status"]
+
+    with engine.Model.open(src, tmp_path / "a.rpt", "") as m:
+        link = m.element("link", "C4")
+        m.set_xsect(link, "CIRCULAR", 0.9, 0, 0, 0)
+        m.reload()
+        edited = peak(m)
+    saved = tmp_path / "saved.inp"
+    with engine.Model.open(src) as m:
+        m.set_xsect(m.element("link", "C4"), "CIRCULAR", 0.9, 0, 0, 0)
+        m.write(saved)
+    with engine.Model.open(saved, tmp_path / "b.rpt", "") as m:
+        reopened = peak(m)
+    assert edited[0] == pytest.approx(reopened[0], rel=1e-6)
+    assert edited[1] == reopened[1] != "Flooding"

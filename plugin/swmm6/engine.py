@@ -664,6 +664,34 @@ class Model:
         self.s.write(str(path))
         tidy_numbers(Path(path))
 
+    def reload(self) -> None:
+        """Writes the model with its edits and opens that afresh, ready to run.
+
+        Edits made on an open model don't all reach the simulation: the engine doesn't
+        recompute a conduit's full-flow geometry when its cross-section changes (openswmm
+        6.0.0a4; see docs/UPSTREAM-NOTES.md). Re-reading the written model applies every edit
+        as the engine would from a file. tests/test_roundtrip.py checks that an edited run
+        matches a saved-and-reopened one, so the day the engine recomputes, this can go.
+        """
+        import tempfile
+
+        with tempfile.TemporaryDirectory(prefix="swmm6-") as tmp:
+            edited = Path(tmp) / "edited.inp"
+            self.write(edited)
+            self.s.destroy()
+            eng = openswmm()
+            s = eng.Solver(str(edited), self.rpt, self.out)
+            s.create()
+            if hasattr(s, "set_lenient_open"):
+                s.set_lenient_open(True)
+            try:
+                s.open()
+            except eng.EngineError as e:
+                s.destroy()
+                self.s = None
+                raise ValueError(f"The edited model can't be read: {_message(e)}") from e
+            self.s = s
+
     # ---- running
 
     def run(self, progress: Callable[[float], None] | None = None, cancelled: Callable[[], bool] | None = None) -> RunOutcome:

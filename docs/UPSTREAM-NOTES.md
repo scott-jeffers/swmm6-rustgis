@@ -5,6 +5,25 @@ HydroCouple project. Each note says what we saw and how the plugin copes, so it 
 the workaround when the engine changes. Thank you for the catalog: it's what makes a
 plugin like this one practical on an alpha engine.
 
+## Editing an open model: cross-section changes don't reach the hydraulics
+
+The one we'd fix first. On a model that is open but not yet initialized, setting
+`link.xsect` changes the stored geometry, but the conduit's derived full-flow properties
+aren't recomputed. The simulation then runs with the old pipe. On the plugin's demo, with C4
+widened from 0.6 m to 0.9 m:
+
+| | C4 Max/Full Flow | Nodes flooding |
+|---|---|---|
+| edited in memory, then `initialize()` | 3.616 | J4 |
+| the same edit, `write()`, re-opened, run | 1.215 | none |
+
+The Python package (6.0.0a4.dev3) and the WebAssembly package (`6.0.0-alpha.4`) behave the
+same. Recomputing a conduit's derived geometry in `initialize()`, or when the cross-section
+is set, would fix it. Until then, the plugin and its web page write the edited model and
+re-open it before running (`Model.reload()` in `plugin/swmm6/engine.py`).
+`tests/test_roundtrip.py::test_an_edited_run_matches_a_saved_one` will show when that's no
+longer needed.
+
 ## The API catalog works well for a downstream tool
 
 `openswmm.engine.catalog` (paths, types, access, units, `renamed` and `removed`) lets the
