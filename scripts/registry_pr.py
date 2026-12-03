@@ -79,6 +79,8 @@ def main() -> int:
         print(body)
         return 0
 
+    # Let git push with the same token as gh (GH_TOKEN).
+    gh("auth", "setup-git", capture=False)
     me = gh("api", "user", "--jq", ".login")
     gh("repo", "fork", UPSTREAM, "--clone=false", capture=False)
     fork = f"{me}/{UPSTREAM.split('/')[1]}"

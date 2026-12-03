@@ -92,4 +92,5 @@ jobs:
             echo "No REGISTRY_TOKEN secret: submit dist/swmm6.json to opengeos/rustgis-plugins by hand (see README)." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          set -o pipefail
           python scripts/registry_pr.py --version "${TAG#v}" | tee -a "$GITHUB_STEP_SUMMARY"
