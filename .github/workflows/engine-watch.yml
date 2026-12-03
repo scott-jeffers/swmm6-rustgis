@@ -46,6 +46,10 @@ permissions:
   pull-requests: write
   issues: write
 
+env:
+  # UTF-8 for Python everywhere, Windows runners included.
+  PYTHONUTF8: "1"
+
 jobs:
   detect:
     runs-on: ubuntu-latest

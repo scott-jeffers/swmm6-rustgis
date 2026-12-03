@@ -21,6 +21,8 @@ permissions:
   contents: write
 
 env:
+  # UTF-8 for Python everywhere, Windows runners included.
+  PYTHONUTF8: "1"
   RUSTGIS_VERSION: ${{ vars.RUSTGIS_VERSION }}
   TAG: ${{ inputs.tag || github.ref_name }}
 

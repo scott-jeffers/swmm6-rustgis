@@ -119,6 +119,9 @@ def markdown(contract: engine.ContractReport, d: dict | None) -> str:
 
 
 def main() -> int:
+    # The report has ✅ and ❌; Windows consoles default to cp1252.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--markdown", type=Path, help="write the report as Markdown")
     ap.add_argument("--json", type=Path, help="write the report as JSON")
