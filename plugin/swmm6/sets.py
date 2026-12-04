@@ -20,7 +20,7 @@ from typing import Any
 from . import engine
 
 KINDS = ("nodes", "links", "subcatchments")
-KIND_OF = {"nodes": "node", "links": "link", "subcatchments": "subcatchment"}
+KIND_OF = {"nodes": "node", "links": "link", "subcatchments": "subcatchment", "gages": "gage"}
 OPS = ["=", "≠", "<", "≤", ">", "≥", "contains", "is empty", "is not empty"]
 HOW = ["Set to", "Multiply by", "Add"]
 #: Attributes Group Edit reaches that are not plain engine attributes.
@@ -134,11 +134,11 @@ def writable(kind: str) -> list[str]:
     return names + (list(XSECT) if kind == "links" else [])
 
 
-def group_edit(inp: Path, kind: str, names: list[str], attr: str, how: str, value: Any) -> GroupEdit:
+def group_edit(inp: Path, kind: str, names: list[str] | None, attr: str, how: str, value: Any, backup: bool = True) -> GroupEdit:
     """Sets, scales or adds to one attribute of the named elements, in the .inp, checked by the
     engine (the old .inp kept as <model>.backup.inp)."""
-    if kind not in KINDS:
-        raise ValueError(f"Kind is one of {', '.join(KINDS)}")
+    if kind not in KIND_OF:
+        raise ValueError(f"Kind is one of {', '.join(KIND_OF)}")
     if how not in HOW:
         raise ValueError(f"How is one of {', '.join(HOW)}")
     attrs = {a.name: a for a in engine.attributes(KIND_OF[kind]) if a.writable}
@@ -150,6 +150,8 @@ def group_edit(inp: Path, kind: str, names: list[str], attr: str, how: str, valu
     tmp = inp.with_name(f".{inp.stem}.swmm6-group.inp")
     with engine.Model.open(inp) as m:
         before = set(m.errors)
+        if names is None:  # every element of the kind
+            names = [str(e.id) for e in m.elements(KIND_OF[kind])]
         for name in names:
             if not m.has(KIND_OF[kind], name):
                 result.skipped.append(f"{name}: not in the model")
@@ -191,7 +193,8 @@ def group_edit(inp: Path, kind: str, names: list[str], attr: str, how: str, valu
     if new_errors:
         tmp.unlink(missing_ok=True)
         raise ValueError("The engine doesn't accept that: " + " | ".join(new_errors[:5]))
-    shutil.copy2(inp, inp.with_name(f"{inp.stem}.backup.inp"))
+    if backup:
+        shutil.copy2(inp, inp.with_name(f"{inp.stem}.backup.inp"))
     tmp.replace(inp)
     return result
 

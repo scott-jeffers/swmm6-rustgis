@@ -31,6 +31,7 @@ import examplecmds
 import explorer
 import livecmds
 import resultcmds
+import scenariocmds
 import setcmds
 from rustgis_plugin import Request, ToolOutput, host, serve
 from swmm6 import edit, engine, layers, picker, results
@@ -94,6 +95,11 @@ def handle(req: Request) -> Any:
         "choose-set": setcmds.choose_set,
         "delete-set": setcmds.delete_set,
         "group-edit": setcmds.group_edit,
+        "scenario-change": scenariocmds.add_change,
+        "run-scenarios": scenariocmds.run_batch,
+        "scenario-report": scenariocmds.report,
+        "open-scenario": scenariocmds.activate,
+        "delete-scenario": scenariocmds.remove,
         "build-from-gis": buildcmds.build_from_gis,
         "fix-connectivity": buildcmds.fix_connectivity,
         "elevations-from-terrain": buildcmds.elevations_from_terrain,
@@ -120,10 +126,11 @@ LOGGED = {
     "elevations-from-terrain": "Elevations from Terrain",
     "subcatchment-builder": "Subcatchment Builder",
     "compare": "Compare Scenarios",
+    "scenario-change": "Add to Scenario",
+    "delete-scenario": "Delete Scenario",
     "save-scenario": "Save Scenario",
     "update-lengths": "Update Lengths",
     "group-edit": "Group Edit",
-    "run-scenarios": "Batch Run",
     "allocate-dwf": "Allocate Dry-Weather Flow",
     "rdii-fit": "RDII Fit",
     "calibrate": "Calibrate",
@@ -660,4 +667,6 @@ if __name__ == "__main__":
 
     if len(sys.argv) >= 4 and sys.argv[1] == "--worker" and sys.argv[2] == "run":
         sys.exit(livecmds.worker(sys.argv[3], PLUGIN_VERSION))
+    if len(sys.argv) >= 5 and sys.argv[1] == "--worker" and sys.argv[2] == "batch":
+        sys.exit(scenariocmds.worker(sys.argv[3], sys.argv[4]))
     serve(handle)

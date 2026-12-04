@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from fake_rustgis import PluginCallError, call_plugin
-from swmm6 import inptext, live, msglog, sets
+from swmm6 import inptext, live, msglog, scenarios, sets
 
 DATA = Path(__file__).resolve().parent / "data"
 
@@ -174,3 +174,35 @@ def test_the_profile_page_script_parses(drexel, tmp_path):
     js = tmp_path / "p.js"
     js.write_text(page[page.index("<script>") + 8 : page.rindex("</script>")], encoding="utf-8")
     subprocess.run([node, "--check", str(js)], check=True)
+
+
+# -- scenarios from data sets ---------------------------------------------------------------
+
+
+def test_scenarios_from_data_sets_batch_run_and_report(drexel, monkeypatch):
+    monkeypatch.setenv("SWMM6_NO_DIALOG", "1")
+    h = Host()
+    h.call("scenario-change", drexel, scenario="Wetter", what="Rain gages", attribute="scale_factor", how="Multiply by", value="1.5")
+    h.call("scenario-change", drexel, scenario="Wetter bigger", parent="Wetter", what="Links", attribute="diameter", how="Multiply by", value="1.25")
+    h.call("scenario-change", drexel, scenario="Wetter bigger", what="Options", attribute="ROUTING_STEP", value="0:00:10")
+    with pytest.raises(PluginCallError, match="No scenario called Nope to inherit"):
+        h.call("scenario-change", drexel, scenario="X", parent="Nope", what="Links", attribute="roughness", how="Set to", value="0.013")
+    with pytest.raises(PluginCallError):
+        h.call("scenario-change", drexel, scenario="Bad", what="Links", attribute="roughness", how="Set to", value="banana")
+    assert set(scenarios.load(drexel.inp)) == {"Wetter", "Wetter bigger"}  # the bad one was taken back
+    answer, _ = h.call("run-scenarios", drexel, wait=110)
+    assert answer["state"] == "done" and not answer["failed"]
+    wet, both = answer["results"]["Wetter"], answer["results"]["Wetter bigger"]
+    assert wet["flood_volume"] > both["flood_volume"] and both["outfalls"]["OF1"] > wet["outfalls"]["OF1"] * 0.9
+    assert "ROUTING_STEP" in (scenarios.folder(drexel.inp) / "Wetter bigger.inp").read_text(encoding="utf-8")
+    answer, _ = h.call("scenario-report", drexel)
+    page = Path(answer["path"]).read_text(encoding="utf-8")
+    assert "Wetter bigger" in page and "Child of Wetter" in page and "scale_factor" in page
+    assert any(e["what"] == "Batch Run" for e in msglog.entries(drexel.inp))
+    # The panel offers each scenario's results.
+    answer, _ = h.call("explorer-tab", drexel, {"tab": "attribute"})
+    assert {"s:Wetter", "s:Wetter bigger"} <= {o["id"] for o in answer["panel"]["items"]["output"]["options"]}
+    with pytest.raises(PluginCallError, match="has child scenarios"):
+        h.call("delete-scenario", drexel, scenario="Wetter")
+    h.call("delete-scenario", drexel, scenario="Wetter bigger")
+    assert not (scenarios.folder(drexel.inp) / "Wetter bigger.out").exists()

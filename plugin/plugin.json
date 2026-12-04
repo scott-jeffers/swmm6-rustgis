@@ -225,6 +225,131 @@
       ]
     },
     {
+      "id": "scenario-change",
+      "label": "Add to\nScenario",
+      "icon": "new",
+      "timeout": 120,
+      "help": "Adds a data set to a scenario (making it if it's new): one attribute of a working set or of every element of a kind (roughness, diameter, imperv_pct…), a rain gage's scale factor, or a simulation option. A new scenario can inherit another's changes. The engine checks it straight away.",
+      "params": "{\"model\"?: a .inp, \"scenario\": name, \"parent\"?: BASE or a scenario's name, \"what\"?: Links|Nodes|Subcatchments|Rain gages|Options, \"set\"?: a working set (blank: all), \"attribute\": text, \"how\"?: Set to|Multiply by|Add, \"value\": text}",
+      "form": [
+        {
+          "name": "scenario",
+          "label": "Scenario",
+          "kind": "text",
+          "default": "",
+          "help": "A new name makes a new scenario"
+        },
+        {
+          "name": "parent",
+          "label": "New scenario's parent",
+          "kind": "text",
+          "default": "BASE",
+          "help": "BASE (the model), or a scenario whose changes it inherits"
+        },
+        {
+          "name": "what",
+          "label": "Change",
+          "kind": "choice",
+          "choices": [
+            "Links",
+            "Nodes",
+            "Subcatchments",
+            "Rain gages",
+            "Options"
+          ],
+          "default": "Links"
+        },
+        {
+          "name": "set",
+          "label": "Working set",
+          "kind": "text",
+          "default": "",
+          "help": "Blank: every element of the kind"
+        },
+        {
+          "name": "attribute",
+          "label": "Attribute or option",
+          "kind": "text",
+          "default": "",
+          "help": "roughness, diameter, invert_elev, imperv_pct, scale_factor (rain gages), or an option such as ROUTING_STEP"
+        },
+        {
+          "name": "how",
+          "label": "How",
+          "kind": "choice",
+          "choices": [
+            "Set to",
+            "Multiply by",
+            "Add"
+          ],
+          "default": "Multiply by"
+        },
+        {
+          "name": "value",
+          "label": "Value",
+          "kind": "text",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "run-scenarios",
+      "label": "Run\nScenarios",
+      "icon": "run",
+      "timeout": 120,
+      "help": "Runs scenarios one after another in the background (all of them, or those named) and reports each one's flooding, full pipes and outflows. Run Scenarios again shows a batch that finished later.",
+      "params": "{\"model\"?: a .inp, \"scenarios\"?: names, comma-separated (default: all), \"wait\"?: seconds}",
+      "form": [
+        {
+          "name": "scenarios",
+          "label": "Scenarios",
+          "kind": "text",
+          "default": "",
+          "help": "Names, comma-separated; blank runs them all"
+        }
+      ]
+    },
+    {
+      "id": "scenario-report",
+      "label": "Scenario\nReport",
+      "icon": "table",
+      "timeout": 120,
+      "help": "BASE and every scenario with results side by side: flooding, flood volume by node, full pipes, outfall peaks, continuity and each scenario's changes. Opens in your browser.",
+      "params": "{\"model\"?: a .inp}"
+    },
+    {
+      "id": "open-scenario",
+      "label": "Open\nScenario",
+      "icon": "open",
+      "timeout": 300,
+      "help": "Opens a scenario's own model on the map (written afresh from its data sets), to look at, edit and run.",
+      "params": "{\"model\"?: a .inp, \"scenario\": name}",
+      "form": [
+        {
+          "name": "scenario",
+          "label": "Scenario",
+          "kind": "text",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "delete-scenario",
+      "label": "Delete Scenario",
+      "icon": "delete",
+      "timeout": 120,
+      "help": "Deletes a scenario and its run (not its children: delete them first).",
+      "params": "{\"model\"?: a .inp, \"scenario\": name}",
+      "form": [
+        {
+          "name": "scenario",
+          "label": "Scenario",
+          "kind": "text",
+          "default": ""
+        }
+      ]
+    },
+    {
       "id": "save-set",
       "label": "Save\nWorking Set",
       "icon": "select_attr",
@@ -1280,7 +1405,12 @@
         "label": "Scenarios",
         "items": [
           "save-scenario",
-          "compare"
+          "scenario-change",
+          "run-scenarios",
+          "scenario-report",
+          "compare",
+          "open-scenario",
+          "delete-scenario"
         ]
       },
       {
