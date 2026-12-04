@@ -16,6 +16,7 @@ This module is the only one that knows those formats. It gives:
 
 from __future__ import annotations
 
+import json
 import math
 import re
 from dataclasses import dataclass, field
@@ -72,7 +73,16 @@ def files(inp: Path) -> Files | None:
     results = _resolve(inp, out) if out else inp.with_suffix(".2d.h5")
     if opts.get("IGNORE_2D", "").upper() == "YES":
         return None
+    # Without the engine's results file, its compact copy (write_compact), as an example
+    # model's download carries; a run writes the full file again, which then comes first.
+    if not results.is_file() and compact_path(results).is_file():
+        results = compact_path(results)
     return Files(mesh, results)
+
+
+def compact_path(results: Path) -> Path:
+    """Where the compact copy of a 2D results file goes: ``<model>.2d.npz`` beside it."""
+    return results.with_suffix(".npz")
 
 
 def _section(text: str, name: str) -> list[str]:
@@ -222,6 +232,8 @@ class Results:
 def read_results(path: Path, mesh: Mesh | None = None) -> Results:
     """The 2D results file: depth and velocity per triangle over time, and the maxima the
     engine kept over every solver step (sharper than the reporting times')."""
+    if path.suffix.lower() == ".npz":
+        return _read_compact(path, mesh)
     from openswmm.engine import Output2DReader
 
     r = Output2DReader(str(path))
@@ -270,6 +282,57 @@ def read_results(path: Path, mesh: Mesh | None = None) -> Results:
     res.kept = kept
     res.node_depth = node_depth
     res.balance = balance
+    return res
+
+
+def write_compact(res: Results, path: Path) -> None:
+    """What the maps, animations, profiles and cell plots read of a 2D results file, in a
+    compact copy (numpy's compressed .npz). The engine's file keeps every variable at full
+    precision (Bellinge's is 390 MB); this keeps depth, velocity and the maxima to the
+    tenth of a millimetre and velocity to the millimetre a second (a few tens of MB), so an example can come with its results."""
+
+    def ints(a: np.ndarray, per_unit: float, down: bool = False) -> np.ndarray:
+        # Whole tenths of a millimetre (depth) or millimetres a second (velocity), as integers
+        # (a float32 of 0.01 is just under 0.01, and would make a wet cell dry).
+        v = np.nan_to_num(np.asarray(a, dtype=float), nan=0.0) * per_unit
+        return (np.floor(v) if down else np.round(v)).astype(np.int32)
+
+    # Depth rounded down, never up: a cell dry in the engine's file (under WET) stays dry
+    # here, and a wet one stays wet.
+    arrays: dict[str, Any] = {
+        "times": np.array([t.isoformat() for t in res.times]),
+        "depth_dmm": ints(res.depth, 1e4, down=True),
+        "balance": np.array(json.dumps(res.balance)),
+        "cells": np.array(res.mesh.n_cells),
+    }
+    if res.vx is not None:
+        arrays["vx_mm"], arrays["vy_mm"] = ints(res.vx, 1e3), ints(res.vy, 1e3)
+    if res.node_depth is not None:
+        arrays["node_depth_dmm"] = ints(res.node_depth, 1e4, down=True)
+    for k, v in res.kept.items():
+        arrays[f"kept_{k}"] = np.asarray(v, dtype=np.float64 if k == "bed" else np.float32)
+    tmp = path.with_name(path.name + ".part.npz")
+    np.savez_compressed(tmp, **arrays)
+    tmp.replace(path)
+
+
+def _read_compact(path: Path, mesh: Mesh | None) -> Results:
+    with np.load(path, allow_pickle=False) as z:
+        if mesh is None:
+            raise ValueError(f"{path.name} holds results only: read it with the model's mesh")
+        n = mesh.n_cells
+        times = [datetime.fromisoformat(str(t)) for t in z["times"]]
+        depth = z["depth_dmm"][:, :n] * 1e-4
+        vx = z["vx_mm"][:, :n] * 1e-3 if "vx_mm" in z else None
+        vy = z["vy_mm"][:, :n] * 1e-3 if "vy_mm" in z else None
+        if vx is not None:
+            # Velocity where the cell is dry is undefined (NaN in the engine's file).
+            vx = np.where(depth >= WET, vx, np.nan)
+            vy = np.where(depth >= WET, vy, np.nan)
+        res = Results(times, depth, None if vx is None else np.hypot(vx, vy), vx, vy, mesh)
+        res.kept = {k[5:]: z[k].astype(float)[:n] for k in z.files if k.startswith("kept_")}
+        res.node_depth = z["node_depth_dmm"] * 1e-4 if "node_depth_dmm" in z else None
+        res.balance = json.loads(str(z["balance"]))
     return res
 
 

@@ -120,13 +120,16 @@ the same ones its viewer shows, downloaded from its
 | Northeast Philadelphia sewers | Philadelphia | A sanitary system for 144,000 people: dry-weather flow, RDII, pumps, an equalization basin, control rules; scenario: Bustleton I/I reduction. |
 | Downtown Exton stormwater | Exton, Pennsylvania | The Valley Creek watershed built from public GIS, 1,800+ links, checked against USGS StreamStats; seven GIS layers; scenario: upsized culverts. |
 | Bellinge | Odense, Denmark | A real network of about 1,000 pipes and 700 subcatchments, with a 24-hour run's results. |
-| Bellinge 2D flood | Odense, Denmark | The same network with a 156,000-triangle street surface mesh; it runs here (several minutes, in the background), then 2D Flood Map, Animate 2D and 3D Flood View. |
+| Bellinge 2D flood | Odense, Denmark | The same network with a 156,000-triangle street surface mesh, with its 2D results: it opens with the flood mapped, ready for Animate 2D and 3D Flood View. |
 
 Each downloads once, into **Documents › SWMM 6 Examples** (a folder per example), and opens from
 there after, with your changes kept. It opens with its results, so Animate, HGL Profile and Plot
 Results work at once; its background GIS layers are styled as Saturday-SWMM styles them, under the
 model; and its alternative design is saved as a scenario, so **Compare** shows on the map what the
-design changes. The files are pinned to a commit of Saturday-SWMM (`plugin/swmm6/examples.json`);
+design changes. Saturday-SWMM has no results for Bellinge 2D (the engine's 2D results file is 390 MB), so
+`scripts/example_results.py` runs it here and its .out, .rpt and a compact copy of its 2D results
+(`<model>.2d.npz`, 19 MB, read wherever the full file isn't there) are kept on this
+repository's `example-results` branch. The files are pinned to a commit of Saturday-SWMM (`plugin/swmm6/examples.json`);
 `python scripts/examples_catalog.py PATH_TO_SATURDAY_SWMM` lists them again from a newer one.
 
 ## The SWMM Model panel

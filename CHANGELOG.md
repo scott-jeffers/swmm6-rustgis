@@ -2,6 +2,19 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.5.1 - 2026-12-04
+
+- **Every example opens with its results, 2D included.** Bellinge 2D now comes with the results
+  of an OpenSWMM 6 run (its 1D .out and a compact copy of the 2D results, 19 MB instead of the
+  engine's 390 MB), and opens with the flood on the map: peak depth over the terrain in shaded
+  relief, with velocity, hazard and water level to switch on, ready for Animate 2D and 3D Flood
+  View. No run needed.
+- **Opening a model shows the results beside it.** Open Model on a 2D model with results beside
+  it (the engine's .2d.h5, or its compact .2d.npz) maps the 2D surface too, as a run does; and
+  reopening any model loads results made since it was last open (a run elsewhere, a download).
+- **The 2D flood under the network.** The flood map's layers go under the model's nodes and
+  links, and over its subcatchments; the terrain lets the basemap show through.
+
 ## 0.5.0 - 2026-12-04
 
 - **Example Models.** Try the Demo is now a window of Saturday-SWMM's example models, the ones

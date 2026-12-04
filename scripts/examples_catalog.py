@@ -35,15 +35,24 @@ FOLDERS = {
     "2d": "Bellinge-2D",
 }
 
+# Results made here for an example Saturday-SWMM has none for (scripts/example_results.py),
+# kept on this repository's example-results branch, at a commit.
+RESULTS = {
+    "2d": (
+        "https://raw.githubusercontent.com/scott-jeffers/swmm6-rustgis/263899c6bb8bb90fcd6422b9518b09c8d2db0ce9/bellinge-2d/",
+        ["BellingeSWMM_v021_nopervious.out", "BellingeSWMM_v021_nopervious.rpt", "BellingeSWMM_v021_nopervious.2d.npz"],
+    ),
+}
+
 # The 2D example here is the repository's (a design storm, its mesh and rain files beside it):
 # the website's is a run of the 29 June 2012 storm, whose 11 years of rain gauge records
 # aren't published. It has no results until it's run.
 BELLINGE_2D = {
     "title": "Bellinge 2D flood",
-    "about": "The Bellinge network with a 156,000-triangle street surface mesh under a 40 mm design storm. "
-    "Run it here (about 8 minutes, in the background) to map the street flooding: depth, velocity, "
-    "hazard, the flood's spread over time and a 3D view.",
-    "tags": ["2D surface mesh", "Street flooding", "OpenSWMM 6", "Run it here"],
+    "about": "The Bellinge network with a 156,000-triangle street surface mesh under a 40 mm design storm, "
+    "with the results of an OpenSWMM 6 run: the street flooding's depth, velocity and hazard, its spread "
+    "over time, and a 3D view.",
+    "tags": ["2D surface mesh", "Street flooding", "OpenSWMM 6", "Results"],
 }
 
 
@@ -118,8 +127,10 @@ def main() -> int:
             for p in sorted(folder.iterdir()):
                 if p.is_file() and (p.suffix in (".inp", ".out", ".rpt", ".2dm") or (key == "2d" and p.suffix == ".dat")):
                     add(p.name)
-        if key == "2d":
-            entry["run"] = True
+        if key in RESULTS:
+            base, names = RESULTS[key]
+            for name in names:
+                add(name, url=base + name)
         # The alternative design, saved as a scenario to compare against.
         sc = folder / "scenarios.json"
         if sc.is_file():

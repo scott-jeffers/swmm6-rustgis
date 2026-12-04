@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from rustgis_plugin import Request, host
-from swmm6 import live, network, picker, profile, store
+from swmm6 import live, network, picker, profile, store, twod
 
 HERE = Path(__file__).resolve().parent
 DEMO = HERE / "data" / "demo.inp"
@@ -155,6 +155,14 @@ def open_model(req: Request, path: Path) -> dict:
     else:
         meta = store.meta(model.gpkg)
         messages = [f"Reopened from {model.gpkg.name}, with the edits and results kept in it.", f"Placed as {meta.get('placement', '?')}."]
+        # Results made since it was last open (a run elsewhere, or downloaded): loaded now.
+        if live.newer_results(model):
+            messages += live.load_results(model, model.out).messages
+        if twod.files(model.inp) is not None and model.out.is_file():
+            try:
+                messages += live.build_2d(model)
+            except Exception as e:  # noqa: BLE001 - the 1D results stand on their own
+                messages.append(f"Couldn't map the 2D results: {e}")
     shown = show(model, live.MODEL_LAYERS, zoom=True)
     notes = []
     if crs and req.params.get("remember") and path != DEMO:

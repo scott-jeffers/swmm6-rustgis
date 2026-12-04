@@ -131,6 +131,13 @@ def build(model: Model, progress: Progress = _quiet, results_from: Path | None =
             load_results(model, source, progress, out)
         except Exception as e:  # noqa: BLE001 - the model is still worth having
             out.messages.append(f"Couldn't read the results in {source.name}: {e}")
+        # The 2D surface's results, from the same run, mapped too.
+        f = twod.files(model.inp)
+        if f is not None and f.results is not None and _fresh(f.results, model.inp):
+            try:
+                out.messages += build_2d(model, place, progress)
+            except Exception as e:  # noqa: BLE001 - the 1D results stand on their own
+                out.messages.append(f"Couldn't map the 2D results: {e}")
     return out
 
 
@@ -163,6 +170,18 @@ def needs_rebuild(model: Model) -> bool:
         return model.inp.stat().st_mtime > float(meta.get("inp_mtime", 0)) + 1e-6
     except OSError:
         return True
+
+
+def newer_results(model: Model) -> bool:
+    """True when the .out beside the model is newer than the results its layers hold (a run
+    made elsewhere, or results downloaded since): reopening it loads them."""
+    if not _fresh(model.out, model.inp):
+        return False
+    meta = store.meta(model.gpkg)
+    try:
+        return meta.get("results") != str(model.out) or model.out.stat().st_mtime > float(meta.get("results_mtime") or 0) + 1e-6
+    except OSError:
+        return False
 
 
 def _fresh(out: Path, inp: Path) -> bool:
@@ -251,7 +270,14 @@ def run(model: Model, progress: Progress = _quiet, plugin_version: str = "") -> 
     if outcome.warnings:
         out.messages.append(f"{len(outcome.warnings)} engine warnings: " + " | ".join(outcome.warnings[:3]))
     out.has_results = True
-    store.set_meta(model.gpkg, last_run=time.time(), run_seconds=time.monotonic() - started, results=str(model.out), summary=out.summary)
+    store.set_meta(
+        model.gpkg,
+        last_run=time.time(),
+        run_seconds=time.monotonic() - started,
+        results=str(model.out),
+        results_mtime=model.out.stat().st_mtime,
+        summary=out.summary,
+    )
     if twod.files(model.inp) is not None:
         try:
             out.messages += build_2d(model, place, progress)
@@ -284,7 +310,7 @@ def load_results(model: Model, out_path: Path, progress: Progress = _quiet, out:
     out = out or Outcome()
     _write_results(model, {"node": {}, "link": {}, "subcatchment": {}}, progress, out, out_path)
     out.has_results = True
-    store.set_meta(model.gpkg, results=str(out_path))
+    store.set_meta(model.gpkg, results=str(out_path), results_mtime=out_path.stat().st_mtime)
     out.messages.append(f"Results from {out_path.name}: {out.steps} reporting times.")
     return out
 

@@ -1,7 +1,7 @@
 {
   "id": "swmm6",
   "name": "SWMM 6",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Stormwater and sewer modelling with the OpenSWMM 6 engine. Your model lives on the map: edit its layers, Run, and the results land in the same layers. Animate results on the time slider, draw HGL profiles, trace the network, check the model, and compare scenarios. Coordinate systems are worked out for you. Kept current with the engine by automated tests.",
   "author": "Scott Jeffers",
   "homepage": "https://github.com/scott-jeffers/swmm6-rustgis",
@@ -97,14 +97,14 @@
             "Northeast Philadelphia sewers (Philadelphia, 21 MB)",
             "Downtown Exton stormwater (Exton, 36 MB)",
             "Bellinge (Odense, 22 MB)",
-            "Bellinge 2D flood (Odense, 9 MB)"
+            "Bellinge 2D flood (Odense, 32 MB)"
           ],
           "default": "Drexel campus (Philadelphia, 7 MB)",
           "help": "Saturday-SWMM's example models (saturday-swmm.com), downloaded into Documents › SWMM 6 Examples the first time and opened from there after. They open with their results, background GIS layers and, for most, an alternative design saved as a scenario to Compare."
         },
         {
           "name": "run",
-          "label": "Run it if it has no results yet (Bellinge 2D: several minutes, in the background)",
+          "label": "Run it if it has no results yet",
           "kind": "bool",
           "default": true
         }

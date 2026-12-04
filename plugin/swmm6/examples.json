@@ -476,17 +476,16 @@
    "title": "Bellinge 2D flood",
    "place": "Odense, Denmark",
    "size": "About 14 MB",
-   "about": "The Bellinge network with a 156,000-triangle street surface mesh under a 40 mm design storm. Run it here (about 8 minutes, in the background) to map the street flooding: depth, velocity, hazard, the flood's spread over time and a 3D view.",
+   "about": "The Bellinge network with a 156,000-triangle street surface mesh under a 40 mm design storm, with the results of an OpenSWMM 6 run: the street flooding's depth, velocity and hazard, its spread over time, and a 3D view.",
    "tags": [
     "2D surface mesh",
     "Street flooding",
     "OpenSWMM 6",
-    "Run it here"
+    "Results"
    ],
    "credit": "The 1D SWMM network in this example is derived from The Bellinge data set: open data and models for community-wide urban drainage systems research by Agnethe Nedergaard Pedersen et al. (2021).\n- Article (ESSD): https://doi.org/10.5194/essd-13-2879-2021\n- Dataset (DTU Data): https://doi.org/10.11583/DTU.c.5029124\n- License: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/)\nThe compiled dataset is copyright the authors (Technical University of Denmark and VCS Denmark collaborators). Physical infrastructure and SCADA data belong to VCS Denmark; meteorological and geographic inputs were sourced from DMI and the Danish Agency for Data Supply and Efficiency.",
    "folder": "Bellinge 2D",
    "model": "BellingeSWMM_v021_nopervious.inp",
-   "run": true,
    "gis": [],
    "tiles": [],
    "files": [
@@ -519,9 +518,24 @@
      "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Bellinge-2D/design_storm.dat",
      "path": "design_storm.dat",
      "size": 8033
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/swmm6-rustgis/263899c6bb8bb90fcd6422b9518b09c8d2db0ce9/bellinge-2d/BellingeSWMM_v021_nopervious.out",
+     "path": "BellingeSWMM_v021_nopervious.out",
+     "size": 3357499
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/swmm6-rustgis/263899c6bb8bb90fcd6422b9518b09c8d2db0ce9/bellinge-2d/BellingeSWMM_v021_nopervious.rpt",
+     "path": "BellingeSWMM_v021_nopervious.rpt",
+     "size": 808341
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/swmm6-rustgis/263899c6bb8bb90fcd6422b9518b09c8d2db0ce9/bellinge-2d/BellingeSWMM_v021_nopervious.2d.npz",
+     "path": "BellingeSWMM_v021_nopervious.2d.npz",
+     "size": 18862682
     }
    ],
-   "bytes": 8730173
+   "bytes": 31758695
   }
  ]
 }

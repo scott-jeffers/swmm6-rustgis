@@ -18,7 +18,7 @@ those are listed as such, with what the plugin does instead.
 | New project | ⬜ | Start from **Example Models** or an existing .inp. |
 | Choose / change the project CRS, local source CRS | ✅ | Worked out automatically (sidecars, .prj, GIS data, place names) or given in **Open With Options** and remembered as a `.prj`; local drawings placed at an anchor. |
 | Portability check (relative paths) | 🟡 | The .inp is edited in place, so its relative paths are kept. |
-| Examples | ✅ | **Example Models**: Saturday-SWMM's six (LID, Drexel, Northeast Philadelphia, Exton, Bellinge 1D and 2D), downloaded with results, GIS layers and a scenario to compare; and Mill Creek, bundled. |
+| Examples | ✅ | **Example Models**: Saturday-SWMM's six (LID, Drexel, Northeast Philadelphia, Exton, Bellinge 1D and 2D), downloaded with their results (2D too), GIS layers and a scenario to compare; and Mill Creek, bundled. |
 
 ## Model data (the Object Browser and Property Editor)
 

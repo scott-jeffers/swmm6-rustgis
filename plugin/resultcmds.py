@@ -53,6 +53,17 @@ def _add_raster(path: Path, name: str, there: set[str]) -> bool:
     return True
 
 
+def _below_the_network(model: live.Model, group: str, mine: list[str]) -> None:
+    """The 2D group under the network (the terrain would hide the pipes) and over the
+    subcatchments (whose fill would hide the flood)."""
+    names = lc.layer_names(model)
+    network = {v for k, v in names.items() if k != "subcatchments"}
+    others = [str(x.get("name")) for x in host.layers() if str(x.get("name")) not in mine]
+    above = [i for i, name in enumerate(others) if name in network]
+    if above:
+        host.run("group.move", {"group": group, "to": max(above) + 1})
+
+
 def flood_map(req: Request) -> dict:
     """2D Flood Map: the terrain in shaded relief, the peak flood depth over it, and the
     peak velocity, hazard and water level as layers to switch on."""
@@ -96,9 +107,19 @@ def flood_map(req: Request) -> dict:
         host.run("layer.visibility", {"layer": cells, "visible": False})
     added.append(cells)
     try:
-        host.run("group.add", {"name": f"{model.inp.stem} 2D", "layers": added})
-    except Exception:  # noqa: BLE001 - grouping is a nicety
+        host.run("group.add", {"name": f"{model.inp.stem} 2D", "layers": added, "parent": model.inp.stem})
+    except Exception:  # noqa: BLE001 - the model's group gone (its layers moved): a group of its own
+        try:
+            host.run("group.add", {"name": f"{model.inp.stem} 2D", "layers": added})
+        except Exception:  # noqa: BLE001 - grouping is a nicety
+            pass
+    try:
+        _below_the_network(model, f"{model.inp.stem} 2D", added)
+    except Exception:  # noqa: BLE001
         pass
+    if n["terrain"] in added:
+        # The basemap's streets and places show through the shaded relief.
+        host.run("layer.transparency", {"layer": n["terrain"], "value": 35})
     host.run("layer.zoomTo", {"layer": n["max_depth"] if n["max_depth"] in added else cells})
     host.notify(messages[0] if messages else "2D results on the map.")
     return {

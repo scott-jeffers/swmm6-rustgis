@@ -169,3 +169,43 @@ def test_the_explorer_refuses_what_the_engine_refuses(tiny):
     with pytest.raises(PluginCallError, match="doesn't accept that: ERROR 205"):
         call_plugin({"kind": "command", "id": "explorer-save", "params": {"model": str(tiny.inp), "panel": {"objects": "s|OPTIONS", "props": form}}})
     assert tiny.inp.read_text(encoding="utf-8") == before
+
+
+def test_a_compact_copy_of_the_results_maps_the_same(tiny):
+    live.build(tiny)
+    live.run(tiny)
+    f = twod.files(tiny.inp)
+    mesh = twod.read_mesh(f.mesh)
+    full = twod.read_results(f.results, mesh)
+    compact = twod.compact_path(f.results)
+    twod.write_compact(full, compact)
+    f.results.unlink()
+    assert twod.files(tiny.inp).results == compact
+    small = twod.read_results(compact, mesh)
+    a, b = full.maxima(), small.maxima()
+    assert np.allclose(a["max_depth"], b["max_depth"], atol=1e-4)
+    assert np.array_equal(a["first_wet"], b["first_wet"]) and np.array_equal(a["wet_steps"], b["wet_steps"])
+    assert small.times == full.times and small.balance == full.balance
+    # Opened afresh (a downloaded example): the 1D results and the 2D surface, without a run.
+    tiny.gpkg.unlink()
+    out = live.build(tiny)
+    assert any(m.startswith("2D surface: 800 triangles") for m in out.messages), out.messages
+    assert "flood_max" in store.tables(tiny.gpkg)
+
+
+def test_reopening_picks_up_results_made_since(tiny, tmp_path):
+    # Opened before it had results (as an example downloaded by an earlier version was).
+    live.build(tiny)
+    other = tmp_path / "elsewhere"
+    other.mkdir()
+    for f in ("tiny.inp", "tiny.2dm"):
+        shutil.copy(TINY / f, other / f)
+    elsewhere = live.Model(other / "tiny.inp")
+    live.build(elsewhere)
+    live.run(elsewhere)
+    for f in ("tiny.out", "tiny.2d.h5"):
+        shutil.copy(other / f, tiny.inp.parent / f)
+    assert live.newer_results(tiny)
+    answer, _ = call_plugin({"kind": "command", "id": "add-model", "params": {"path": str(tiny.inp)}})
+    assert "Results from tiny.out" in answer["report"] and "2D surface: 800 triangles" in answer["report"]
+    assert not live.newer_results(tiny) and "flood_max" in store.tables(tiny.gpkg)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 
 import pytest
@@ -20,11 +21,13 @@ def test_the_catalog_is_whole_and_pinned():
         paths = [f["path"] for f in e["files"]]
         assert e["model"] in paths and all(f["size"] > 0 for f in e["files"]), e["key"]
         assert all(f["url"].startswith("https://") for f in e["files"])
-        assert all(pinned in f["url"] for f in e["files"] if "githubusercontent" in f["url"])
+        # Every GitHub file at a commit (Saturday-SWMM's, or this repository's example-results).
+        assert all(re.search(r"/[0-9a-f]{40}/", f["url"]) for f in e["files"] if "githubusercontent" in f["url"])
+        assert all(pinned in f["url"] for f in e["files"] if "saturday-swmm/" in f["url"])
         assert all(g["path"] in paths for g in e["gis"])
         if e.get("scenario"):
             assert f"{e['model'][:-4]} scenarios/{e['scenario']['name']}.out" in paths
-        assert e["model"].replace(".inp", ".out") in paths or e.get("run"), "no results and not run"
+        assert e["model"].replace(".inp", ".out") in paths, f"{e['key']} has no results"
 
 
 def test_the_dialog_lists_every_example():

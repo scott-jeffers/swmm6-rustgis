@@ -11,8 +11,9 @@ from pathlib import Path
 from typing import Any
 
 import livecmds
+import resultcmds
 from rustgis_plugin import Request, host
-from swmm6 import examples, live
+from swmm6 import examples, live, twod
 
 
 def open_example(req: Request) -> dict:
@@ -35,6 +36,17 @@ def open_example(req: Request) -> dict:
         lines += ["", "Background layers: " + ", ".join(gis) + "."]
     if scenario:
         lines += ["", scenario]
+    # A 2D example: its flood on the map straight away (terrain, peak depth, velocity, hazard).
+    f = twod.files(inp)
+    if f is not None and f.results is not None and f.results.is_file() and model.out.is_file():
+        try:
+            resultcmds.flood_map(Request({"params": {}}))
+            lines += [
+                "",
+                "The 2D flood is on the map: peak depth over the terrain in shaded relief, with peak velocity, flood hazard and water level to switch on.",
+            ]
+        except Exception as err:  # noqa: BLE001 - the model is open; 2D Flood Map can try again
+            lines += ["", f"Couldn't draw the 2D flood map ({err}): SWMM › 2D Flood Map."]
     ran = None
     if e.get("run") and not model.out.is_file() and _yes(req.params.get("run", True)):
         ran = livecmds.run(Request({"params": {"wait": 2}}))
@@ -127,6 +139,12 @@ def register_scenario(e: dict[str, Any], model: live.Model) -> str:
 def next_steps(e: dict[str, Any], model: live.Model, running: bool) -> str:
     if running:
         return "once it has run, 2D Flood Map, Animate 2D and 3D Flood View on the SWMM tab (or the SWMM Model panel's 2D tab)."
+    if twod.files(model.inp) is not None:
+        return (
+            "Animate 2D to watch the flood spread street by street on the time slider; 3D Flood View for the water lying on the "
+            "terrain; select Flooded Cells and 2D Cell Series for their depth over time, or Probe a spot from the SWMM Model panel; "
+            "HGL Profile shows the street water above the pipes."
+        )
     steps = ["Animate to play the results on the time slider", "HGL Profile between two nodes", "Plot Results for selected nodes or links"]
     if e.get("scenario"):
         steps.insert(0, f"Compare, to see where '{e['scenario']['label']}' does better or worse")
