@@ -33,15 +33,27 @@ This is a Python process plugin. It needs RustGIS 0.9.0 or later, on the desktop
 3. RustGIS prepares the plugin's Python environment, including the OpenSWMM engine and
    pyproj. The first time takes a minute and downloads about 100 MB.
 
-Once the plugin is listed in the [plugin registry](https://plugins.rustgis.app), you'll
-also find it under **Plugins › Plugin Manager › Browse**. RustGIS then offers **Update**
-for each new release.
+### Updates
+
+So you never download a package by hand again, point RustGIS at this plugin's registry once:
+in **Plugins › Plugin Manager › Settings**, set the registry address to
+
+    https://raw.githubusercontent.com/scott-jeffers/swmm6-rustgis/registry/registry.json
+
+It is the RustGIS plugin registry, every plugin and its blocklist, with SWMM 6 set to the
+newest release here (the Registry workflow publishes it after every release and daily). From
+then on **Plugin Manager › Installed** shows **Update to X** for SWMM 6 as soon as a release is
+out: one click. RustGIS doesn't let a plugin replace itself, so the click is yours; the plugin
+tells you when one is waiting (once a day, when you open a model, and in **About › Updates**).
+Once SWMM 6 is in the [RustGIS registry](https://plugins.rustgis.app) itself, the default
+address offers its updates too, after the registry's review.
 
 > [!NOTE]
 > Like every Python plugin, this one isn't sandboxed: it runs as a program on your
 > computer. The code is all here to read. It reads and writes only the files you name
-> (models, and the `.rpt` and `.out` files beside them). The network is used only by
-> **About › Updates**, which checks PyPI for a newer engine.
+> (models, and the `.rpt` and `.out` files beside them). The network is used only to
+> check for updates: PyPI for a newer engine (**About › Updates**) and this plugin's registry
+> for a newer plugin (that, and once a day when you open a model).
 
 ## Quick start
 

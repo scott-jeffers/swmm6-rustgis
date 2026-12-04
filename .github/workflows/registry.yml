@@ -1,0 +1,56 @@
+name: Registry
+
+# Publishes SWMM 6's own RustGIS registry to the `registry` branch: the RustGIS registry
+# (every plugin and its blocklist) with SWMM 6's entry set to the newest release here.
+# Point RustGIS at it once, in Plugins › Plugin Manager › Settings:
+#   https://raw.githubusercontent.com/scott-jeffers/swmm6-rustgis/registry/registry.json
+# and Plugin Manager › Installed offers Update to every new SWMM 6 the day it's released.
+# It runs after each release and daily (to follow the RustGIS registry's other plugins).
+on:
+  workflow_call:
+  workflow_dispatch:
+  release:
+    types: [published, edited]
+  schedule:
+    - cron: "17 5 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/own_registry.py --out "$RUNNER_TEMP/site"
+      - name: Check it
+        run: |
+          python - "$RUNNER_TEMP/site/registry.json" <<'PY'
+          import json, sys
+          reg = json.load(open(sys.argv[1], encoding="utf-8"))
+          ids = [p["id"] for p in reg["plugins"]]
+          assert "swmm6" in ids and len(ids) > 1, ids
+          assert all(p.get("package", "").startswith("https://") for p in reg["plugins"]), "relative package"
+          print(len(ids), "plugins")
+          PY
+      - name: Publish to the registry branch
+        run: |
+          cd "$RUNNER_TEMP/site"
+          git init -q -b registry
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Registry: $(python -c 'import json;print(next(p["version"] for p in json.load(open("registry.json"))["plugins"] if p["id"]=="swmm6"))')"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" registry
+        env:
+          GH_TOKEN: ${{ github.token }}

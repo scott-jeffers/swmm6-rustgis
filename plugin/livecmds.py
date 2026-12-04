@@ -163,6 +163,7 @@ def open_model(req: Request, path: Path) -> dict:
     if meta.get("results"):
         style(model)
     settings({"active": str(path), "folder": str(path.parent)})
+    notes += _daily_update_check()
     first = messages[0] if messages else ""
     where = f"Coordinate system {meta.get('code') or 'local'}" + (" (worked out automatically)." if "worked out" in str(meta.get("placement")) else ".")
     host.notify(f"Opened {path.name}: {first} {where}")
@@ -173,6 +174,27 @@ HINT = (
     "Edit the layers as you like, save your edits (Edit › Save Edits), then SWMM › Run: the edits go into the .inp, "
     "the model runs, and the results appear in the same layers. The SWMM Model panel edits everything else."
 )
+
+
+def _daily_update_check() -> list[str]:
+    """Once a day, when a model is opened: whether a newer SWMM 6 is out (a notice, nothing
+    installed: updating is the user's, in the Plugin Manager)."""
+    import datetime
+
+    today = datetime.date.today().isoformat()
+    if settings().get("update_checked") == today:
+        return []
+    settings({"update_checked": today})
+    try:
+        import main
+
+        note = main.plugin_update_note()
+    except Exception:  # noqa: BLE001 - never in the way of opening a model
+        return []
+    if note:
+        host.notify(note)
+        return [note]
+    return []
 
 
 def remember_crs(path: Path, crs_text: str) -> str:

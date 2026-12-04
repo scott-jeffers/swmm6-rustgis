@@ -228,7 +228,7 @@ def test_protocol_is_plain_ascii_whatever_the_system_encoding():
 
     env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
     request = json.dumps({"abi": 1, "kind": "command", "id": "open-demo", "params": {}, "lang": "en"})
-    replies = "\n".join([request] + ['{"ok":{}}'] * 12) + "\n"
+    replies = "\n".join([request] + ['{"ok":{}}'] * 20) + "\n"
     out = subprocess.run([sys.executable, "main.py"], cwd=PLUGIN, input=replies.encode(), capture_output=True, env=env, timeout=120).stdout
     lines = out.splitlines()
     assert lines and all(line.isascii() for line in lines)
@@ -287,3 +287,18 @@ def test_check_model_and_scenarios_by_command(tmp_path):
     assert (tmp_path / "Drexel_Campus scenarios" / "Existing.out").is_file()
     result, _ = call_plugin({"kind": "command", "id": "compare", "params": {"model": str(inp), "scenario": "Existing"}})
     assert "Against 'Existing'" in result["report"]
+
+
+def test_a_newer_plugin_is_noticed(monkeypatch):
+    import main
+
+    def registry(version):
+        return lambda url: {"url": url, "json": {"plugins": [{"id": "other", "version": "9.0.0"}, {"id": "swmm6", "version": version}]}}
+
+    monkeypatch.setattr(main.host, "fetch", registry("99.0.0"))
+    assert "SWMM 6 99.0.0 is out" in main.plugin_update_note()
+    monkeypatch.setattr(main.host, "fetch", registry(main.PLUGIN_VERSION))
+    assert main.plugin_update_note() == ""
+    monkeypatch.setattr(main.host, "fetch", registry("0.0.1"))
+    assert main.plugin_update_note() == ""
+    assert main._semver("0.5.0") > main._semver("0.5.0-rc1") > main._semver("0.4.9")

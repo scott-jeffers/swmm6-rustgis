@@ -94,3 +94,9 @@ jobs:
           fi
           set -o pipefail
           python scripts/registry_pr.py --version "${TAG#v}" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Lists the new release in this plugin's own registry right away, so RustGIS pointed at
+  # it offers Update without waiting for the RustGIS registry's review.
+  registry:
+    needs: release
+    uses: ./.github/workflows/registry.yml

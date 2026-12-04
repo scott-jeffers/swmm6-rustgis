@@ -2,6 +2,13 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.4.1 - 2026-12-04
+
+- **Updates in one click.** This plugin now publishes its own RustGIS registry (the RustGIS
+  registry with SWMM 6's newest release) after every release and daily. Point Plugin Manager ›
+  Settings at it once and Installed offers **Update** for every new SWMM 6. The plugin says when
+  an update is waiting, once a day when a model is opened and in **About › Updates**.
+
 ## 0.4.0 - 2026-12-04
 
 - **2D surfaces.** Models with a 2D mesh (OpenSWMM 6's `[2D_MESH_FILE]`) run as any other, and

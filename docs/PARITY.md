@@ -54,7 +54,7 @@ those are listed as such, with what the plugin does instead.
 |---|---|---|
 | Run with progress, cancel | 🟡 | **Run** in a program of its own; long runs carry on in the background (**Refresh Results**). No cancel button yet. |
 | Live results while running | ⬜ | Results appear when the run ends. |
-| Engine version choice | ✅ | Pinned to the tested engine; **About › Updates** checks for newer ones and the engine-watch workflow updates the plugin. |
+| Engine version choice | ✅ | Pinned to the tested engine; **About › Updates** checks for newer ones and the engine-watch workflow updates the plugin. Plugin updates: one click in the Plugin Manager, from this plugin's own registry. |
 
 ## Results
 

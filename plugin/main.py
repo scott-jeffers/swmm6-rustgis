@@ -450,7 +450,51 @@ def compatibility_text() -> str:
     return "\n".join(lines)
 
 
+REGISTRY = "https://raw.githubusercontent.com/scott-jeffers/swmm6-rustgis/registry/registry.json"
+UPDATE_HOW = (
+    "To be offered every new version as soon as it's out: in Plugins › Plugin Manager › Settings, set the registry address to\n"
+    f"{REGISTRY}\n"
+    "(the RustGIS registry with the newest SWMM 6; every other plugin is still there). Plugin Manager › Installed then shows "
+    "Update to X for SWMM 6, one click, no file to download."
+)
+
+
+def newest_plugin() -> str | None:
+    """The newest SWMM 6 in this plugin's registry, or None when it can't be told."""
+    try:
+        info = host.fetch(REGISTRY)
+        data = info.get("json") or json.loads(info.get("text") or "{}")
+    except Exception:  # noqa: BLE001 - offline, or no network permission
+        return None
+    for p in data.get("plugins", []):
+        if p.get("id") == MANIFEST["id"]:
+            return str(p.get("version"))
+    return None
+
+
+def _semver(v: str) -> tuple:
+    import re
+
+    m = re.match(r"(\d+)\.(\d+)(?:\.(\d+))?(?:-(.+))?", v or "")
+    if not m:
+        return (0,)
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0), 0 if m.group(4) else 1, m.group(4) or "")
+
+
+def plugin_update_note() -> str:
+    """A line about a newer SWMM 6, or "" when this is the newest."""
+    newest = newest_plugin()
+    if newest and _semver(newest) > _semver(PLUGIN_VERSION):
+        return f"SWMM 6 {newest} is out (this is {PLUGIN_VERSION}): Plugins › Plugin Manager › Installed › Update."
+    return ""
+
+
 def updates_text() -> str:
+    plugin_line = plugin_update_note() or f"SWMM 6 {PLUGIN_VERSION} is the newest version of this plugin."
+    return plugin_line + "\n\n" + engine_updates_text() + "\n\n" + UPDATE_HOW
+
+
+def engine_updates_text() -> str:
     mine = engine.version()
     try:
         info = host.fetch("https://pypi.org/pypi/openswmm/json")
