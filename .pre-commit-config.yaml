@@ -1,5 +1,5 @@
 # The SWMM models are data: kept byte for byte as they came.
-exclude: '\.inp$'
+exclude: '\.(inp|rpt|out)$'
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
