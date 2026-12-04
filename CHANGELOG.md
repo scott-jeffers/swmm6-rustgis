@@ -2,6 +2,16 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.5.0 - 2026-12-04
+
+- **Example Models.** Try the Demo is now a window of Saturday-SWMM's example models, the ones
+  its viewer shows: the LID sample, Drexel campus, Northeast Philadelphia's sanitary sewers,
+  downtown Exton's stormwater, and Bellinge in 1D and 2D (plus the bundled Mill Creek demo).
+  Each downloads from Saturday-SWMM's GitHub once, into Documents › SWMM 6 Examples, and opens
+  with its results, its background GIS layers styled as the viewer styles them, and its
+  alternative design saved as a scenario to Compare. Bellinge 2D starts its run in the
+  background.
+
 ## 0.4.1 - 2026-12-04
 
 - **Updates in one click.** This plugin now publishes its own RustGIS registry (the RustGIS

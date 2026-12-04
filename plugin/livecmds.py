@@ -59,7 +59,7 @@ def active(req: Request) -> live.Model:
         saved = settings().get("active")
         path = Path(saved) if saved else None
     if path is None or not path.is_file():
-        raise ValueError("Open a model first: SWMM › Open Model (or Try the Demo)")
+        raise ValueError("Open a model first: SWMM › Open Model (or Example Models)")
     return live.Model.of(path)
 
 

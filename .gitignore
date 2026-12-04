@@ -6,3 +6,5 @@ __pycache__/
 *.rpt
 *.out
 !tests/data/*.out
+!tests/data/examples/**/*.out
+!tests/data/examples/**/*.rpt

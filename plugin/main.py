@@ -25,6 +25,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import examplecmds
 import explorer
 import livecmds
 import resultcmds
@@ -374,8 +375,8 @@ def add_model_options(req: Request) -> dict:
 
 
 def open_demo(req: Request) -> dict:
-    """The bundled Mill Creek demo, copied where it can be edited and run."""
-    return livecmds.open_model(req, livecmds.demo_copy())
+    """Example Models: one of Saturday-SWMM's examples, or the bundled Mill Creek demo."""
+    return examplecmds.open_example(req)
 
 
 def chosen_model(req: Request) -> Path | None:

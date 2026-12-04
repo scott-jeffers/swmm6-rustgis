@@ -41,7 +41,7 @@ Opening (these work on an empty map, where tools don't): `plugin:swmm6/add-model
 `{"path": "C:/Models/site.inp"}` adds a model's layers (without a path it shows the user the
 system's Open dialog, so always pass one from a script or the assistant);
 `plugin:swmm6/add-model-options` the same with `crs` and `remember` (save `<model>.prj`);
-`plugin:swmm6/open-demo` the bundled demo; `plugin:swmm6/style-results` colours result layers by `status` (red: flooding or
+`plugin:swmm6/open-demo` the bundled demo, or with `{"example": "lid" | "drexel" | "phl" | "ext" | "1d" | "2d"}` one of Saturday-SWMM's example models, downloaded and opened with results, GIS layers and a scenario to Compare; `plugin:swmm6/style-results` colours result layers by `status` (red: flooding or
 over capacity; orange: surcharged or full); `plugin:swmm6/about` with `{"part": "Engine" |
 "Compatibility" | "Updates" | "Credits"}`.
 

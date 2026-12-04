@@ -88,7 +88,7 @@ def state(req: Request) -> dict:
     try:
         model = lc.active(req)
     except ValueError:
-        p = Panel().text("info", "Open a model (SWMM › Open Model, or Try the Demo) to explore it.").nodes("objects", [])
+        p = Panel().text("info", "Open a model (SWMM › Open Model, or Example Models) to explore it.").nodes("objects", [])
         return _tab(p, str(req.panel.get("tab") or "model"), False).answer({})
     return _tab(_tree(Panel(), model), str(req.panel.get("tab") or "model"), twod.files(model.inp) is not None).answer({})
 

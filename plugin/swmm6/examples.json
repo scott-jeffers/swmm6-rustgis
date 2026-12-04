@@ -1,0 +1,527 @@
+{
+ "source": "https://github.com/scott-jeffers/saturday-swmm/tree/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples",
+ "examples": [
+  {
+   "key": "lid",
+   "title": "LID sample",
+   "place": "Philadelphia, United States",
+   "size": "Under 1 MB",
+   "about": "A small storm sewer with seven kinds of green infrastructure, run with and without them.",
+   "tags": [
+    "7 pipes",
+    "LID controls",
+    "2 runs to compare"
+   ],
+   "credit": "",
+   "folder": "LID Sample",
+   "model": "LID_Sample.inp",
+   "scenario": {
+    "name": "No LID fully impervious",
+    "label": "No LID (fully impervious)",
+    "description": "No LID controls; every subcatchment 100 % impervious."
+   },
+   "gis": [],
+   "tiles": [],
+   "files": [
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/LID_Sample/.saturday-swmm.json",
+     "path": ".saturday-swmm.json",
+     "size": 25
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/LID_Sample/LID_Sample.inp",
+     "path": "LID_Sample.inp",
+     "size": 10458
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/LID_Sample/LID_Sample.out",
+     "path": "LID_Sample.out",
+     "size": 40961
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/LID_Sample/LID_Sample.rpt",
+     "path": "LID_Sample.rpt",
+     "size": 13519
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/LID_Sample/scenarios/no-lid/LID_Sample.inp",
+     "path": "LID_Sample scenarios/No LID fully impervious.inp",
+     "size": 9748
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/LID_Sample/scenarios/no-lid/LID_Sample.out",
+     "path": "LID_Sample scenarios/No LID fully impervious.out",
+     "size": 40961
+    }
+   ],
+   "bytes": 115672
+  },
+  {
+   "key": "drexel",
+   "title": "Drexel campus",
+   "place": "Philadelphia, United States",
+   "size": "About 6 MB",
+   "about": "97 Drexel University parcels with and without green roofs, permeable pavement and bioretention, on assumed pipes.",
+   "tags": [
+    "114 links",
+    "LID controls",
+    "2 runs to compare",
+    "GIS layers"
+   ],
+   "credit": "A demonstration model, not a model of Drexel's or Philadelphia's real drainage.\n- Parcels (subcatchments): Philadelphia Water Department parcels (pwd_parcels), City of Philadelphia, via OpenDataPhilly. Drexel-owned parcels in University City.\n- Building footprints (roof area, impervious cover): City of Philadelphia, Department of Licenses and Inspections (LI_BUILDING_FOOTPRINTS).\n- Street centrelines (pipe routes): City of Philadelphia (Street_Centerline).\n- Inlets (background layer): Philadelphia Water Department (INLETS).\n- Ground elevations and slopes: USGS 3D Elevation Program, 1 m lidar, via the Elevation Point Query Service.\n- Storm: NOAA Atlas 14, Volume 2, 2-year 24-hour depth (3.26 in), on an NRCS Type II distribution.\nAssumed, not real: every pipe, its size, depth and slope; the outfall; the paved share of each parcel outside its buildings; soils; and the green infrastructure in the With LID scenario. The real sewers in University City are combined sewers and are not public.",
+   "folder": "Drexel Campus",
+   "model": "Drexel_Campus.inp",
+   "scenario": {
+    "name": "No LID campus today",
+    "label": "No LID (campus today)",
+    "description": "The same campus and sewers with no green infrastructure."
+   },
+   "gis": [
+    {
+     "path": "gis/Building footprints.geojson",
+     "name": "Building footprints",
+     "visible": true,
+     "style": {
+      "color": "#6b7280",
+      "fill_opacity": 0.35,
+      "line_width": 0.5
+     }
+    },
+    {
+     "path": "gis/Drexel parcels.geojson",
+     "name": "Drexel parcels",
+     "visible": false,
+     "style": {
+      "color": "#3a86ff",
+      "fill_opacity": 0,
+      "line_width": 2,
+      "label_field": "address"
+     }
+    },
+    {
+     "path": "gis/PWD inlets.geojson",
+     "name": "PWD inlets",
+     "visible": false,
+     "style": {
+      "color": "#2a9d8f",
+      "point_radius": 3
+     }
+    }
+   ],
+   "tiles": [],
+   "files": [
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Drexel_Campus/.saturday-swmm.json",
+     "path": ".saturday-swmm.json",
+     "size": 227
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Drexel_Campus/ATTRIBUTION.md",
+     "path": "ATTRIBUTION.md",
+     "size": 1182
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Drexel_Campus/Drexel_Campus.inp",
+     "path": "Drexel_Campus.inp",
+     "size": 112032
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Drexel_Campus/Drexel_Campus.out",
+     "path": "Drexel_Campus.out",
+     "size": 2963353
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Drexel_Campus/Drexel_Campus.rpt",
+     "path": "Drexel_Campus.rpt",
+     "size": 79801
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Drexel_Campus/scenarios/no-lid/Drexel_Campus.inp",
+     "path": "Drexel_Campus scenarios/No LID campus today.inp",
+     "size": 101896
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Drexel_Campus/scenarios/no-lid/Drexel_Campus.out",
+     "path": "Drexel_Campus scenarios/No LID campus today.out",
+     "size": 2963353
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Drexel_Campus/gis/source/vec_building_footprints_a33f7fe6.geojson",
+     "path": "gis/Building footprints.geojson",
+     "size": 774648
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Drexel_Campus/gis/source/vec_drexel_parcels_4aec9e41.geojson",
+     "path": "gis/Drexel parcels.geojson",
+     "size": 38335
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Drexel_Campus/gis/source/vec_pwd_inlets_12456e76.geojson",
+     "path": "gis/PWD inlets.geojson",
+     "size": 262279
+    }
+   ],
+   "bytes": 7297106
+  },
+  {
+   "key": "phl",
+   "title": "Northeast Philadelphia sewers",
+   "place": "Philadelphia, United States",
+   "size": "About 20 MB",
+   "about": "A separate sanitary system from Bustleton’s streets to the Northeast treatment plant: 144,000 people, dry-weather flow, RDII, pump stations, an equalization basin and control rules.",
+   "tags": [
+    "780 links",
+    "Pumps, storage, rules",
+    "Dry-weather flow, RDII",
+    "2 runs to compare"
+   ],
+   "credit": "A demonstration model of a separate sanitary sewer system, from Bustleton's house\nsewers to the Northeast Water Pollution Control Plant. It is not the Philadelphia\nWater Department's system: the real sewers, their sizes and the plant's works are not\npublic, so everything below marked assumed was laid out for the demo.\n- Street centrelines (where the collection sewers run, and the Delaware interceptor's route): City of Philadelphia (Street_Centerline).\n- Parcels (population and flows): Philadelphia Water Department parcels (pwd_parcels), via OpenDataPhilly. The plant site is the PWD parcel at 3899 Richmond St.\n- Pennypack Creek (the Pennypack interceptor's route): City of Philadelphia hydrographic features (Hydrographic_Features_Arc).\n- Buried streams (the valleys Bustleton's trunk sewers follow): City of Philadelphia historic streams, from the 1842 Ellet survey (HistoricStreams_Arc).",
+   "folder": "Philadelphia Sanitary",
+   "model": "Philadelphia_Sanitary.inp",
+   "scenario": {
+    "name": "Bustleton I-I reduction",
+    "label": "Bustleton I/I reduction",
+    "description": "Bustleton's sewers lined and laterals repaired: its rainfall-derived infiltration and inflow 40 % lower."
+   },
+   "gis": [
+    {
+     "path": "gis/Pennypack Creek.geojson",
+     "name": "Pennypack Creek",
+     "visible": true,
+     "style": {
+      "color": "#38bdf8",
+      "line_width": 2.5
+     }
+    },
+    {
+     "path": "gis/Buried streams 1842 survey.geojson",
+     "name": "Buried streams (1842 survey)",
+     "visible": false,
+     "style": {
+      "color": "#a78bfa",
+      "line_width": 1.5
+     }
+    }
+   ],
+   "tiles": [],
+   "files": [
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Philadelphia_Sanitary/.saturday-swmm.json",
+     "path": ".saturday-swmm.json",
+     "size": 227
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Philadelphia_Sanitary/ATTRIBUTION.md",
+     "path": "ATTRIBUTION.md",
+     "size": 1655
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Philadelphia_Sanitary/Philadelphia_Sanitary.inp",
+     "path": "Philadelphia_Sanitary.inp",
+     "size": 342475
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Philadelphia_Sanitary/Philadelphia_Sanitary.out",
+     "path": "Philadelphia_Sanitary.out",
+     "size": 9903520
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Philadelphia_Sanitary/Philadelphia_Sanitary.rpt",
+     "path": "Philadelphia_Sanitary.rpt",
+     "size": 286811
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Philadelphia_Sanitary/scenarios/rehab/Philadelphia_Sanitary.inp",
+     "path": "Philadelphia_Sanitary scenarios/Bustleton I-I reduction.inp",
+     "size": 342559
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Philadelphia_Sanitary/scenarios/rehab/Philadelphia_Sanitary.out",
+     "path": "Philadelphia_Sanitary scenarios/Bustleton I-I reduction.out",
+     "size": 9903520
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Philadelphia_Sanitary/gis/source/vec_pennypack_creek_40657d6e.geojson",
+     "path": "gis/Pennypack Creek.geojson",
+     "size": 127636
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Philadelphia_Sanitary/gis/source/vec_buried_streams_1842_survey_deb12929.geojson",
+     "path": "gis/Buried streams 1842 survey.geojson",
+     "size": 78684
+    }
+   ],
+   "bytes": 20987087
+  },
+  {
+   "key": "ext",
+   "title": "Downtown Exton stormwater",
+   "place": "Exton, Pennsylvania, United States",
+   "size": "About 30 MB",
+   "about": "The 8.4-square-mile Valley Creek watershed above downtown, built from public GIS: the township’s real storm sewers, lidar-traced catchments, creek sections and swales, culverts that overtop the roads, 47 detention basins, NLCD and SSURGO. Peaks checked against USGS StreamStats.",
+   "tags": [
+    "1,800+ links",
+    "Built from public GIS",
+    "Checked against USGS",
+    "Live GIS layers",
+    "2 runs to compare"
+   ],
+   "credit": "A demonstration model of the Valley Creek watershed above downtown Exton (8.4 square miles), with\nits storm sewers, creeks, culverts and detention basins, built from public GIS data the way the\napp's own GIS tools would build it. It is not West Whiteland Township's design model: pipe sizes\nand depths are not public, so everything marked assumed below was derived for the demo.",
+   "folder": "Exton Stormwater",
+   "model": "Exton_Stormwater.inp",
+   "scenario": {
+    "name": "Upsized culverts",
+    "label": "Upsized culverts",
+    "description": "The 15 culverts whose roads overtop in the 10-year storm rebuilt 2.5 times as wide."
+   },
+   "gis": [
+    {
+     "path": "gis/Valley Creek watershed traced from USGS 3DEP.geojson",
+     "name": "Valley Creek watershed (traced from USGS 3DEP)",
+     "visible": true,
+     "style": {
+      "color": "#0ea5e9",
+      "fill_opacity": 0,
+      "line_width": 2
+     }
+    },
+    {
+     "path": "gis/Streams USGS NHD.geojson",
+     "name": "Streams (USGS NHD)",
+     "visible": true,
+     "style": {
+      "color": "#38bdf8",
+      "line_width": 2.5,
+      "label_field": "name"
+     }
+    },
+    {
+     "path": "gis/Detention basins county inventory.geojson",
+     "name": "Detention basins (county inventory)",
+     "visible": true,
+     "style": {
+      "color": "#16a34a",
+      "fill_opacity": 0.25,
+      "line_width": 1
+     }
+    },
+    {
+     "path": "gis/Storm pipes, as published Chester County.geojson",
+     "name": "Storm pipes, as published (Chester County)",
+     "visible": false,
+     "style": {
+      "color": "#8b5cf6",
+      "line_width": 1.5
+     }
+    },
+    {
+     "path": "gis/Inlets, as published Chester County.geojson",
+     "name": "Inlets, as published (Chester County)",
+     "visible": false,
+     "style": {
+      "color": "#2a9d8f",
+      "point_radius": 3
+     }
+    },
+    {
+     "path": "gis/MS4 outfalls, as published Chester County.geojson",
+     "name": "MS4 outfalls, as published (Chester County)",
+     "visible": false,
+     "style": {
+      "color": "#e4572e",
+      "point_radius": 4,
+      "label_field": "id"
+     }
+    },
+    {
+     "path": "gis/Soils, hydrologic group NRCS SSURGO.geojson",
+     "name": "Soils, hydrologic group (NRCS SSURGO)",
+     "visible": false,
+     "style": {
+      "color": "#a16207",
+      "fill_opacity": 0.15,
+      "line_width": 1,
+      "label_field": "hsg"
+     }
+    }
+   ],
+   "tiles": [
+    {
+     "name": "Lidar hillshade (USGS 3DEP)",
+     "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSShadedReliefOnly/MapServer/tile/{z}/{y}/{x}",
+     "visible": false
+    }
+   ],
+   "files": [
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/.saturday-swmm.json",
+     "path": ".saturday-swmm.json",
+     "size": 227
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/ATTRIBUTION.md",
+     "path": "ATTRIBUTION.md",
+     "size": 3817
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/Exton_Stormwater.inp",
+     "path": "Exton_Stormwater.inp",
+     "size": 4598141
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/Exton_Stormwater.out",
+     "path": "Exton_Stormwater.out",
+     "size": 12798398
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/Exton_Stormwater.rpt",
+     "path": "Exton_Stormwater.rpt",
+     "size": 911492
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/scenarios/culverts/Exton_Stormwater.inp",
+     "path": "Exton_Stormwater scenarios/Upsized culverts.inp",
+     "size": 4598245
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/scenarios/culverts/Exton_Stormwater.out",
+     "path": "Exton_Stormwater scenarios/Upsized culverts.out",
+     "size": 12798398
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/gis/source/vec_valley_creek_watershed_traced_from_usgs_2120f554.geojson",
+     "path": "gis/Valley Creek watershed traced from USGS 3DEP.geojson",
+     "size": 35785
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/gis/source/vec_streams_usgs_nhd_29b4575f.geojson",
+     "path": "gis/Streams USGS NHD.geojson",
+     "size": 28053
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/gis/source/vec_detention_basins_county_inventory_2a0939d8.geojson",
+     "path": "gis/Detention basins county inventory.geojson",
+     "size": 48344
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/gis/source/vec_storm_pipes_as_published_chester_county_5f43cced.geojson",
+     "path": "gis/Storm pipes, as published Chester County.geojson",
+     "size": 168338
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/gis/source/vec_inlets_as_published_chester_county_f09ece64.geojson",
+     "path": "gis/Inlets, as published Chester County.geojson",
+     "size": 123743
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/gis/source/vec_ms4_outfalls_as_published_chester_county_6463e8b1.geojson",
+     "path": "gis/MS4 outfalls, as published Chester County.geojson",
+     "size": 23325
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Exton_Stormwater/gis/source/vec_soils_hydrologic_group_nrcs_ssurgo_a9040916.geojson",
+     "path": "gis/Soils, hydrologic group NRCS SSURGO.geojson",
+     "size": 252897
+    }
+   ],
+   "bytes": 36389203
+  },
+  {
+   "key": "1d",
+   "title": "Bellinge",
+   "place": "Odense, Denmark",
+   "size": "About 22 MB",
+   "about": "A real suburban network of about 1,000 pipes and 700 subcatchments, with results from a 24-hour EPA SWMM 5 run.",
+   "tags": [
+    "1,044 links",
+    "Pumps, weirs, storage",
+    "Results"
+   ],
+   "credit": "This example is derived from The Bellinge data set: open data and models for community-wide urban drainage systems research by Agnethe Nedergaard Pedersen et al. (2021).\n- Article (ESSD): https://doi.org/10.5194/essd-13-2879-2021\n- Dataset (DTU Data): https://doi.org/10.11583/DTU.c.5029124\n- License: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/)\nThe compiled dataset is copyright the authors (Technical University of Denmark and VCS Denmark collaborators). Physical infrastructure and SCADA data belong to VCS Denmark; meteorological and geographic inputs were sourced from DMI and the Danish Agency for Data Supply and Efficiency.",
+   "folder": "Bellinge SWMM",
+   "model": "Bellinge.inp",
+   "gis": [],
+   "tiles": [],
+   "files": [
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Bellinge_SWMM/.saturday-swmm.json",
+     "path": ".saturday-swmm.json",
+     "size": 137
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Bellinge_SWMM/ATTRIBUTION.md",
+     "path": "ATTRIBUTION.md",
+     "size": 994
+    },
+    {
+     "url": "https://saturday-swmm.com/viewer/examples/bellinge.inp",
+     "path": "Bellinge.inp",
+     "size": 1195264
+    },
+    {
+     "url": "https://saturday-swmm.com/viewer/examples/bellinge.out",
+     "path": "Bellinge.out",
+     "size": 19756849
+    },
+    {
+     "url": "https://saturday-swmm.com/viewer/examples/bellinge.rpt",
+     "path": "Bellinge.rpt",
+     "size": 918943
+    }
+   ],
+   "bytes": 21872187
+  },
+  {
+   "key": "2d",
+   "title": "Bellinge 2D flood",
+   "place": "Odense, Denmark",
+   "size": "About 14 MB",
+   "about": "The Bellinge network with a 156,000-triangle street surface mesh under a 40 mm design storm. Run it here (about 8 minutes, in the background) to map the street flooding: depth, velocity, hazard, the flood's spread over time and a 3D view.",
+   "tags": [
+    "2D surface mesh",
+    "Street flooding",
+    "OpenSWMM 6",
+    "Run it here"
+   ],
+   "credit": "The 1D SWMM network in this example is derived from The Bellinge data set: open data and models for community-wide urban drainage systems research by Agnethe Nedergaard Pedersen et al. (2021).\n- Article (ESSD): https://doi.org/10.5194/essd-13-2879-2021\n- Dataset (DTU Data): https://doi.org/10.11583/DTU.c.5029124\n- License: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/)\nThe compiled dataset is copyright the authors (Technical University of Denmark and VCS Denmark collaborators). Physical infrastructure and SCADA data belong to VCS Denmark; meteorological and geographic inputs were sourced from DMI and the Danish Agency for Data Supply and Efficiency.",
+   "folder": "Bellinge 2D",
+   "model": "BellingeSWMM_v021_nopervious.inp",
+   "run": true,
+   "gis": [],
+   "tiles": [],
+   "files": [
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Bellinge-2D/.saturday-swmm.json",
+     "path": ".saturday-swmm.json",
+     "size": 104
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Bellinge-2D/ATTRIBUTION.md",
+     "path": "ATTRIBUTION.md",
+     "size": 1313
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Bellinge-2D/40mm-Type2-design_storm.dat",
+     "path": "40mm-Type2-design_storm.dat",
+     "size": 8104
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Bellinge-2D/BellingeSWMM_v021_nopervious.2dm",
+     "path": "BellingeSWMM_v021_nopervious.2dm",
+     "size": 7545738
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Bellinge-2D/BellingeSWMM_v021_nopervious.inp",
+     "path": "BellingeSWMM_v021_nopervious.inp",
+     "size": 1166881
+    },
+    {
+     "url": "https://raw.githubusercontent.com/scott-jeffers/saturday-swmm/d30377522f57a74c55b654152ddb432fc5e2a6d0/examples/Bellinge-2D/design_storm.dat",
+     "path": "design_storm.dat",
+     "size": 8033
+    }
+   ],
+   "bytes": 8730173
+  }
+ ]
+}

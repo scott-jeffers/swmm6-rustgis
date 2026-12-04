@@ -57,8 +57,9 @@ address offers its updates too, after the registry's review.
 
 ## Quick start
 
-1. Open the **SWMM** tab and click **Try the Demo**: the Mill Creek demo opens, a storm sewer
-   with a detention pond and one undersized pipe. For your own model, click **Open Model**
+1. Open the **SWMM** tab and click **Example Models**, pick one (Drexel campus is a good start)
+   and click **Run**: it downloads from Saturday-SWMM and opens with its results, background GIS
+   layers and an alternative design to compare (below). For your own model, click **Open Model**
    and pick its .inp.
 2. Click **Run**. The results go into the model's own layers, coloured: red where nodes flood
    or pipes run over capacity, orange where they surcharge or run full.
@@ -106,6 +107,28 @@ The rasters are GeoTIFFs in `<model> 2D/` beside the model, in the model's coord
 for any other GIS too. Tested on the Bellinge 2D model (155,688 triangles, 1,020 nodes) from
 Saturday-SWMM: a 12-hour storm runs in under 8 minutes on two cores, and its maps take 20 s.
 
+## Example models
+
+**SWMM › Example Models** opens the example models of [Saturday-SWMM](https://saturday-swmm.com),
+the same ones its viewer shows, downloaded from its
+[GitHub repository](https://github.com/scott-jeffers/saturday-swmm/tree/main/examples):
+
+| Example | Where | What's in it |
+|---|---|---|
+| LID sample | Philadelphia | A small storm sewer with seven kinds of green infrastructure; scenario: no LID. |
+| Drexel campus | Philadelphia | 97 parcels with green roofs, permeable pavement and bioretention; building, parcel and inlet layers; scenario: no LID. |
+| Northeast Philadelphia sewers | Philadelphia | A sanitary system for 144,000 people: dry-weather flow, RDII, pumps, an equalization basin, control rules; scenario: Bustleton I/I reduction. |
+| Downtown Exton stormwater | Exton, Pennsylvania | The Valley Creek watershed built from public GIS, 1,800+ links, checked against USGS StreamStats; seven GIS layers; scenario: upsized culverts. |
+| Bellinge | Odense, Denmark | A real network of about 1,000 pipes and 700 subcatchments, with a 24-hour run's results. |
+| Bellinge 2D flood | Odense, Denmark | The same network with a 156,000-triangle street surface mesh; it runs here (several minutes, in the background), then 2D Flood Map, Animate 2D and 3D Flood View. |
+
+Each downloads once, into **Documents › SWMM 6 Examples** (a folder per example), and opens from
+there after, with your changes kept. It opens with its results, so Animate, HGL Profile and Plot
+Results work at once; its background GIS layers are styled as Saturday-SWMM styles them, under the
+model; and its alternative design is saved as a scenario, so **Compare** shows on the map what the
+design changes. The files are pinned to a commit of Saturday-SWMM (`plugin/swmm6/examples.json`);
+`python scripts/examples_catalog.py PATH_TO_SATURDAY_SWMM` lists them again from a newer one.
+
 ## The SWMM Model panel
 
 **SWMM › SWMM Model** opens a pane beside the map, like the OpenSWMM GUI's Object Browser
@@ -134,7 +157,7 @@ The **SWMM** ribbon tab:
 |---|---|---|
 | Model | **Open Model** | Your system's file dialog, then the model on the map: Nodes, Links, Subcatchments, Subcatchment Outlets and Rain Gages, with every attribute the engine lists. The coordinate system is worked out for you (below). Works on an empty map. |
 | Model | **Open With Options** | The same with a coordinate system you give (remembered beside the model as a `.prj`), or a place for a model drawn on a blank canvas. |
-| Model | **Try the Demo** | The bundled Mill Creek demo. |
+| Model | **Example Models** | Saturday-SWMM's example models (below), or the bundled Mill Creek demo. |
 | Simulate | **Run** | Edits into the .inp, the simulation, the results into the layers. |
 | Simulate | **Refresh Results** | Shows a run that finished in the background. |
 | Simulate | **Load Results** | Any SWMM .out into the layers. |

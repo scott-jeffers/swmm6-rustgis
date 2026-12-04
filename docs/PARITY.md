@@ -15,10 +15,10 @@ those are listed as such, with what the plugin does instead.
 |---|---|---|
 | Open a .inp, recent files, several projects at once | ✅ | **Open Model** (system file dialog, remembers the folder); RustGIS's own projects hold several models. |
 | Save / Save As | ✅ | **Run** saves map edits into the .inp (with `<model>.backup.inp`); **Save Layers to SWMM Model** writes a copy. |
-| New project | ⬜ | Start from **Try the Demo** or an existing .inp. |
+| New project | ⬜ | Start from **Example Models** or an existing .inp. |
 | Choose / change the project CRS, local source CRS | ✅ | Worked out automatically (sidecars, .prj, GIS data, place names) or given in **Open With Options** and remembered as a `.prj`; local drawings placed at an anchor. |
 | Portability check (relative paths) | 🟡 | The .inp is edited in place, so its relative paths are kept. |
-| Examples | 🟡 | **Try the Demo** (Mill Creek); the Bellinge 2D example is tested with `scripts/smoke_2d.py`. |
+| Examples | ✅ | **Example Models**: Saturday-SWMM's six (LID, Drexel, Northeast Philadelphia, Exton, Bellinge 1D and 2D), downloaded with results, GIS layers and a scenario to compare; and Mill Creek, bundled. |
 
 ## Model data (the Object Browser and Property Editor)
 

@@ -1,7 +1,7 @@
 {
   "id": "swmm6",
   "name": "SWMM 6",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Stormwater and sewer modelling with the OpenSWMM 6 engine. Your model lives on the map: edit its layers, Run, and the results land in the same layers. Animate results on the time slider, draw HGL profiles, trace the network, check the model, and compare scenarios. Coordinate systems are worked out for you. Kept current with the engine by automated tests.",
   "author": "Scott Jeffers",
   "homepage": "https://github.com/scott-jeffers/swmm6-rustgis",
@@ -80,11 +80,35 @@
     },
     {
       "id": "open-demo",
-      "label": "Try the\nDemo",
-      "help": "Open the bundled Mill Creek demo: a small storm sewer to run and explore.",
+      "label": "Example\nModels",
+      "help": "Open one of Saturday-SWMM's example models, downloaded from its GitHub: Drexel campus with LID, Northeast Philadelphia's sewers, downtown Exton's stormwater, Bellinge in 1D and 2D, and more, with their results, background GIS layers and an alternative design to compare.",
       "icon": "explore",
-      "timeout": 120,
-      "params": "{}"
+      "timeout": 600,
+      "params": "{\"example\"?: \"a title from Example Models, or lid | drexel | phl | ext | 1d | 2d (default: the Mill Creek demo bundled with the plugin)\", \"run\"?: bool (an example without results, the 2D one, starts running once open; default true)}",
+      "form": [
+        {
+          "name": "example",
+          "label": "Example",
+          "kind": "choice",
+          "choices": [
+            "Mill Creek demo (built in)",
+            "LID sample (Philadelphia, under 1 MB)",
+            "Drexel campus (Philadelphia, 7 MB)",
+            "Northeast Philadelphia sewers (Philadelphia, 21 MB)",
+            "Downtown Exton stormwater (Exton, 36 MB)",
+            "Bellinge (Odense, 22 MB)",
+            "Bellinge 2D flood (Odense, 9 MB)"
+          ],
+          "default": "Drexel campus (Philadelphia, 7 MB)",
+          "help": "Saturday-SWMM's example models (saturday-swmm.com), downloaded into Documents › SWMM 6 Examples the first time and opened from there after. They open with their results, background GIS layers and, for most, an alternative design saved as a scenario to Compare."
+        },
+        {
+          "name": "run",
+          "label": "Run it if it has no results yet (Bellinge 2D: several minutes, in the background)",
+          "kind": "bool",
+          "default": true
+        }
+      ]
     },
     {
       "id": "run",
