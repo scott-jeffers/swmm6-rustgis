@@ -91,10 +91,11 @@ def view(model: Any, req: Request, p: Panel | None = None) -> Panel:
     cur = _current(model)
     kind, name = cur.get("kind"), cur.get("name")
     p._item("find", fields=[{"id": "id", "kind": "text", "label": "ID", "default": str(name or ""), "help": "A node, link or subcatchment ID; then Find"}])
+    p.value("find", {"id": str(name or "")})  # type: ignore[arg-type]
     if not kind or not name:
         return p.label("props", "Element").text("attr-output", "Find an element by its ID, or select one on the map and click Use Map Selection.")
     table = KIND_TABLE[kind]
-    p.label("props", f"{name} ({kind})")._item("props", fields=ex._map_fields(model, table, name))
+    ex.props(p.label("props", f"{name} ({kind})"), ex._map_fields(model, table, name))
     p.text("attr-output", _results_text(model, kind, name, out, times, int(p.values.get("time") or 0), step if times else 1))
     return p
 

@@ -173,7 +173,7 @@ def choose(req: Request) -> dict:
     node = str(req.panel.get("objects") or "")
     p = Panel()
     if node.startswith("s|") and node[2:] in inpfile.KEY_VALUE:
-        return p.label("props", f"{node[2:].replace('_', ' ').title()}")._item("props", fields=_settings_fields(model, node[2:])).answer({})
+        return props(p.label("props", f"{node[2:].replace('_', ' ').title()}"), _settings_fields(model, node[2:])).answer({})
     if not node.startswith("o|"):
         return p._item("props", fields=[]).answer({})
     _, sec, name = node.split("|", 2)
@@ -181,7 +181,7 @@ def choose(req: Request) -> dict:
     if table:
         fields = _map_fields(model, table, name)
         _show_on_map(model, table, name)
-        return p.label("props", f"{name} ({sec.title()[:-1] if sec.endswith('S') else sec.title()})")._item("props", fields=fields).answer({})
+        return props(p.label("props", f"{name} ({sec.title()[:-1] if sec.endswith('S') else sec.title()})"), fields).answer({})
     inp = inpfile.Inp.read(model.inp)
     obj = next((o for o in inp.objects(sec) if o.name == name), None)
     if obj is None:
@@ -190,7 +190,7 @@ def choose(req: Request) -> dict:
     fields = []
     for k, v in vals.items():
         fields.append({"id": _fid(k), "kind": "text", "label": k, "default": v[:3900], "help": _help(sec, k)})
-    return p.label("props", f"{name} ({sec.replace('_', ' ').title()})")._item("props", fields=fields[:MAX_FIELDS]).answer({})
+    return props(p.label("props", f"{name} ({sec.replace('_', ' ').title()})"), fields[:MAX_FIELDS]).answer({})
 
 
 def _fid(label: str) -> str:
@@ -222,6 +222,14 @@ def _settings_fields(model: live.Model, sec: str) -> list[dict]:
             f["kind"] = "text"
         fields.append(f)
     return fields
+
+
+def props(p: Panel, fields: list[dict]) -> Panel:
+    """Puts a new set of fields in the properties form, with their values: RustGIS keeps a
+    form's value by field id, so without them a field shared with the element shown before
+    (type, invert_elev...) would keep that element's value."""
+    p._item("props", fields=fields)
+    return p.value("props", {f["id"]: f.get("default") for f in fields})  # type: ignore[arg-type]
 
 
 def _map_fields(model: live.Model, table: str, name: str) -> list[dict]:

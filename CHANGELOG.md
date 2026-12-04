@@ -2,6 +2,12 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.6.2 - 2026-12-04
+
+- The panel's properties form shows the element chosen: moving from one element to another
+  (by Find, the map's selection or the Model tab's tree) kept the first one's values in the
+  fields both share, such as type and invert.
+
 ## 0.6.1 - 2026-12-04
 
 - **Find** in the Attribute tab centres the map on a node at street scale; zooming to a single

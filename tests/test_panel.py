@@ -206,3 +206,12 @@ def test_scenarios_from_data_sets_batch_run_and_report(drexel, monkeypatch):
         h.call("delete-scenario", drexel, scenario="Wetter")
     h.call("delete-scenario", drexel, scenario="Wetter bigger")
     assert not (scenarios.folder(drexel.inp) / "Wetter bigger.out").exists()
+
+
+def test_switching_elements_replaces_the_form_values(drexel):
+    h = Host()
+    h.call("attr-find", drexel, {"tab": "attribute", "find": {"id": "MH055"}})
+    answer, _ = h.call("attr-find", drexel, {"tab": "attribute", "find": {"id": "OF1"}})
+    values = answer["panel"]["values"]["props"]
+    assert values["type"] == "OUTFALL" and values["invert_elev"] != 66.34
+    assert answer["panel"]["values"]["find"] == {"id": "OF1"}
