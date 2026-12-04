@@ -30,6 +30,7 @@ import buildcmds
 import examplecmds
 import explorer
 import livecmds
+import loadcmds
 import resultcmds
 import scenariocmds
 import setcmds
@@ -100,6 +101,8 @@ def handle(req: Request) -> Any:
         "scenario-report": scenariocmds.report,
         "open-scenario": scenariocmds.activate,
         "delete-scenario": scenariocmds.remove,
+        "allocate-dwf": loadcmds.allocate_dwf,
+        "rdii-fit": loadcmds.rdii_fit,
         "build-from-gis": buildcmds.build_from_gis,
         "fix-connectivity": buildcmds.fix_connectivity,
         "elevations-from-terrain": buildcmds.elevations_from_terrain,

@@ -1070,6 +1070,141 @@
           "default": false
         }
       ]
+    },
+    {
+      "id": "allocate-dwf",
+      "label": "Allocate\nDry-Weather Flow",
+      "icon": "proportional",
+      "timeout": 300,
+      "help": "Puts the sewage from a layer of meters, buildings, parcels or service areas onto the model's manholes as dry-weather flow: population times a per-capita rate, or a flow field; to the nearest manhole, or shared among the manholes inside each polygon; with an hourly diurnal pattern. The engine checks the model before it is saved.",
+      "params": "{\"model\"?: a .inp, \"layer\": a point or polygon layer, \"field\": its population or flow field, \"field_is\"?: Population|Flow (model units), \"rate\"?: gal (or L) a person a day, \"method\"?: Nearest node|Share among nodes inside each polygon, \"set\"?: a working set of nodes, \"max_distance\"?: model units, \"mode\"?: Replace|Add, \"pattern\"?: bool}",
+      "form": [
+        {
+          "name": "layer",
+          "label": "Loads layer",
+          "kind": "vectorLayer"
+        },
+        {
+          "name": "field",
+          "label": "Population or flow field",
+          "kind": "numericField"
+        },
+        {
+          "name": "field_is",
+          "label": "The field holds",
+          "kind": "choice",
+          "choices": [
+            "Population",
+            "Flow (model units)"
+          ],
+          "default": "Population"
+        },
+        {
+          "name": "rate",
+          "label": "Per-capita rate (gal or L a day)",
+          "kind": "number",
+          "default": 0,
+          "help": "0: 100 gallons (US) or 380 litres (SI) a person a day"
+        },
+        {
+          "name": "method",
+          "label": "Allocate to",
+          "kind": "choice",
+          "choices": [
+            "Nearest node",
+            "Share among nodes inside each polygon"
+          ],
+          "default": "Nearest node"
+        },
+        {
+          "name": "set",
+          "label": "Only nodes in working set",
+          "kind": "text",
+          "default": "",
+          "help": "Blank: every junction and storage node"
+        },
+        {
+          "name": "max_distance",
+          "label": "Farthest a load may be from its node",
+          "kind": "number",
+          "default": 0,
+          "help": "In model units; 0 for no limit"
+        },
+        {
+          "name": "mode",
+          "label": "Existing dry-weather flow",
+          "kind": "choice",
+          "choices": [
+            "Replace",
+            "Add"
+          ],
+          "default": "Replace"
+        },
+        {
+          "name": "pattern",
+          "label": "Give it a diurnal pattern",
+          "kind": "bool",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "rdii-fit",
+      "label": "Fit RDII\n(RTK)",
+      "icon": "chart",
+      "timeout": 120,
+      "help": "Fits RTK unit hydrographs (short, medium and long: R, T, K) to the rain-derived inflow a flow monitor saw: its flow less the dry weather flow (from the record's dry days, or the model's run), against the rain. Writes them as the node's RDII and charts the fit.",
+      "params": "{\"model\"?: a .inp, \"node\": the monitored node, \"observed\"?: a CSV of flows (default: the one Load Observed loaded), \"area\": sewershed acres or hectares, \"dwf\"?: Dry days in the record|The model's run, \"rain_column\"?: a rain intensity column in the file, \"name\"?: the unit hydrograph's name, \"gage\"?: rain gage, \"apply\"?: bool}",
+      "form": [
+        {
+          "name": "node",
+          "label": "Monitored node",
+          "kind": "text",
+          "default": ""
+        },
+        {
+          "name": "observed",
+          "label": "Flow monitoring file (CSV)",
+          "kind": "text",
+          "default": "",
+          "help": "A date-time column, then a column named after the node. Blank: the file Load Observed loaded"
+        },
+        {
+          "name": "area",
+          "label": "Sewershed area (acres or ha)",
+          "kind": "number",
+          "default": 0
+        },
+        {
+          "name": "dwf",
+          "label": "Dry weather flow from",
+          "kind": "choice",
+          "choices": [
+            "Dry days in the record",
+            "The model's run"
+          ],
+          "default": "Dry days in the record"
+        },
+        {
+          "name": "rain_column",
+          "label": "Rain column in the file",
+          "kind": "text",
+          "default": "",
+          "help": "Intensity (in/hr or mm/hr). Blank: the model's rain from its run"
+        },
+        {
+          "name": "name",
+          "label": "Unit hydrograph name",
+          "kind": "text",
+          "default": ""
+        },
+        {
+          "name": "apply",
+          "label": "Write it into the model",
+          "kind": "bool",
+          "default": true
+        }
+      ]
     }
   ],
   "tools": [
@@ -1360,6 +1495,14 @@
           "fix-connectivity",
           "elevations-from-terrain",
           "subcatchment-builder"
+        ]
+      },
+      {
+        "label": "Loads",
+        "items": [
+          "allocate-dwf",
+          "rdii-fit",
+          "load-observed"
         ]
       },
       {
