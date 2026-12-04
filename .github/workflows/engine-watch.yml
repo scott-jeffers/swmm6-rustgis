@@ -118,7 +118,7 @@ jobs:
           mkdir -p outcome
           printf '{"os": "%s", "contract": "%s", "tests": "%s", "baselines": "%s"}\n' \
             "${{ matrix.os }}" "${{ steps.contract.outcome }}" "${{ steps.tests.outcome }}" "${{ steps.baselines.outcome }}" > "outcome/${{ matrix.os }}.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: outcome-${{ matrix.os }}
