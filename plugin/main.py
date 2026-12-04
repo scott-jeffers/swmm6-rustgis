@@ -27,6 +27,7 @@ from typing import Any
 
 import attrcmds
 import buildcmds
+import designcmds
 import examplecmds
 import explorer
 import livecmds
@@ -103,6 +104,9 @@ def handle(req: Request) -> Any:
         "delete-scenario": scenariocmds.remove,
         "allocate-dwf": loadcmds.allocate_dwf,
         "rdii-fit": loadcmds.rdii_fit,
+        "calibrate": designcmds.calibrate,
+        "size-pipes": designcmds.size_pipes,
+        "size-pond": designcmds.size_pond,
         "build-from-gis": buildcmds.build_from_gis,
         "fix-connectivity": buildcmds.fix_connectivity,
         "elevations-from-terrain": buildcmds.elevations_from_terrain,
@@ -136,9 +140,6 @@ LOGGED = {
     "group-edit": "Group Edit",
     "allocate-dwf": "Allocate Dry-Weather Flow",
     "rdii-fit": "RDII Fit",
-    "calibrate": "Calibrate",
-    "size-pipes": "Size Pipes",
-    "size-pond": "Size Pond",
 }
 
 
@@ -670,6 +671,8 @@ if __name__ == "__main__":
 
     if len(sys.argv) >= 4 and sys.argv[1] == "--worker" and sys.argv[2] == "run":
         sys.exit(livecmds.worker(sys.argv[3], PLUGIN_VERSION))
+    if len(sys.argv) >= 6 and sys.argv[1] == "--worker" and sys.argv[2] == "design":
+        sys.exit(designcmds.worker(sys.argv[3], sys.argv[4], sys.argv[5]))
     if len(sys.argv) >= 5 and sys.argv[1] == "--worker" and sys.argv[2] == "batch":
         sys.exit(scenariocmds.worker(sys.argv[3], sys.argv[4]))
     serve(handle)

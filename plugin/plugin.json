@@ -1205,6 +1205,236 @@
           "default": true
         }
       ]
+    },
+    {
+      "id": "calibrate",
+      "label": "Calibrate",
+      "icon": "stats",
+      "timeout": 120,
+      "help": "Searches multipliers on up to four parameter groups (widths, imperviousness, roughness…) for the best fit, by mean Nash-Sutcliffe, to the observed flows and depths loaded, with Dynamically Dimensioned Search. Runs in the background; a page charts before and after; applies the best when asked.",
+      "params": "{\"model\"?: a .inp, \"observed\"?: a CSV, \"p1\"..\"p4\"?: attributes, \"p1_kind\"..?: Subcatchments|Links|Nodes|Rain gages, \"p1_range\"..?: low-high multipliers, \"p1_set\"..?: working sets, \"runs\"?: number, \"apply\"?: bool, \"wait\"?: seconds}",
+      "form": [
+        {
+          "name": "observed",
+          "label": "Observed data (CSV)",
+          "kind": "text",
+          "default": "",
+          "help": "Blank: the file Load Observed loaded. Columns named after links (flow) or nodes (depth), or '<name> <variable>'"
+        },
+        {
+          "name": "p1",
+          "label": "Parameter 1",
+          "kind": "text",
+          "default": "width",
+          "help": "An attribute: width, imperv_pct, n_imperv, n_perv, slope, ds_imperv (subcatchments), roughness (links), scale_factor (rain gages)… Blank: none"
+        },
+        {
+          "name": "p1_kind",
+          "label": "Parameter 1 on",
+          "kind": "choice",
+          "choices": [
+            "Subcatchments",
+            "Links",
+            "Nodes",
+            "Rain gages"
+          ],
+          "default": "Subcatchments"
+        },
+        {
+          "name": "p1_range",
+          "label": "Parameter 1 multipliers",
+          "kind": "text",
+          "default": "0.5-2",
+          "help": "Low-high, around 1"
+        },
+        {
+          "name": "p1_set",
+          "label": "Parameter 1 working set",
+          "kind": "text",
+          "default": "",
+          "help": "Blank: all of them"
+        },
+        {
+          "name": "p2",
+          "label": "Parameter 2",
+          "kind": "text",
+          "default": "imperv_pct",
+          "help": "An attribute: width, imperv_pct, n_imperv, n_perv, slope, ds_imperv (subcatchments), roughness (links), scale_factor (rain gages)… Blank: none"
+        },
+        {
+          "name": "p2_kind",
+          "label": "Parameter 2 on",
+          "kind": "choice",
+          "choices": [
+            "Subcatchments",
+            "Links",
+            "Nodes",
+            "Rain gages"
+          ],
+          "default": "Subcatchments"
+        },
+        {
+          "name": "p2_range",
+          "label": "Parameter 2 multipliers",
+          "kind": "text",
+          "default": "0.7-1.3",
+          "help": "Low-high, around 1"
+        },
+        {
+          "name": "p2_set",
+          "label": "Parameter 2 working set",
+          "kind": "text",
+          "default": "",
+          "help": "Blank: all of them"
+        },
+        {
+          "name": "p3",
+          "label": "Parameter 3",
+          "kind": "text",
+          "default": "roughness",
+          "help": "An attribute: width, imperv_pct, n_imperv, n_perv, slope, ds_imperv (subcatchments), roughness (links), scale_factor (rain gages)… Blank: none"
+        },
+        {
+          "name": "p3_kind",
+          "label": "Parameter 3 on",
+          "kind": "choice",
+          "choices": [
+            "Subcatchments",
+            "Links",
+            "Nodes",
+            "Rain gages"
+          ],
+          "default": "Links"
+        },
+        {
+          "name": "p3_range",
+          "label": "Parameter 3 multipliers",
+          "kind": "text",
+          "default": "0.8-1.25",
+          "help": "Low-high, around 1"
+        },
+        {
+          "name": "p3_set",
+          "label": "Parameter 3 working set",
+          "kind": "text",
+          "default": "",
+          "help": "Blank: all of them"
+        },
+        {
+          "name": "p4",
+          "label": "Parameter 4",
+          "kind": "text",
+          "default": "",
+          "help": "An attribute: width, imperv_pct, n_imperv, n_perv, slope, ds_imperv (subcatchments), roughness (links), scale_factor (rain gages)… Blank: none"
+        },
+        {
+          "name": "p4_kind",
+          "label": "Parameter 4 on",
+          "kind": "choice",
+          "choices": [
+            "Subcatchments",
+            "Links",
+            "Nodes",
+            "Rain gages"
+          ],
+          "default": "Subcatchments"
+        },
+        {
+          "name": "p4_range",
+          "label": "Parameter 4 multipliers",
+          "kind": "text",
+          "default": "0.5-2",
+          "help": "Low-high, around 1"
+        },
+        {
+          "name": "p4_set",
+          "label": "Parameter 4 working set",
+          "kind": "text",
+          "default": "",
+          "help": "Blank: all of them"
+        },
+        {
+          "name": "runs",
+          "label": "Runs",
+          "kind": "number",
+          "default": 40
+        },
+        {
+          "name": "apply",
+          "label": "Apply the best to the model",
+          "kind": "bool",
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "size-pipes",
+      "label": "Size\nPipes",
+      "icon": "resample",
+      "timeout": 120,
+      "help": "Steps circular conduits up through commercial sizes, run after run, until none runs fuller than the target or floods the node above it, and none is smaller than a conduit flowing into it. Runs in the background; applies the sizes when asked.",
+      "params": "{\"model\"?: a .inp, \"set\"?: a working set of links (blank: every conduit), \"target\"?: peak depth over full depth, \"no_flooding\"?: bool, \"runs\"?: number, \"apply\"?: bool, \"wait\"?: seconds}",
+      "form": [
+        {
+          "name": "set",
+          "label": "Working set",
+          "kind": "text",
+          "default": "",
+          "help": "Blank: every conduit"
+        },
+        {
+          "name": "target",
+          "label": "Peak depth over full depth at most",
+          "kind": "number",
+          "default": 0.8
+        },
+        {
+          "name": "no_flooding",
+          "label": "And no flooding at the node above",
+          "kind": "bool",
+          "default": true
+        },
+        {
+          "name": "runs",
+          "label": "Most runs",
+          "kind": "number",
+          "default": 25
+        },
+        {
+          "name": "apply",
+          "label": "Apply the sizes to the model",
+          "kind": "bool",
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "size-pond",
+      "label": "Size\nPond",
+      "icon": "extrusion_base",
+      "timeout": 120,
+      "help": "Finds how much bigger (or smaller) a storage node's area must be for its peak depth to leave the freeboard asked below its top, by bisection over runs. Applies it when asked.",
+      "params": "{\"model\"?: a .inp, \"node\": a storage node, \"freeboard\"?: ft or m, \"apply\"?: bool, \"wait\"?: seconds}",
+      "form": [
+        {
+          "name": "node",
+          "label": "Storage node",
+          "kind": "text",
+          "default": ""
+        },
+        {
+          "name": "freeboard",
+          "label": "Freeboard (ft or m)",
+          "kind": "number",
+          "default": 1
+        },
+        {
+          "name": "apply",
+          "label": "Apply the area to the model",
+          "kind": "bool",
+          "default": false
+        }
+      ]
     }
   ],
   "tools": [
@@ -1554,6 +1784,14 @@
           "compare",
           "open-scenario",
           "delete-scenario"
+        ]
+      },
+      {
+        "label": "Design",
+        "items": [
+          "calibrate",
+          "size-pipes",
+          "size-pond"
         ]
       },
       {
