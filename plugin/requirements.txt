@@ -4,3 +4,5 @@ openswmm==6.0.0a4.dev3
 numpy>=1.26
 pyproj>=3.6
 shapely>=2.0
+# Terrain (Elevations from Terrain, Subcatchment Builder). No wheels for Windows on ARM.
+rasterio>=1.4; sys_platform != "win32" or platform_machine != "ARM64"

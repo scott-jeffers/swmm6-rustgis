@@ -365,6 +365,391 @@
       "icon": "popup",
       "timeout": 120,
       "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "build-from-gis",
+      "label": "Build From\nGIS",
+      "icon": "modelbuilder",
+      "timeout": 600,
+      "help": "Build a new SWMM model from GIS layers: manholes or inlets (points), pipes (lines), outfalls and catchments, with their fields mapped to SWMM's. Pipe ends snap to nodes; missing nodes, outfalls and a design storm are added so it runs at once.",
+      "params": "{\"name\": text, \"nodes\": point layer, \"conduits\": line layer, \"outfalls\"?: point layer, \"subcatchments\"?: polygon layer, \"node_id\"?, \"node_invert\"?, \"node_rim\"?, \"node_depth\"?, \"node_type\"?, \"outfall_id\"?, \"link_id\"?, \"link_diameter\"?, \"diameter_units\"?: inches|feet|millimetres|metres, \"link_roughness\"?, \"link_up_invert\"?, \"link_down_invert\"?, \"sub_id\"?, \"sub_outlet\"?, \"sub_imperv\"?, \"sub_slope\"?, \"sub_width\"?: field names, \"units\"?: Automatic|US (CFS, feet)|SI (CMS, metres), \"crs\"?: EPSG code, \"snap\"?: ft or m, \"storm_depth\"?: in or mm, \"orient_downhill\"?: bool, \"outfalls_at_ends\"?: bool, \"selected_only\"?: bool, \"save_as\"?: path, \"replace\"?: bool}",
+      "form": [
+        {
+          "name": "name",
+          "label": "Model name",
+          "kind": "text",
+          "default": "New model"
+        },
+        {
+          "name": "nodes",
+          "label": "Manholes and inlets (points)",
+          "kind": "pointLayer",
+          "required": true
+        },
+        {
+          "name": "node_id",
+          "label": "Node ID field (blank: J1, J2…)",
+          "kind": "field"
+        },
+        {
+          "name": "node_invert",
+          "label": "Invert elevation field",
+          "kind": "numericField"
+        },
+        {
+          "name": "node_rim",
+          "label": "Rim (ground) elevation field",
+          "kind": "numericField"
+        },
+        {
+          "name": "node_depth",
+          "label": "Depth field",
+          "kind": "numericField"
+        },
+        {
+          "name": "node_type",
+          "label": "Type field (outfall, storage… in its values)",
+          "kind": "field"
+        },
+        {
+          "name": "outfalls",
+          "label": "Outfalls (points, if a layer of their own)",
+          "kind": "pointLayer"
+        },
+        {
+          "name": "outfall_id",
+          "label": "Outfall ID field",
+          "kind": "field"
+        },
+        {
+          "name": "conduits",
+          "label": "Pipes and channels (lines)",
+          "kind": "vectorLayer",
+          "required": true
+        },
+        {
+          "name": "link_id",
+          "label": "Pipe ID field (blank: C1, C2…)",
+          "kind": "field"
+        },
+        {
+          "name": "link_diameter",
+          "label": "Diameter field",
+          "kind": "numericField"
+        },
+        {
+          "name": "diameter_units",
+          "label": "Diameters are in",
+          "kind": "choice",
+          "choices": [
+            "inches",
+            "feet",
+            "millimetres",
+            "metres"
+          ],
+          "default": "inches"
+        },
+        {
+          "name": "link_roughness",
+          "label": "Manning's n field",
+          "kind": "numericField"
+        },
+        {
+          "name": "link_up_invert",
+          "label": "Upstream invert field",
+          "kind": "numericField"
+        },
+        {
+          "name": "link_down_invert",
+          "label": "Downstream invert field",
+          "kind": "numericField"
+        },
+        {
+          "name": "subcatchments",
+          "label": "Catchments (polygons, optional)",
+          "kind": "polygonLayer"
+        },
+        {
+          "name": "sub_id",
+          "label": "Catchment ID field",
+          "kind": "field"
+        },
+        {
+          "name": "sub_outlet",
+          "label": "Outlet node field (blank: the nearest node)",
+          "kind": "field"
+        },
+        {
+          "name": "sub_imperv",
+          "label": "Percent impervious field",
+          "kind": "numericField"
+        },
+        {
+          "name": "sub_slope",
+          "label": "Percent slope field",
+          "kind": "numericField"
+        },
+        {
+          "name": "sub_width",
+          "label": "Width field",
+          "kind": "numericField"
+        },
+        {
+          "name": "units",
+          "label": "Units",
+          "kind": "choice",
+          "choices": [
+            "Automatic",
+            "US (CFS, feet)",
+            "SI (CMS, metres)"
+          ],
+          "default": "Automatic",
+          "help": "Automatic: US when the layers are in feet, SI when in metres."
+        },
+        {
+          "name": "crs",
+          "label": "Coordinate system (blank: the manholes layer's)",
+          "kind": "text",
+          "default": ""
+        },
+        {
+          "name": "snap",
+          "label": "Snap pipe ends to nodes within (ft or m)",
+          "kind": "number",
+          "default": 3
+        },
+        {
+          "name": "storm_depth",
+          "label": "Design storm, 24-hour SCS Type II (in or mm; 0: 2 in or 50 mm)",
+          "kind": "number",
+          "default": 0
+        },
+        {
+          "name": "orient_downhill",
+          "label": "Turn pipes to run downhill by their inverts",
+          "kind": "bool",
+          "default": true
+        },
+        {
+          "name": "outfalls_at_ends",
+          "label": "Make nodes that only receive flow into outfalls (when none are given)",
+          "kind": "bool",
+          "default": true
+        },
+        {
+          "name": "selected_only",
+          "label": "Only the selected features",
+          "kind": "bool",
+          "default": false
+        },
+        {
+          "name": "save_as",
+          "label": "Save as (blank: Documents › SWMM 6 Models › name)",
+          "kind": "text",
+          "default": ""
+        },
+        {
+          "name": "replace",
+          "label": "Replace it if it exists (a backup is kept)",
+          "kind": "bool",
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "fix-connectivity",
+      "label": "Fix\nConnectivity",
+      "icon": "connection",
+      "timeout": 300,
+      "help": "Find and fix what GIS data leaves behind: nodes digitized twice, nodes lying on pipes they don't join, pipes drawn against the flow, parts that reach no outfall, outfalls with several pipes, orphan nodes; parallel and crossing pipes are listed. Review puts them on the map; Fix makes the fixes ticked (a backup is kept).",
+      "params": "{\"model\"?: a .inp, \"tolerance\"?: ft or m, \"mode\"?: Review|Fix, \"merge_close\"?, \"split\"?, \"remove_orphans\"?, \"direction\"?, \"outfall_parts\"?, \"outfall_links\"?: bool}",
+      "form": [
+        {
+          "name": "tolerance",
+          "label": "Tolerance (ft or m)",
+          "kind": "number",
+          "default": 1
+        },
+        {
+          "name": "mode",
+          "label": "Mode",
+          "kind": "choice",
+          "choices": [
+            "Review",
+            "Fix"
+          ],
+          "default": "Review",
+          "help": "Review: find them and put them on the map. Fix: also make the fixes ticked below."
+        },
+        {
+          "name": "merge_close",
+          "label": "Merge nodes closer than the tolerance",
+          "kind": "bool",
+          "default": true
+        },
+        {
+          "name": "split",
+          "label": "Split pipes at nodes lying on them",
+          "kind": "bool",
+          "default": true
+        },
+        {
+          "name": "remove_orphans",
+          "label": "Remove orphan nodes",
+          "kind": "bool",
+          "default": false
+        },
+        {
+          "name": "direction",
+          "label": "Turn conduits to flow toward their outfalls",
+          "kind": "bool",
+          "default": true
+        },
+        {
+          "name": "outfall_parts",
+          "label": "Give parts that reach no outfall one, at their lowest node",
+          "kind": "bool",
+          "default": true
+        },
+        {
+          "name": "outfall_links",
+          "label": "Give outfalls with several links their own outfall",
+          "kind": "bool",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "elevations-from-terrain",
+      "label": "Elevations\nfrom Terrain",
+      "icon": "relief",
+      "timeout": 300,
+      "help": "Set node rims (and inverts) from a terrain raster (DEM) on the map, optionally with conduit lengths in 3D.",
+      "params": "{\"model\"?: a .inp, \"dem\": raster layer, \"dem_units\"?: metres|feet, \"set\"?: Rims (inverts kept)|Rims and inverts (invert = ground − depth)|Only nodes with no elevation, \"depth\"?: ft or m, \"lengths_3d\"?: bool, \"selected_only\"?: bool}",
+      "form": [
+        {
+          "name": "dem",
+          "label": "Terrain (DEM)",
+          "kind": "rasterLayer",
+          "required": true
+        },
+        {
+          "name": "dem_units",
+          "label": "Its elevations are in",
+          "kind": "choice",
+          "choices": [
+            "metres",
+            "feet"
+          ],
+          "default": "metres"
+        },
+        {
+          "name": "set",
+          "label": "Set",
+          "kind": "choice",
+          "choices": [
+            "Rims (inverts kept)",
+            "Rims and inverts (invert = ground − depth)",
+            "Only nodes with no elevation"
+          ],
+          "default": "Rims (inverts kept)",
+          "help": "Rims: each node's depth becomes the ground less its invert. Rims and inverts: the invert becomes the ground less the node's depth (or the depth below). Only nodes with no elevation: those, as rims and inverts."
+        },
+        {
+          "name": "depth",
+          "label": "Depth where a node has none (ft or m; 0: 6 ft or 2 m)",
+          "kind": "number",
+          "default": 0
+        },
+        {
+          "name": "grade",
+          "label": "Grade inverts to fall at least (%) toward the outfalls (0: no)",
+          "kind": "number",
+          "default": 0.5,
+          "help": "When inverts are set: each pipe's downstream invert is kept at least this slope below its upstream one, so the network drains (a pipe gets deeper where the ground rises downstream)."
+        },
+        {
+          "name": "lengths_3d",
+          "label": "Also set conduit lengths in 3D",
+          "kind": "bool",
+          "default": false
+        },
+        {
+          "name": "selected_only",
+          "label": "Only the selected nodes",
+          "kind": "bool",
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "subcatchment-builder",
+      "label": "Subcatchment\nBuilder",
+      "icon": "polygon_layer",
+      "timeout": 600,
+      "help": "Work out subcatchment area, width, slope (from a DEM), percent impervious (from building, pavement or land-cover polygons), infiltration (from soils' hydrologic groups) and outlets (the nearest node).",
+      "params": "{\"model\"?: a .inp, \"width\"?: Area ÷ flow length|√area|Keep, \"dem\"?: raster layer, \"dem_units\"?: metres|feet, \"impervious\"?: polygon layer, \"impervious_field\"?: its percent field, \"soils\"?: polygon layer, \"soil_group\"?: its A/B/C/D field, \"outlets\"?: bool, \"selected_only\"?: bool}",
+      "form": [
+        {
+          "name": "width",
+          "label": "Width",
+          "kind": "choice",
+          "choices": [
+            "Area ÷ flow length",
+            "√area",
+            "Keep"
+          ],
+          "default": "Area ÷ flow length",
+          "help": "Area ÷ flow length: the flow length is half the polygon's long axis, as overland flow runs to a drain along its middle."
+        },
+        {
+          "name": "dem",
+          "label": "Terrain for slopes (DEM)",
+          "kind": "rasterLayer"
+        },
+        {
+          "name": "dem_units",
+          "label": "Its elevations are in",
+          "kind": "choice",
+          "choices": [
+            "metres",
+            "feet"
+          ],
+          "default": "metres"
+        },
+        {
+          "name": "impervious",
+          "label": "Impervious surfaces (buildings, pavement, or land cover)",
+          "kind": "polygonLayer"
+        },
+        {
+          "name": "impervious_field",
+          "label": "Its percent impervious field (blank: all impervious)",
+          "kind": "numericField"
+        },
+        {
+          "name": "soils",
+          "label": "Soils",
+          "kind": "polygonLayer"
+        },
+        {
+          "name": "soil_group",
+          "label": "Hydrologic soil group field (A, B, C, D)",
+          "kind": "field"
+        },
+        {
+          "name": "outlets",
+          "label": "Drain each to the nearest node",
+          "kind": "bool",
+          "default": false
+        },
+        {
+          "name": "selected_only",
+          "label": "Only the selected subcatchments",
+          "kind": "bool",
+          "default": false
+        }
+      ]
     }
   ],
   "tools": [
@@ -646,6 +1031,15 @@
           "add-model-options",
           "open-demo",
           "panel"
+        ]
+      },
+      {
+        "label": "Build",
+        "items": [
+          "build-from-gis",
+          "fix-connectivity",
+          "elevations-from-terrain",
+          "subcatchment-builder"
         ]
       },
       {

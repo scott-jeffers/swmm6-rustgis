@@ -196,6 +196,30 @@ def _fresh(out: Path, inp: Path) -> bool:
 # ---------------------------------------------------------------------------------------
 
 
+def placement_of(model: Model) -> Placement:
+    """Where the model sits on the map: model coordinates <-> longitude/latitude."""
+    with engine.Model.open(model.inp) as m:
+        return layers.placement(m, model.crs, model.anchor, model.inp)
+
+
+def rewrite(model: Model, doc: Any, progress: Progress = _quiet) -> Outcome:
+    """Replaces the .inp with an edited one (inptext.Doc) whose structure changed (nodes
+    merged, conduits split...): the old one kept as the backup, the engine's check first, then
+    the model's layers built again."""
+    tmp = model.inp.with_name(f".{model.inp.stem}.swmm6-edit.inp")
+    doc.write(tmp)
+    try:
+        with engine.Model.open(tmp) as m:
+            if m.errors:
+                raise ValueError("The engine doesn't accept the change: " + "; ".join(m.errors[:5]))
+    except ValueError:
+        tmp.unlink(missing_ok=True)
+        raise
+    shutil.copy2(model.inp, model.backup)
+    tmp.replace(model.inp)
+    return build(model, progress=progress)
+
+
 def sync(model: Model, progress: Progress = _quiet) -> list[str]:
     """Writes edits made on the map (saved in the GeoPackage) into the .inp. The .inp as it
     was is kept as <model>.backup.inp. Returns the changes, empty when there were none."""

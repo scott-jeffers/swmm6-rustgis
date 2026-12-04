@@ -141,8 +141,14 @@ class Network:
                 add("node", n, "Warning", "Orphan node", "No link connects to it.")
             if kind != "OUTFALL" and not self.out_links.get(n) and n in connected:
                 add("node", n, "Error", "Dead end", "Water reaches this node and has no link to leave by (and it isn't an outfall).")
-            if kind == "OUTFALL" and self.out_links.get(n):
-                add("node", n, "Warning", "Outfall with an outgoing link", "An outfall should have one link, coming in.")
+            if kind == "OUTFALL" and (self.out_links.get(n) or len(self.in_links.get(n, [])) > 1):
+                add(
+                    "node",
+                    n,
+                    "Error",
+                    "Outfall with several links",
+                    "An outfall takes one link, flowing in (the engine stops with ERROR 141): Fix Connectivity gives it its own outfall.",
+                )
             if kind not in ("OUTFALL",) and (p.get("max_depth") in (None, 0, 0.0)):
                 add("node", n, "Warning", "Zero depth", "Its maximum depth is 0: it floods as soon as water arrives (unless it is meant to).")
             if p.get("invert_elev") is None:

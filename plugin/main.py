@@ -25,6 +25,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import buildcmds
 import examplecmds
 import explorer
 import livecmds
@@ -80,6 +81,10 @@ def handle(req: Request) -> Any:
         "explorer-duplicate": explorer.duplicate,
         "explorer-delete": explorer.delete,
         "probe-2d": explorer.probe,
+        "build-from-gis": buildcmds.build_from_gis,
+        "fix-connectivity": buildcmds.fix_connectivity,
+        "elevations-from-terrain": buildcmds.elevations_from_terrain,
+        "subcatchment-builder": buildcmds.subcatchment_builder,
         "about": about,
         "style-results": style_results,
     }
