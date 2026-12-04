@@ -2,6 +2,11 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.6.1 - 2026-12-04
+
+- **Find** in the Attribute tab centres the map on a node at street scale; zooming to a single
+  point's selection showed the whole world instead.
+
 ## 0.6.0 - 2026-12-04
 
 The tools of InfoWater Pro, Autodesk's modelling suite in ArcGIS Pro, for SWMM.

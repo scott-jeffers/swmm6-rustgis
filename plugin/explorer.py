@@ -245,9 +245,25 @@ def _show_on_map(model: live.Model, table: str, name: str) -> None:
         q = name.replace("'", "''")
         host.run("select.byAttributes", {"layer": layer, "where": f"\"name\" = '{q}'", "mode": "new"})
         try:
-            host.run("select.zoomTo", {})
+            point = _point_of(model, table, name)
+            if point is not None:
+                # A point has no extent to zoom to: centre on it at street scale.
+                host.run("map.goToXY", {"lon": point[0], "lat": point[1], "scale": 2500})
+            else:
+                host.run("select.zoomTo", {})
         except Exception:  # noqa: BLE001
             pass
+
+
+def _point_of(model: live.Model, table: str, name: str) -> tuple[float, float] | None:
+    if table != "nodes":
+        return None
+    for f in store.read_features(model.gpkg, "nodes"):
+        if str(f["properties"].get("name")) == name:
+            g = f.get("geometry") or {}
+            if g.get("type") == "Point":
+                return float(g["coordinates"][0]), float(g["coordinates"][1])
+    return None
 
 
 def save(req: Request) -> dict:
