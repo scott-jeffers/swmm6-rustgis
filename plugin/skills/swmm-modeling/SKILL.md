@@ -1,6 +1,6 @@
 ---
 name: swmm-modeling
-description: Use when the user wants to work with a SWMM stormwater or sewer model (.inp) in RustGIS - open it on the map, run a simulation, find flooding or surcharged pipes, chart depths or flows over time, map results at the peak, or save edits made on the map back to the model.
+description: Use when the user wants to work with a SWMM stormwater or sewer model (.inp) in RustGIS - build one from GIS layers, open it on the map, run a simulation, find flooding or surcharged pipes, chart depths or flows over time, profile the HGL, edit many elements at once, run scenarios, allocate dry-weather flow, fit RDII, calibrate, or size pipes and ponds.
 ---
 
 # SWMM modelling with the SWMM 6 plugin
@@ -44,6 +44,25 @@ system's Open dialog, so always pass one from a script or the assistant);
 `plugin:swmm6/open-demo` the bundled demo, or with `{"example": "lid" | "drexel" | "phl" | "ext" | "1d" | "2d"}` one of Saturday-SWMM's example models, downloaded and opened with results, GIS layers and a scenario to Compare; `plugin:swmm6/style-results` colours result layers by `status` (red: flooding or
 over capacity; orange: surcharged or full); `plugin:swmm6/about` with `{"part": "Engine" |
 "Compatibility" | "Updates" | "Credits"}`.
+
+Building and InfoWater-style tools (commands; parameters as their forms name them):
+`build-from-gis` (`nodes`, `conduits`, `outfalls`, `subcatchments` layers and their field
+names, `units`, `snap`, `storm_depth`), `fix-connectivity` (`mode` Review|Fix),
+`elevations-from-terrain` (`dem` raster layer), `subcatchment-builder`;
+`save-set` (`name`, `source` Map selection|Query|Upstream of the selection|Downstream of the
+selection|Path between two selected nodes, and for a query `kind`, `field`, `op`, `value`),
+`group-edit` (`set` or blank for the selection, `kind` Links|Nodes|Subcatchments,
+`attribute`, `how` Set to|Multiply by|Add, `value`); `hgl-profile` also takes `nodes` (IDs in
+order) and `compare` (a scenario); `scenario-change` (`scenario`, `parent`, `what`, `set`,
+`attribute`, `how`, `value`), `run-scenarios`, `scenario-report`, `open-scenario`,
+`delete-scenario`; `allocate-dwf` (`layer`, `field`, `field_is`, `rate`, `method`);
+`rdii-fit` (`node`, `observed` CSV, `area`, `dwf`); `calibrate` (`p1`..`p4` attributes,
+`p1_kind`, `p1_range` like `0.5-2`, `runs`, `apply`), `size-pipes` (`set`, `target`,
+`apply`), `size-pond` (`node`, `freeboard`, `apply`). Calibrate, sizing and Run Scenarios run
+in the background: call them again to get a result that outlasted the wait. Ask the user
+before applying changes to their model. The panel's Attribute tab: `attr-find` with
+`{"panel": {"find": {"id": "J4"}}}` shows an element's results; `attr-show` with
+`{"panel": {"time": 120}}` at a reporting time.
 
 ## Fields worth knowing
 

@@ -15,7 +15,7 @@ those are listed as such, with what the plugin does instead.
 |---|---|---|
 | Open a .inp, recent files, several projects at once | ✅ | **Open Model** (system file dialog, remembers the folder); RustGIS's own projects hold several models. |
 | Save / Save As | ✅ | **Run** saves map edits into the .inp (with `<model>.backup.inp`); **Save Layers to SWMM Model** writes a copy. |
-| New project | ⬜ | Start from **Example Models** or an existing .inp. |
+| New project | ✅ | **Build Model from GIS**: a new model from layers of manholes, pipes, outfalls and catchments (any GIS data), with a design storm; or start from **Example Models**. |
 | Choose / change the project CRS, local source CRS | ✅ | Worked out automatically (sidecars, .prj, GIS data, place names) or given in **Open With Options** and remembered as a `.prj`; local drawings placed at an anchor. |
 | Portability check (relative paths) | 🟡 | The .inp is edited in place, so its relative paths are kept. |
 | Examples | ✅ | **Example Models**: Saturday-SWMM's six (LID, Drexel, Northeast Philadelphia, Exton, Bellinge 1D and 2D), downloaded with their results (2D too), GIS layers and a scenario to compare; and Mill Creek, bundled. |
@@ -32,7 +32,7 @@ those are listed as such, with what the plugin does instead.
 | Control rules editor with syntax checking | 🟡 | Panel: one rule at a time (lines separated by `|`), checked by the engine before saving. No syntax highlighting. |
 | LID controls, aquifers, snow packs, unit hydrographs, transects, streets, inlets | 🟡 | Panel, from the .inp, row by row. No dedicated multi-layer LID dialog. |
 | Pollutants, land uses, buildup, washoff, treatment | 🟡 | Panel, from the .inp. |
-| Inflows, DWF, RDII | 🟡 | Panel, from the .inp. |
+| Inflows, DWF, RDII | ✅ | Panel, from the .inp; **Allocate Dry-Weather Flow** from population or meters, and **Fit RDII (RTK)** from flow monitoring, write them for you. |
 | User flags | ⬜ | |
 | Edits validated by the engine | ✅ | Every edit is opened by the engine first; one it refuses is not saved, and the error says why. |
 | Undo / redo | 🟡 | Map edits: RustGIS's undo. .inp edits: `<model>.backup.inp` keeps the previous version. |
@@ -46,7 +46,8 @@ those are listed as such, with what the plugin does instead.
 | Auto-length conduits | ✅ | **Update Lengths**. |
 | Query, selection, attribute table | 🔷 | RustGIS. |
 | Select upstream / downstream | ✅ | **Trace Upstream** (with drainage area) and **Trace Downstream**. |
-| Model validation | ✅ | **Check Model**: a dozen checks, on the map. |
+| Model validation | ✅ | **Check Model**: a dozen checks, on the map; **Fix Connectivity** finds and fixes what GIS data leaves behind. |
+| Edit many elements at once | ✅ | **Working sets** (from the selection, a query on any field, a trace or a path) and **Group Edit** (set, multiply or add, checked by the engine). |
 
 ## Simulation
 
@@ -64,10 +65,10 @@ those are listed as such, with what the plugin does instead.
 | Animation over time | ✅ | **Animate** (1D) and **Animate 2D**, on RustGIS's time slider, GIF export. |
 | Time series plots | ✅ | **Plot Results** for the selected elements, every variable, in the browser. |
 | Comparison plot, observed data, calibration metrics | ✅ | **Load Observed** (CSV or SWMM calibration files) then **Plot Results**: NSE, KGE, R², RMSE, PBIAS and peak error per series. |
-| Comparing runs | ✅ | **Save Scenario** and **Compare**: what got better, worse, fixed or new, on the map. |
+| Comparing runs | ✅ | **Save Scenario** and **Compare**: what got better, worse, fixed or new, on the map; scenarios from data sets with **Run Scenarios** and a side-by-side **Scenario Report**. |
 | Status report | ✅ | **Status Report**: the .rpt with its sections listed and warnings marked. |
-| Summary tables, statistics dashboard | 🟡 | The summary tables' values are in the layers' fields and the status report; no separate dashboard. |
-| Network profile (HGL) | ✅ | **HGL Profile**, with Play over time, and the water on the 2D surface above each node for 1D-2D models. |
+| Summary tables, statistics dashboard | 🟡 | The summary tables' values are in the layers' fields and the status report; the panel's **Attribute** tab shows any element's results at any time and their peaks. |
+| Network profile (HGL) | ✅ | **HGL Profile**: through any nodes in order, with branches, freeboard, flows, Play over time, a scenario's HGL beside it, print and SVG; and the water on the 2D surface above each node for 1D-2D models. |
 | Flow balance, travel time | ⬜ | |
 | Tabular results | 🟡 | **SWMM Time Series** tool (a table), Plot Results. |
 | Export map, print | 🔷 | RustGIS (Share, layouts). |
@@ -97,3 +98,25 @@ those are listed as such, with what the plugin does instead.
 | Command palette, keyboard shortcuts | 🔷 | RustGIS's command search. |
 | AI assistance | ✅ | The plugin's skill for the RustGIS AI Assistant. |
 | Automated engine updates | ✅ | Daily engine watch, API contract check, tests on every desktop, release. The GUI is built against its engine by hand. |
+
+## Beyond the GUI: InfoWater Pro's tools, for SWMM
+
+Autodesk's InfoWater Pro (EPANET in ArcGIS Pro) sets the bar for modelling inside a GIS. Its
+tools, and what the plugin has for them:
+
+| InfoWater Pro | Here | |
+|---|---|---|
+| Model Builder (GIS gateway) | ✅ | **Build Model from GIS**: field mapping, snapping, units, flow direction, outfalls, a design storm. |
+| Network Review and Fix | ✅ | **Fix Connectivity** (review on the map, then fix): close nodes, split pipes, orphans, flow direction, parts with no outfall, outfalls with several links; parallel and crossing pipes listed. |
+| Elevation Extractor | ✅ | **Elevations from Terrain**: rims (and inverts at a depth, graded to a slope) from a DEM; 3D lengths. |
+| Catchment tools | ✅ | **Subcatchment Builder**: area, width, slope from the DEM, imperviousness from footprints, infiltration from soils, outlets. |
+| Attribute tab (element, output, time) | ✅ | The panel's **Attribute** tab: results source and time at the top, Find by ID and Use Map Selection, inputs and results at that time, Graph and Report. |
+| Message Board | ✅ | The panel's **Messages** tab. |
+| Domain, Selection Sets, Block Edit | ✅ | **Working sets** and **Group Edit** (the panel's **Sets** tab). |
+| Profile view | ✅ | **HGL Profile**. |
+| Scenario Manager, data sets, child scenarios, batch runs | ✅ | **Add to Scenario**, **Run Scenarios**, **Scenario Report**, **Open Scenario**, **Delete Scenario**. |
+| Demand Allocator, Load Allocation | ✅ | **Allocate Dry-Weather Flow**. |
+| RDII Analyst (RTK) | ✅ | **Fit RDII (RTK)**. |
+| Calibrator | ✅ | **Calibrate** (Dynamically Dimensioned Search on parameter multipliers, by NSE). |
+| Designer (pipe and pond sizing) | ✅ | **Size Pipes**, **Size Pond**. |
+| Fire flow, water quality, energy | — | EPANET's, not SWMM's. |

@@ -2,6 +2,43 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.6.0 - 2026-12-04
+
+The tools of InfoWater Pro, Autodesk's modelling suite in ArcGIS Pro, for SWMM.
+
+- **Build a model from GIS.** **Build Model from GIS** makes a new model from layers of
+  manholes, pipes, outfalls and catchments, mapping their fields, snapping ends to nodes,
+  turning pipes to run downhill and adding a design storm. **Fix Connectivity** finds what GIS
+  data leaves behind (nodes digitised twice, pipes against the flow, parts with no outfall,
+  orphans, outfalls with several links), puts it on the map, and fixes it.
+  **Elevations from Terrain** sets rims and inverts from a DEM; **Subcatchment Builder** sets
+  area, width, slope, imperviousness, infiltration and outlets from shapes, a DEM, footprints
+  and soils.
+- **The panel works like InfoWater's Attribute tab.** It opens on **Attribute**: the results
+  (this run's or a scenario's) and the time at the top, **Find** by ID or **Use Map Selection**,
+  the element's inputs to edit and its results at that time and at their peaks, **Graph** and
+  **Report**. A **Messages** tab keeps what each tool found and did.
+- **Working sets and Group Edit.** Name a set of elements from the selection, a query on any
+  field (inputs or results: `peak_capacity ≥ 0.99`), a trace or a path; then set, multiply or
+  add to one attribute of all of them, checked by the engine.
+- **A complete profile.** **HGL Profile** goes through any nodes in order, shows the branches
+  joining, freeboard, flows and slopes, a scenario's HGL beside this run's, prints and saves as SVG.
+- **Scenarios from data sets.** **Add to Scenario** records changes (an attribute of a working
+  set, the rain, an option) as a scenario, which can inherit another's. **Run Scenarios** runs
+  them in the background; **Scenario Report** sets BASE and every scenario side by side;
+  **Open Scenario** opens one to look at and edit.
+- **Loads.** **Allocate Dry-Weather Flow** puts population or metered flow from points or
+  polygons on the nearest manholes (or shares it among those inside), with a diurnal pattern.
+  **Fit RDII (RTK)** fits short, medium and long unit hydrographs to a flow monitor's
+  rain-derived inflow and writes them into the model.
+- **Calibration and design.** **Calibrate** searches multipliers on up to four parameter groups
+  for the best fit to observed data (Dynamically Dimensioned Search). **Size Pipes** steps
+  circular pipes up through commercial sizes until none runs too full or floods; **Size Pond**
+  finds the storage area that leaves the freeboard asked. Each runs in the background and
+  changes the model only when asked.
+- The ribbon's groups: Model, Build, Loads, Simulate, Results, 2D Surface, Network, Scenarios.
+- New requirement: rasterio (terrain), except on Windows on ARM, which has no wheels for it.
+
 ## 0.5.1 - 2026-12-04
 
 - **Every example opens with its results, 2D included.** Bellinge 2D now comes with the results

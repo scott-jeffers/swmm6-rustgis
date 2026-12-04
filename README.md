@@ -6,11 +6,16 @@ continuation of the EPA Storm Water Management Model.
 
 This plugin lets you:
 
-- open a SWMM model (.inp) as map layers;
-- run it;
-- see where it floods, surcharges or runs over capacity;
-- chart any node, link or subcatchment over time;
-- edit the network on the map and save it back to the .inp.
+- build a model from GIS layers, fix its connectivity, and set its elevations and
+  catchments from terrain and soils;
+- open a SWMM model (.inp) as map layers, run it, and see where it floods, surcharges or runs
+  over capacity;
+- look at any element's inputs and results at any time, chart it, profile the HGL;
+- edit the network on the map, or many elements at once, and save it back to the .inp;
+- allocate sewage, fit RDII to flow monitoring, calibrate, size pipes and ponds;
+- run scenarios side by side.
+
+It has the tools of Autodesk's InfoWater Pro (EPANET in ArcGIS Pro), for SWMM (below).
 
 OpenSWMM 6 is in alpha. The plugin follows it automatically: every new engine release is
 tested on every desktop and shipped only when it passes (see
@@ -132,11 +137,80 @@ design changes. Saturday-SWMM has no results for Bellinge 2D (the engine's 2D re
 repository's `example-results` branch. The files are pinned to a commit of Saturday-SWMM (`plugin/swmm6/examples.json`);
 `python scripts/examples_catalog.py PATH_TO_SATURDAY_SWMM` lists them again from a newer one.
 
+## Building a model from GIS
+
+The **Build** group makes a model out of the GIS data you have, as InfoWater Pro's Model
+Builder does:
+
+1. **Build Model from GIS**: pick the layers of manholes (points), pipes (lines), and if you
+   have them outfalls and catchments (polygons), and which of their fields hold IDs, rims,
+   inverts, depths, diameters and roughness. Pipe ends snap to the nearest manhole within the
+   tolerance (or get a junction of their own), pipes are turned to run downhill when their
+   inverts say so, catchments drain to their nearest manhole, and a 24-hour SCS Type II design
+   storm of the depth you give is added. The model is written to **Documents › SWMM 6 Models**
+   and opened.
+2. **Fix Connectivity**: **Review** puts what GIS data leaves behind on the map as **Model
+   Fixes** (nodes closer than the tolerance, nodes lying on pipes they don't join, pipes drawn
+   against the flow, parts that reach no outfall, outfalls with several links, orphan nodes,
+   parallel and crossing pipes); **Fix** makes the fixes you tick. A backup is kept.
+3. **Elevations from Terrain**: rims from a DEM (any raster on the map), and inverts at a depth
+   below ground, graded to a least slope; conduit lengths in 3D.
+4. **Subcatchment Builder**: area, width (area ÷ flow length, or √area), slope from the DEM,
+   imperviousness from building and paving footprints, infiltration from a soils layer's
+   hydrologic groups, and outlets to the nearest node.
+
+Tested on Chester County's published storm pipes, inlets and outfalls for downtown Exton
+(over 500 pipes) with a USGS 3DEP DEM: built, fixed, elevated, checked and run.
+
+## Like InfoWater Pro
+
+- **The Attribute tab.** The SWMM Model panel opens on **Attribute**: choose the results
+  (this model's run, or any scenario's) and the time at the top, **Find** an element by its ID
+  (it's selected and zoomed to) or **Use Map Selection**, and see its inputs to edit (**Save
+  Changes**) and its results at that time and at their peaks. **Graph** charts it over time,
+  **Report** shows its rows in the status report.
+- **Messages**: what each run, check, fix, build and search found and did, newest first.
+- **Working sets** (the **Sets** tab, and **Save Working Set** under Network): name the map's
+  selection, a query on any field (an input such as `xsect_geom1`, or a result such as
+  `peak_capacity ≥ 0.99` or `status = Flooding`), everything upstream or downstream of the
+  selection, or the path between two nodes. Choosing a set selects it on the map.
+- **Group Edit**: set, multiply or add to one attribute (roughness, diameter, invert_elev,
+  imperv_pct, width…) of every element of a set or of the selection. The engine checks the
+  model first; the previous .inp is kept.
+- **HGL Profile**: through two or more selected nodes (or the nodes you name, in order, or
+  one node down to its outfall). Ground, pipes, the branches joining, the HGL at every time
+  (with Play) and its peak, freeboard, flows and slopes, and a scenario's HGL beside this
+  run's. It prints on one landscape page and saves as SVG.
+- **Scenarios from data sets**: **Add to Scenario** records a change (an attribute of a
+  working set or of every element of a kind, the rain gages' scale factor, a simulation
+  option) in a scenario, which may inherit another's changes. **Run Scenarios** runs them in
+  the background, **Scenario Report** sets BASE and every scenario side by side (flooding,
+  flood volume by node, full pipes, outfall peaks, continuity), **Open Scenario** opens one's
+  own model, and the Attribute tab, **Compare** and the profile read any scenario's results.
+- **Allocate Dry-Weather Flow**: population (times a per-capita rate) or metered flow on
+  points or polygons goes to the nearest manhole, or is shared among the manholes inside each
+  polygon, as `[DWF]` baselines with an hourly diurnal pattern.
+- **Fit RDII (RTK)**: from a flow monitor's record, the flow less its dry-weather flow (from
+  the record's dry days, or the model's run) is the RDII; three triangular unit hydrographs
+  (short, medium, long) are fitted to it against the rain, charted, and written as the node's
+  `[RDII]` and a `[HYDROGRAPHS]` entry.
+- **Calibrate**: multipliers on up to four parameter groups (subcatchment widths,
+  imperviousness, roughness, the rain…) are searched within their ranges, run after run, for
+  the best mean Nash-Sutcliffe fit to the observed data loaded, by Dynamically Dimensioned
+  Search; a page charts the fit before and after.
+- **Size Pipes**: circular pipes are stepped up through commercial sizes until none runs
+  fuller than the target or floods the node above it, and none is smaller than a pipe flowing
+  into it. **Size Pond**: the storage area that leaves the freeboard asked.
+
+Calibrate, Size Pipes, Size Pond and Run Scenarios run in the background; click again to see
+a search that outlasts the wait. They change the model only when you tick Apply.
+
 ## The SWMM Model panel
 
-**SWMM › SWMM Model** opens a pane beside the map, like the OpenSWMM GUI's Object Browser
-and Property Editor. Its tree holds every object in the model, grouped as the SWMM GUIs group
-them, with counts and a search box. Choose one to edit it:
+**SWMM › SWMM Model** opens a pane beside the map. Besides its Attribute, Sets and Messages
+tabs (above), its **Model** tab is like the OpenSWMM GUI's Object Browser and Property Editor:
+a tree of every object in the model, grouped as the SWMM GUIs group them, with counts and a
+search box. Choose one to edit it:
 
 - objects on the map (nodes, links, subcatchments, rain gages) are selected and zoomed to,
   and their fields edited on their layer (**Run** saves them to the .inp);
@@ -161,22 +235,27 @@ The **SWMM** ribbon tab:
 | Model | **Open Model** | Your system's file dialog, then the model on the map: Nodes, Links, Subcatchments, Subcatchment Outlets and Rain Gages, with every attribute the engine lists. The coordinate system is worked out for you (below). Works on an empty map. |
 | Model | **Open With Options** | The same with a coordinate system you give (remembered beside the model as a `.prj`), or a place for a model drawn on a blank canvas. |
 | Model | **Example Models** | Saturday-SWMM's example models (below), or the bundled Mill Creek demo. |
+| Build | **Build Model from GIS**, **Fix Connectivity**, **Elevations from Terrain**, **Subcatchment Builder** | See Building a model from GIS, above. |
+| Loads | **Allocate Dry-Weather Flow**, **Fit RDII (RTK)**, **Load Observed** | Sewage onto manholes; RDII from flow monitoring; measured data for plots and calibration. |
 | Simulate | **Run** | Edits into the .inp, the simulation, the results into the layers. |
 | Simulate | **Refresh Results** | Shows a run that finished in the background. |
 | Simulate | **Load Results** | Any SWMM .out into the layers. |
+| Simulate | **Calibrate**, **Size Pipes**, **Size Pond** | See Like InfoWater Pro, above. |
 | Results | **Style Results** | Colours by `status`; subcatchments by runoff coefficient. |
 | Results | **Animate** / **Stop Animation** | The results over time on the time slider, one step per reporting time, opened at the peak: nodes by how full they are (flooding ones grow), links by how full they run. Map › Time exports a GIF. |
-| Results | **HGL Profile** | Select two nodes (or one, to go down to its outfall): a long-section of the ground, pipes, peak HGL and the HGL at every reporting time, with Play, in your browser. |
+| Results | **HGL Profile** | Select two or more nodes (or one, to go down to its outfall): a long-section of the ground, pipes, branches, peak HGL and the HGL at every reporting time, with Play, freeboard, flows and a scenario's HGL, in your browser. |
 | Results | **Plot Results** | Time series of the selected elements, every variable, with observed data (**Load Observed**) and its goodness of fit: NSE, KGE, R², RMSE, PBIAS, peak error. |
 | Results | **Status Report** | The run's report, with its sections listed and warnings marked. |
 | 2D Surface | **2D Flood Map**, **Animate 2D**, **3D Flood View**, **2D Cell Series** | See 2D surfaces, above. |
 | Results | **SWMM Time Series** | A table of one variable over time for chosen elements or the whole system. |
 | Network | **Trace Upstream** / **Trace Downstream** | Selects everything upstream (with its drainage area) or downstream (to the outfall) of the selected nodes or links. |
 | Network | **Check Model** | Problems to fix before running, on the map as **Model Check**: no outfall, orphan and dead-end nodes, parts that drain nowhere, adverse or flat slopes, crowns above rims, zero lengths or sizes, very short conduits, pipes smaller than the one upstream, lengths that differ from the map, missing subcatchment outlets. |
+| Network | **Save Working Set**, **Group Edit** | Named sets of elements, and one attribute changed across one. |
 | Network | **Update Lengths** | Conduit lengths from their lines on the map (the selected conduits, or all). |
 | Scenarios | **Save Scenario** | The model as it is now, with its results, under a name. |
+| Scenarios | **Add to Scenario**, **Run Scenarios**, **Scenario Report**, **Open Scenario**, **Delete Scenario** | Scenarios from data sets (above). |
 | Scenarios | **Compare** | The latest results against a scenario's, on the layers: Fixed and Better in green, Worse in orange, New problems in red, with the changes in `cmp_` fields. |
-| Engine | **About SWMM 6** | The engine in use, its compatibility with this plugin, updates and credits. |
+| Model | **About SWMM 6** | The engine in use, its compatibility with this plugin, updates and credits. |
 
 The tools (**Open SWMM Model**, **Run SWMM Model**, **Save Layers to SWMM Model**, **SWMM
 Time Series**, **SWMM Results Snapshot**) are in the **Tools** pane under **Plugins › SWMM

@@ -121,7 +121,7 @@ def _results_text(model: Any, kind: str, name: str, out: Path, times: list[str],
                 continue
             lines.append(f"  {label}: {_fmt(v[i])}")
             k = int(np.nanargmax(v)) if np.isfinite(v).any() else 0
-            peaks.append(f"  {label}: {_fmt(v[k])} at {times[min(k, len(times) - 1)]}")
+            peaks.append(f"  {label}: {_fmt(v[k])}" + (f" at {times[min(k, len(times) - 1)]}" if float(v[k]) != 0 else ""))
     if peaks:
         lines += ["Peaks:", *peaks]
     row = next((f["properties"] for f in store.read_features(model.gpkg, KIND_TABLE[kind]) if str(f["properties"].get("name")) == name), {})

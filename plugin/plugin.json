@@ -1,7 +1,7 @@
 {
   "id": "swmm6",
   "name": "SWMM 6",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Stormwater and sewer modelling with the OpenSWMM 6 engine. Your model lives on the map: edit its layers, Run, and the results land in the same layers. Animate results on the time slider, draw HGL profiles, trace the network, check the model, and compare scenarios. Coordinate systems are worked out for you. Kept current with the engine by automated tests.",
   "author": "Scott Jeffers",
   "homepage": "https://github.com/scott-jeffers/swmm6-rustgis",
@@ -1715,7 +1715,8 @@
           "add-model",
           "add-model-options",
           "open-demo",
-          "panel"
+          "panel",
+          "about"
         ]
       },
       {
@@ -1740,7 +1741,10 @@
         "items": [
           "run",
           "refresh-results",
-          "load-results"
+          "load-results",
+          "calibrate",
+          "size-pipes",
+          "size-pond"
         ]
       },
       {
@@ -1784,20 +1788,6 @@
           "compare",
           "open-scenario",
           "delete-scenario"
-        ]
-      },
-      {
-        "label": "Design",
-        "items": [
-          "calibrate",
-          "size-pipes",
-          "size-pond"
-        ]
-      },
-      {
-        "label": "Engine",
-        "items": [
-          "about"
         ]
       }
     ]
