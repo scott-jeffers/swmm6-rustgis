@@ -25,7 +25,7 @@ from typing import Any
 
 import numpy as np
 
-from . import edit, engine, layers, results, store
+from . import edit, engine, flood, layers, results, store, twod
 from .geo import Placement
 
 #: Rows a table of results over time may have: more steps are thinned evenly.
@@ -122,6 +122,7 @@ def build(model: Model, progress: Progress = _quiet, results_from: Path | None =
             code=place.code,
             inp_mtime=model.inp.stat().st_mtime,
             unit_system=m.unit_system,
+            flow_units=m.flow_units_name,
             result_columns={},
         )
     source = results_from or (model.out if _fresh(model.out, model.inp) else None)
@@ -251,7 +252,30 @@ def run(model: Model, progress: Progress = _quiet, plugin_version: str = "") -> 
         out.messages.append(f"{len(outcome.warnings)} engine warnings: " + " | ".join(outcome.warnings[:3]))
     out.has_results = True
     store.set_meta(model.gpkg, last_run=time.time(), run_seconds=time.monotonic() - started, results=str(model.out), summary=out.summary)
+    if twod.files(model.inp) is not None:
+        try:
+            out.messages += build_2d(model, place, progress)
+        except Exception as e:  # noqa: BLE001 - the 1D results stand on their own
+            out.messages.append(f"Couldn't map the 2D results: {e}")
     return out
+
+
+def build_2d(model: Model, place: Placement | None = None, progress: Progress = _quiet) -> list[str]:
+    """The 2D layers and rasters (flood.py), when the 2D results are newer than the last ones
+    mapped. Returns what it found."""
+    f = twod.files(model.inp)
+    if f is None or f.results is None or not f.results.is_file():
+        return []
+    meta = store.meta(model.gpkg)
+    stamp = f.results.stat().st_mtime
+    if meta.get("twod_from") == stamp and "flood_max" in store.tables(model.gpkg):
+        return list(meta.get("twod_messages") or [])
+    if place is None:
+        with engine.Model.open(model.inp) as m:
+            place = layers.placement(m, model.crs, model.anchor, model.inp)
+    built = flood.build(model.inp, model.gpkg, place, progress)
+    store.set_meta(model.gpkg, twod_from=stamp, twod_messages=built.messages)
+    return built.messages
 
 
 def load_results(model: Model, out_path: Path, progress: Progress = _quiet, out: Outcome | None = None) -> Outcome:

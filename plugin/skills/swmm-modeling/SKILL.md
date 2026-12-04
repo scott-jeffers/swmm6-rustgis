@@ -27,6 +27,16 @@ and `trace-downstream` (select first); `check-model`; `update-lengths`; `save-sc
 `{"name": "Existing"}`; `compare` with `{"scenario": "Existing"}`. Edits the user made must
 be saved by the user (Edit › Save Edits) before `run`; never try to save them yourself.
 
+2D models (`[2D_MESH_FILE]`): after `run`, `plugin:swmm6/flood-map` maps the peak depth,
+velocity, hazard and water level over the terrain; `animate-2d` puts the flood on the time
+slider; `view-3d` shows it in 3D (`{"off": true}` to go back); `cell-series` charts the
+selected Flooded Cells. The run's report lists the 2D surface's flooded area and hazard.
+
+The SWMM Model panel's commands edit any object: `explorer-choose` with
+`{"panel": {"objects": "s|OPTIONS"}}` (or `"o|CURVES|<name>"`) shows its fields, and
+`explorer-save` with `{"panel": {"objects": ..., "props": {field: value}}}` saves them, checked
+by the engine. Ask the user before changing their model.
+
 Opening (these work on an empty map, where tools don't): `plugin:swmm6/add-model` with
 `{"path": "C:/Models/site.inp"}` adds a model's layers (without a path it shows the user the
 system's Open dialog, so always pass one from a script or the assistant);

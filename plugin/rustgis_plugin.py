@@ -228,6 +228,10 @@ class Request:
         self.panel: dict = panel.get("values") or {}
         #: The panel widgets this call set (the one the user just moved).
         self.panel_changed: list[str] = panel.get("changed") or []
+        # A script (or RustGIS's command line) sets panel values with {"panel": {...}} in the
+        # parameters; RustGIS takes them out, a host that doesn't is handled the same way.
+        if isinstance(self.params.get("panel"), dict):
+            self.panel = {**self.panel, **self.params.pop("panel")}
 
     def features(self, param: str) -> list[dict]:
         """The features of the layer a tool parameter names.

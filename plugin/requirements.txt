@@ -3,3 +3,4 @@
 openswmm==6.0.0a4.dev3
 numpy>=1.26
 pyproj>=3.6
+shapely>=2.0

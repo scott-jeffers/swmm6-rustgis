@@ -103,6 +103,58 @@ def build(net: Network, start: str, route: list[str], out_path: Path | None, uni
     }
 
 
+def add_surface(data: dict[str, Any], model: Any, net: Network) -> None:
+    """For a model with a 2D surface: the water on the surface above each node of the path
+    (the level in the mesh cell under it), at the profile's times, as ``surface``."""
+    from datetime import datetime
+
+    from . import layers, twod
+
+    f = twod.files(model.inp)
+    if f is None or f.results is None or not f.results.is_file() or f.mesh is None:
+        return
+    with engine.Model.open(model.inp) as m:
+        place = layers.placement(m, model.crs, model.anchor, model.inp)
+    mesh = twod.read_mesh(f.mesh)
+    res = twod.read_results(f.results, mesh)
+    cells = []
+    for s in data["stations"]:
+        g = net.node_geom.get(s["name"])
+        if not g:
+            cells.append(None)
+            continue
+        x, y = place._inv.transform(g["coordinates"][0], g["coordinates"][1])
+        cells.append(cell_at(mesh, x, y))
+    wse = res.wse()
+    t2d = np.array([t.timestamp() for t in res.times])
+    rows = []
+    for ts in data["times"] or [t.strftime("%Y-%m-%d %H:%M") for t in res.times]:
+        k = int(np.argmin(np.abs(t2d - datetime.strptime(ts, "%Y-%m-%d %H:%M").timestamp())))
+        rows.append([round(float(wse[k, c]), 4) if c is not None and res.depth[k, c] >= twod.WET else None for c in cells])
+    data["surface"] = rows
+
+
+def cell_at(mesh: Any, x: float, y: float) -> int | None:
+    """The mesh triangle a point lies in."""
+    p = mesh.xyz[:, :2]
+    t = mesh.tris
+    a, b, c = p[t[:, 0]], p[t[:, 1]], p[t[:, 2]]
+    lo_x = np.minimum(np.minimum(a[:, 0], b[:, 0]), c[:, 0])
+    hi_x = np.maximum(np.maximum(a[:, 0], b[:, 0]), c[:, 0])
+    lo_y = np.minimum(np.minimum(a[:, 1], b[:, 1]), c[:, 1])
+    hi_y = np.maximum(np.maximum(a[:, 1], b[:, 1]), c[:, 1])
+    for k in np.nonzero((lo_x <= x) & (hi_x >= x) & (lo_y <= y) & (hi_y >= y))[0]:
+        (x0, y0), (x1, y1), (x2, y2) = a[k], b[k], c[k]
+        det = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+        if det == 0:
+            continue
+        l0 = ((y1 - y2) * (x - x2) + (x2 - x1) * (y - y2)) / det
+        l1 = ((y2 - y0) * (x - x2) + (x0 - x2) * (y - y2)) / det
+        if l0 >= -1e-9 and l1 >= -1e-9 and 1 - l0 - l1 >= -1e-9:
+            return int(k)
+    return None
+
+
 def _round(v: float) -> float | None:
     return round(float(v), 4) if math.isfinite(float(v)) else None
 
@@ -137,14 +189,14 @@ table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{text-align:righ
 <label class="sub"><input type="checkbox" id="peakbox" checked> Peak HGL</label></div></div>
 <div class="card"><svg id="plot" viewBox="0 0 1100 470" role="img" aria-label="Hydraulic grade line profile"></svg>
 <div class="legend"><span><i class="sw" style="background:var(--ground)"></i>Ground (rim)</span><span><i class="sw" style="background:var(--pipe)"></i>Pipe invert and crown</span>
-<span><i class="sw" style="background:var(--hgl)"></i>HGL at the time shown</span><span><i class="sw" style="background:var(--peak)"></i>Peak HGL</span></div></div>
+<span><i class="sw" style="background:var(--hgl)"></i>HGL at the time shown</span><span><i class="sw" style="background:var(--peak)"></i>Peak HGL</span><span id="surfkey" hidden><i class="sw" style="background:#00897b"></i>Water on the 2D surface</span></div></div>
 <div class="card tw"><table id="tbl"></table></div>
 <script>
-const D={{DATA}};const U=D.units;const S=D.stations,G=D.segments,T=D.times,H=D.heads;
+const D={{DATA}};if(D.surface)document.getElementById('surfkey').hidden=false;const U=D.units;const S=D.stations,G=D.segments,T=D.times,H=D.heads;
 const svg=document.getElementById('plot'),W=1100,Ht=470,m={l:64,r:24,t:30,b:46};
 const xs=S.map(s=>s.x),xmax=Math.max(...xs,1);
 let ys=[];S.forEach(s=>{ys.push(s.invert);if(s.ground!=null)ys.push(s.ground);if(s.peak_hgl!=null)ys.push(s.peak_hgl)});G.forEach(g=>ys.push(g.crown0,g.crown1,g.inv0,g.inv1));
-H.forEach(r=>r.forEach(v=>{if(v!=null)ys.push(v)}));
+H.forEach(r=>r.forEach(v=>{if(v!=null)ys.push(v)}));(D.surface||[]).forEach(r=>r.forEach(v=>{if(v!=null)ys.push(v)}));
 let ymin=Math.min(...ys),ymax=Math.max(...ys);const pad=(ymax-ymin)*0.08||1;ymin-=pad;ymax+=pad;
 const X=v=>m.l+(v/xmax)*(W-m.l-m.r),Y=v=>Ht-m.b-((v-ymin)/(ymax-ymin))*(Ht-m.t-m.b);
 const ns='http://www.w3.org/2000/svg';function el(t,a,p){const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
@@ -166,6 +218,8 @@ const i=+document.getElementById('t').value;if(H.length){const row=H[i];const pt
 if(pts.length>1){const inv=S.slice().reverse().map(s=>X(s.x)+','+Y(s.invert));el('polygon',{points:pts.map(p=>p.join(',')).join(' ')+' '+inv.join(' '),fill:css('--water')});
 el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:css('--hgl'),'stroke-width':2.6})}
 S.forEach((s,k)=>{if(row[k]!=null&&s.ground!=null&&row[k]>=s.ground-1e-6)el('circle',{cx:X(s.x),cy:Y(s.ground),r:5,fill:css('--peak')})});
+if(D.surface){const sr=D.surface[i]||[];let seg=[];const flush=()=>{if(seg.length>1)el('polyline',{points:seg.join(' '),fill:'none',stroke:'#00897b','stroke-width':3,'stroke-linecap':'round'});seg=[]};
+S.forEach((s,k)=>{const v=sr[k];if(v==null){flush();return}seg.push(X(s.x)+','+Y(v));el('circle',{cx:X(s.x),cy:Y(v),r:3.5,fill:'#00897b'})});flush()}
 document.getElementById('when').textContent=T[i]}}
 function table(){const h=H.length?H[+document.getElementById('t').value]:null;let r='<tr><th>Node</th><th>Distance ('+U+')</th><th>Invert</th><th>Ground</th><th>HGL now</th><th>Peak HGL</th><th>Status</th></tr>';
 S.forEach((s,k)=>{const f=v=>v==null?'':(+v).toFixed(2);r+='<tr><td>'+s.name+'</td><td>'+f(s.x)+'</td><td>'+f(s.invert)+'</td><td>'+f(s.ground)+'</td><td>'+(h?f(h[k]):'')+'</td><td>'+f(s.peak_hgl)+'</td><td class="'+(s.status==='Flooding'?'flag':'')+'">'+(s.status||'')+'</td></tr>'});

@@ -160,6 +160,27 @@ def main() -> int:
         s.run("layer.zoomTo", layer="Drexel_Campus Nodes")
         s.run("share.exportMap", path=str(args.png.with_name("smoke-live.png")), width=1200, height=900)
 
+    step("a 2D model: open, run, flood map, animation, 3D, explorer")
+    tiny = work / "tiny2d"
+    shutil.copytree(ROOT / "tests" / "data" / "tiny2d", tiny)
+    s.run(f"plugin:{pid}/add-model", path=str(tiny / "tiny.inp"))
+    r = s.run(f"plugin:{pid}/run")
+    assert r.get("state") == "done" and "2D surface: 800 triangles" in r.get("report", ""), r
+    r = s.run(f"plugin:{pid}/flood-map")
+    assert "tiny Peak Flood Depth" in r["layers"] and "tiny Terrain" in r["layers"], r
+    info = s.run("raster.info", layer="tiny Peak Flood Depth")
+    assert info["crs"] == "EPSG:25832" and info["georeferenced"], info
+    r = s.run(f"plugin:{pid}/animate-2d")
+    assert r["steps"] >= 10, r
+    s.run(f"plugin:{pid}/view-3d")
+    if args.png:
+        s.run("share.exportMap", path=str(args.png.with_name("smoke-2d-3d.png")), width=1200, height=900)
+    s.run(f"plugin:{pid}/view-3d", off=True)
+    st = s.run(f"plugin:{pid}/explorer-state")
+    assert [n["label"] for n in st["panel"]["items"]["objects"]["nodes"]][0] == "Options", st
+    r = s.run(f"plugin:{pid}/explorer-choose", panel={"objects": "o|TIMESERIES|TS1"})
+    assert r["panel"]["items"]["props"]["fields"][1]["default"].startswith("0:00 60"), r
+
     # The tools, for scripts and models, in a session of their own (their layers have the
     # same names as the live ones).
     s = rustgis.Session(plugins=True)

@@ -1,0 +1,69 @@
+[TITLE]
+A tiny 1D-2D test model: a bowl on a slope, rain on the mesh, a pipe draining the bowl.
+
+[OPTIONS]
+FLOW_UNITS           CMS
+INFILTRATION         HORTON
+FLOW_ROUTING         DYNWAVE
+LINK_OFFSETS         DEPTH
+ALLOW_PONDING        YES
+START_DATE           01/01/2024
+START_TIME           00:00:00
+REPORT_START_DATE    01/01/2024
+REPORT_START_TIME    00:00:00
+END_DATE             01/01/2024
+END_TIME             01:00:00
+REPORT_STEP          00:05:00
+WET_STEP             00:01:00
+DRY_STEP             00:05:00
+ROUTING_STEP         0:00:05
+CRS                  EPSG:25832
+
+[RAINGAGES]
+;;Name  Format     Interval SCF  Source
+RG1     INTENSITY  0:05     1.0  TIMESERIES TS1
+
+[JUNCTIONS]
+;;Name  Elevation  MaxDepth  InitDepth  SurDepth  Aponded
+J1      15.3       1.5       0          0         0
+
+[OUTFALLS]
+;;Name  Elevation  Type  Stage Data  Gated
+O1      14.0       FREE              NO
+
+[CONDUITS]
+;;Name  From Node  To Node  Length  Roughness  InOffset  OutOffset  InitFlow  MaxFlow
+C1      J1         O1       90      0.013      0         0          0         0
+
+[XSECTIONS]
+;;Link  Shape     Geom1  Geom2  Geom3  Geom4  Barrels
+C1      CIRCULAR  0.3    0      0      0      1
+
+[TIMESERIES]
+;;Name  Time   Value
+TS1     0:00   60
+TS1     0:30   60
+TS1     0:35   0
+TS1     1:00   0
+
+[REPORT]
+SUBCATCHMENTS ALL
+NODES ALL
+LINKS ALL
+
+[COORDINATES]
+;;Node  X-Coord  Y-Coord
+J1      580100.000  6133100.000
+O1      580190.000  6133100.000
+
+[SYMBOLS]
+;;Gage  X-Coord  Y-Coord
+RG1     580100.000  6133150.000
+
+[2D_MESH_FILE]
+FILE  tiny.2dm
+
+[2D_OPTIONS]
+REPORT_2D                 YES
+OUTPUT_FILE               tiny.2d.h5
+DRY_DEPTH                 0.001

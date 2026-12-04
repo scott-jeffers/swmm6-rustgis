@@ -74,6 +74,46 @@ in step without reloading anything:
 - Opening the model again reopens the GeoPackage, with your edits and results in it, unless
   the .inp was changed elsewhere since.
 
+## 2D surfaces
+
+OpenSWMM 6 routes water over a 2D triangular mesh coupled to the 1D network. A model with a
+`[2D_MESH_FILE]` runs as any other (**Run**), and its 2D results go on the map:
+
+- **2D Flood Map**: the terrain from the mesh in shaded relief, the peak flood depth over it,
+  and the peak velocity, flood hazard (Defra FD2320) and peak water level as rasters to switch
+  on. **Flooded Cells** carry every wet cell's peak depth, level, velocity, hazard, when it
+  peaked, when it first got wet and for how long, for Identify and selection.
+- **Animate 2D**: the flood extent in depth bands, with flow arrows, at every reporting time
+  on the time slider. Export a GIF from Map › Time.
+- **3D Flood View**: the terrain in 3D with the flood lying on it at its level.
+- **2D Cell Series** (selected cells) and the panel's **Probe** (any place): depth, level
+  and velocity over time.
+- **HGL Profile** adds the water on the surface above each manhole.
+
+The rasters are GeoTIFFs in `<model> 2D/` beside the model, in the model's coordinate system,
+for any other GIS too. Tested on the Bellinge 2D model (155,688 triangles, 1,020 nodes) from
+Saturday-SWMM: a 12-hour storm runs in under 8 minutes on two cores, and its maps take 20 s.
+
+## The SWMM Model panel
+
+**SWMM › SWMM Model** opens a pane beside the map, like the OpenSWMM GUI's Object Browser
+and Property Editor. Its tree holds every object in the model, grouped as the SWMM GUIs group
+them, with counts and a search box. Choose one to edit it:
+
+- objects on the map (nodes, links, subcatchments, rain gages) are selected and zoomed to,
+  and their fields edited on their layer (**Run** saves them to the .inp);
+- everything else (the simulation options, climatology, curves, time series, patterns,
+  control rules, LIDs, aquifers, snow packs, pollutants, land uses, inflows, transects,
+  streets, inlets, 2D options) is edited in the .inp. The engine reads the edited model before
+  it is saved: an edit it refuses isn't saved, and the error says why. The previous .inp is
+  kept as `<model>.backup.inp`.
+
+Its Results tab plots the selected elements (with observed data and goodness of fit), opens
+the status report and draws HGL profiles; its 2D tab maps, animates and probes the surface.
+
+[docs/PARITY.md](docs/PARITY.md) compares the plugin with HydroCouple's OpenSWMM GUI, feature
+by feature.
+
 ## What's in it
 
 The **SWMM** ribbon tab:
@@ -89,6 +129,9 @@ The **SWMM** ribbon tab:
 | Results | **Style Results** | Colours by `status`; subcatchments by runoff coefficient. |
 | Results | **Animate** / **Stop Animation** | The results over time on the time slider, one step per reporting time, opened at the peak: nodes by how full they are (flooding ones grow), links by how full they run. Map › Time exports a GIF. |
 | Results | **HGL Profile** | Select two nodes (or one, to go down to its outfall): a long-section of the ground, pipes, peak HGL and the HGL at every reporting time, with Play, in your browser. |
+| Results | **Plot Results** | Time series of the selected elements, every variable, with observed data (**Load Observed**) and its goodness of fit: NSE, KGE, R², RMSE, PBIAS, peak error. |
+| Results | **Status Report** | The run's report, with its sections listed and warnings marked. |
+| 2D Surface | **2D Flood Map**, **Animate 2D**, **3D Flood View**, **2D Cell Series** | See 2D surfaces, above. |
 | Results | **SWMM Time Series** | A table of one variable over time for chosen elements or the whole system. |
 | Network | **Trace Upstream** / **Trace Downstream** | Selects everything upstream (with its drainage area) or downstream (to the outfall) of the selected nodes or links. |
 | Network | **Check Model** | Problems to fix before running, on the map as **Model Check**: no outfall, orphan and dead-end nodes, parts that drain nowhere, adverse or flat slopes, crowns above rims, zero lengths or sizes, very short conduits, pipes smaller than the one upstream, lengths that differ from the map, missing subcatchment outlets. |

@@ -25,7 +25,9 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import explorer
 import livecmds
+import resultcmds
 from rustgis_plugin import Request, ToolOutput, host, serve
 from swmm6 import edit, engine, layers, picker, results
 
@@ -63,6 +65,20 @@ def handle(req: Request) -> Any:
         "hgl-profile": livecmds.hgl_profile,
         "save-scenario": livecmds.save_scenario,
         "compare": livecmds.compare,
+        "flood-map": resultcmds.flood_map,
+        "animate-2d": resultcmds.animate_2d,
+        "view-3d": resultcmds.view_3d,
+        "cell-series": resultcmds.cell_series,
+        "plot-results": resultcmds.plot_results,
+        "load-observed": resultcmds.load_observed,
+        "status-report": resultcmds.status_report,
+        "explorer-state": explorer.state,
+        "explorer-tab": explorer.tab,
+        "explorer-choose": explorer.choose,
+        "explorer-save": explorer.save,
+        "explorer-duplicate": explorer.duplicate,
+        "explorer-delete": explorer.delete,
+        "probe-2d": explorer.probe,
         "about": about,
         "style-results": style_results,
     }

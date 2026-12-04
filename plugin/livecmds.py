@@ -169,7 +169,10 @@ def open_model(req: Request, path: Path) -> dict:
     return {"layers": shown, "model": str(path), "report": "\n".join([f"Opened {path}", *messages, *notes, HINT])}
 
 
-HINT = "Edit the layers as you like (Edit tab), then SWMM › Run: your edits are saved to the .inp, the model runs, and the results appear in the same layers."
+HINT = (
+    "Edit the layers as you like, save your edits (Edit › Save Edits), then SWMM › Run: the edits go into the .inp, "
+    "the model runs, and the results appear in the same layers. The SWMM Model panel edits everything else."
+)
 
 
 def remember_crs(path: Path, crs_text: str) -> str:
@@ -627,6 +630,10 @@ def hgl_profile(req: Request) -> dict:
     out = Path(meta["results"]) if meta.get("results") else (model.out if model.out.is_file() else None)
     end = b or str(net.links[route[-1]]["to_node"]) if route else a
     data = profile.build(net, a, route, out, unit, f"{model.inp.stem}: HGL profile {a} to {end}")
+    try:
+        profile.add_surface(data, model, net)
+    except Exception:  # noqa: BLE001 - the 1D profile stands on its own
+        pass
     target = _writable_folder(model) / f"{model.inp.stem} profile {a} to {end}.html"
     profile.write(data, target)
     _select(model, {s["name"] for s in data["stations"]}, set(route))

@@ -2,6 +2,25 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.4.0 - 2026-12-04
+
+- **2D surfaces.** Models with a 2D mesh (OpenSWMM 6's `[2D_MESH_FILE]`) run as any other, and
+  their results go on the map: **2D Flood Map** (terrain in shaded relief, peak depth, velocity,
+  Defra FD2320 hazard and water level, as GeoTIFFs in the model's coordinate system, and
+  Flooded Cells with each cell's peaks and timing), **Animate 2D** (the flood extent in depth
+  bands and flow arrows on the time slider), **3D Flood View** (the terrain in 3D with the
+  flood lying on it), **2D Cell Series** and a map **Probe**. The HGL profile shows the water on
+  the surface above each manhole. Tested on the Bellinge 2D model from Saturday-SWMM.
+- **The SWMM Model panel**: a tree of every object in the model with an editor for each, like
+  the OpenSWMM GUI's Object Browser and Property Editor. Map objects are edited on their
+  layers; options, climatology, curves, time series, patterns, controls, LIDs, aquifers,
+  pollutants and the rest in the .inp, which the engine checks before it is saved.
+- **Plot Results** with observed data (**Load Observed**) and goodness of fit (NSE, KGE, R²,
+  RMSE, PBIAS, peak error), and the **Status Report** in the browser.
+- docs/PARITY.md compares the plugin with HydroCouple's OpenSWMM GUI.
+- The hint after opening a model now says to save edits (Edit › Save Edits) before Run.
+- New requirement: shapely (the flood extents).
+
 ## 0.3.0 - 2026-12-03
 
 - **The model lives on the map.** Opening a model writes `<model>.swmm6.gpkg` beside it, and

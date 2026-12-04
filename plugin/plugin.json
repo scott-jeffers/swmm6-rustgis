@@ -1,7 +1,7 @@
 {
   "id": "swmm6",
   "name": "SWMM 6",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Stormwater and sewer modelling with the OpenSWMM 6 engine. Your model lives on the map: edit its layers, Run, and the results land in the same layers. Animate results on the time slider, draw HGL profiles, trace the network, check the model, and compare scenarios. Coordinate systems are worked out for you. Kept current with the engine by automated tests.",
   "author": "Scott Jeffers",
   "homepage": "https://github.com/scott-jeffers/swmm6-rustgis",
@@ -229,6 +229,118 @@
           "help": "What to show."
         }
       ]
+    },
+    {
+      "id": "flood-map",
+      "label": "2D Flood\nMap",
+      "help": "The 2D results on the map: the terrain in shaded relief with the peak flood depth over it, and the peak velocity, flood hazard (Defra FD2320) and water level as layers to switch on. Flooded Cells carry every wet cell's peaks.",
+      "icon": "raster_layer",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last)}"
+    },
+    {
+      "id": "animate-2d",
+      "label": "Animate\n2D",
+      "help": "The flood on the time slider: its extent in depth bands and flow arrows at every reporting time. Press Play, or export a GIF.",
+      "icon": "time_slider",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"shallow\"?: bool (show 1-5 cm too)}"
+    },
+    {
+      "id": "view-3d",
+      "label": "3D Flood\nView",
+      "help": "The terrain in 3D, exaggerated, with the peak flood lying on it as water at its level.",
+      "icon": "globe_view",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"exaggeration\"?: number (default 4), \"off\"?: bool}"
+    },
+    {
+      "id": "cell-series",
+      "label": "2D Cell\nSeries",
+      "help": "Depth, water level and velocity over time at the cells selected on the Flooded Cells layer.",
+      "icon": "chart",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"cells\"?: cell numbers}"
+    },
+    {
+      "id": "plot-results",
+      "label": "Plot\nResults",
+      "help": "Time series of the selected nodes, links and subcatchments, with any observed data loaded and its goodness of fit (NSE, KGE, R², RMSE, PBIAS).",
+      "icon": "chart",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"nodes\"?, \"links\"?, \"subcatchments\"?: names, comma-separated}"
+    },
+    {
+      "id": "load-observed",
+      "label": "Load\nObserved",
+      "help": "Load measured depths or flows (a CSV with a date-time column, then a column per node or link) to compare with the results in Plot Results.",
+      "icon": "add_data",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"path\"?: a CSV (blank: the Open dialog)}"
+    },
+    {
+      "id": "status-report",
+      "label": "Status\nReport",
+      "help": "The run's status report: continuity, flooding, surcharge, every summary table, with its sections listed and warnings marked.",
+      "icon": "contents",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last)}"
+    },
+    {
+      "id": "explorer-state",
+      "label": "Refresh",
+      "help": "The model explorer's state.",
+      "icon": "reload",
+      "timeout": 120,
+      "params": "{}"
+    },
+    {
+      "id": "explorer-tab",
+      "label": "Show",
+      "help": "Switches the panel's view.",
+      "icon": "explore",
+      "timeout": 120,
+      "params": "{}"
+    },
+    {
+      "id": "explorer-choose",
+      "label": "Choose",
+      "help": "Shows the chosen object's properties.",
+      "icon": "popup",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "explorer-save",
+      "label": "Save Changes",
+      "help": "Saves the form into the chosen object: on its layer for objects on the map, in the .inp (checked by the engine, with a backup) for the rest.",
+      "icon": "save",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "explorer-duplicate",
+      "label": "Duplicate",
+      "help": "Copies the chosen object (not one on the map).",
+      "icon": "copy",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "explorer-delete",
+      "label": "Delete",
+      "help": "Removes the chosen object (not one on the map) from the .inp, keeping a backup.",
+      "icon": "delete",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "probe-2d",
+      "label": "Probe",
+      "help": "Charts the water over time at the place picked on the map.",
+      "icon": "popup",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
     }
   ],
   "tools": [
@@ -508,7 +620,8 @@
         "items": [
           "add-model",
           "add-model-options",
-          "open-demo"
+          "open-demo",
+          "panel"
         ]
       },
       {
@@ -526,7 +639,17 @@
           "animate",
           "stop-animation",
           "hgl-profile",
-          "tool:time-series"
+          "plot-results",
+          "status-report"
+        ]
+      },
+      {
+        "label": "2D Surface",
+        "items": [
+          "flood-map",
+          "animate-2d",
+          "view-3d",
+          "cell-series"
         ]
       },
       {
@@ -550,6 +673,112 @@
         "items": [
           "about"
         ]
+      }
+    ]
+  },
+  "panel": {
+    "title": "SWMM Model",
+    "icon": "catalog",
+    "help": "Explore and edit every object in the model, plot results, and map the 2D surface.",
+    "state": "explorer-state",
+    "items": [
+      {
+        "kind": "tabs",
+        "id": "tab",
+        "options": [
+          {
+            "id": "model",
+            "label": "Model"
+          },
+          {
+            "id": "results",
+            "label": "Results"
+          },
+          {
+            "id": "2d",
+            "label": "2D"
+          }
+        ],
+        "default": "model",
+        "command": "explorer-tab"
+      },
+      {
+        "kind": "text",
+        "id": "info",
+        "label": "Model"
+      },
+      {
+        "kind": "tree",
+        "id": "objects",
+        "label": "Objects",
+        "search": true,
+        "command": "explorer-choose"
+      },
+      {
+        "kind": "form",
+        "id": "props",
+        "label": "Properties"
+      },
+      {
+        "kind": "button",
+        "command": "explorer-save",
+        "label": "Save Changes"
+      },
+      {
+        "kind": "button",
+        "command": "explorer-duplicate",
+        "label": "Duplicate"
+      },
+      {
+        "kind": "button",
+        "command": "explorer-delete",
+        "label": "Delete"
+      },
+      {
+        "kind": "button",
+        "command": "plot-results",
+        "label": "Plot Selected"
+      },
+      {
+        "kind": "button",
+        "command": "load-observed",
+        "label": "Load Observed"
+      },
+      {
+        "kind": "button",
+        "command": "status-report",
+        "label": "Status Report"
+      },
+      {
+        "kind": "button",
+        "command": "hgl-profile",
+        "label": "HGL Profile"
+      },
+      {
+        "kind": "button",
+        "command": "flood-map",
+        "label": "Flood Map"
+      },
+      {
+        "kind": "button",
+        "command": "animate-2d",
+        "label": "Animate"
+      },
+      {
+        "kind": "button",
+        "command": "view-3d",
+        "label": "3D View"
+      },
+      {
+        "kind": "button",
+        "command": "cell-series",
+        "label": "Selected Cells"
+      },
+      {
+        "kind": "pick",
+        "id": "probe",
+        "label": "Probe the 2D Surface",
+        "command": "probe-2d"
       }
     ]
   }
