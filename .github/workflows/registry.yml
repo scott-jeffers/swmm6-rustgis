@@ -40,7 +40,8 @@ jobs:
           reg = json.load(open(sys.argv[1], encoding="utf-8"))
           ids = [p["id"] for p in reg["plugins"]]
           assert "swmm6" in ids and len(ids) > 1, ids
-          assert all(p.get("package", "").startswith("https://") for p in reg["plugins"]), "relative package"
+          urls = [h["package"] for p in reg["plugins"] for h in [p, *(p.get("packages") or {}).values()] if "package" in h]
+          assert urls and all(u.startswith("https://") for u in urls), "relative package"
           print(len(ids), "plugins")
           PY
       - name: Publish to the registry branch

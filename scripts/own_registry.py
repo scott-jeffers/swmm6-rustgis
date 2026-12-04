@@ -102,8 +102,11 @@ def main() -> int:
     for p in upstream.get("plugins", []):
         if p.get("id") == ours["id"]:
             continue
-        if p.get("package") and "://" not in p["package"]:
-            p["package"] = urllib.parse.urljoin(UPSTREAM, p["package"])
+        # Package addresses relative to the RustGIS registry, made absolute (one package, or
+        # one per platform).
+        for holder in [p, *(p.get("packages") or {}).values()]:
+            if isinstance(holder, dict) and holder.get("package") and "://" not in holder["package"]:
+                holder["package"] = urllib.parse.urljoin(UPSTREAM, holder["package"])
         plugins.append(p)
     plugins.append(ours)
     plugins.sort(key=lambda p: p.get("id", ""))
