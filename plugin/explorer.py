@@ -89,8 +89,8 @@ def state(req: Request) -> dict:
         model = lc.active(req)
     except ValueError:
         p = Panel().text("info", "Open a model (SWMM › Open Model, or Example Models) to explore it.").nodes("objects", [])
-        return _tab(p, str(req.panel.get("tab") or "model"), False).answer({})
-    return _tab(_tree(Panel(), model), str(req.panel.get("tab") or "model"), twod.files(model.inp) is not None).answer({})
+        return _tab(p, str(req.panel.get("tab") or "attribute"), False).answer({})
+    return _tab(_tree(Panel(), model), str(req.panel.get("tab") or "attribute"), twod.files(model.inp) is not None, req).answer({})
 
 
 def tab(req: Request) -> dict:
@@ -98,23 +98,41 @@ def tab(req: Request) -> dict:
         has2d = twod.files(lc.active(req).inp) is not None
     except ValueError:
         has2d = False
-    return _tab(Panel(), str(req.panel.get("tab") or "model"), has2d).answer({})
+    return _tab(Panel(), str(req.panel.get("tab") or "attribute"), has2d, req).answer({})
 
 
+ATTR_ITEMS = ["output", "time", "find", "attr-find", "attr-selected", "props", "explorer-save", "attr-output", "attr-graph", "attr-report"]
 MODEL_ITEMS = ["objects", "props", "explorer-save", "explorer-duplicate", "explorer-delete"]
 RESULT_ITEMS = ["plot-results", "load-observed", "status-report", "hgl-profile"]
 TWOD_ITEMS = ["flood-map", "animate-2d", "view-3d", "cell-series", "probe"]
+MESSAGE_ITEMS = ["messages", "messages-clear"]
+SET_ITEMS = ["set", "set-info", "save-set", "group-edit", "delete-set"]
 
 
-def _tab(p: Panel, which: str, has2d: bool) -> Panel:
-    for w in MODEL_ITEMS:
-        p.visible(w, which == "model")
-    for w in RESULT_ITEMS:
-        p.visible(w, which == "results")
-    for w in TWOD_ITEMS:
-        p.visible(w, which == "2d")
+def _tab(p: Panel, which: str, has2d: bool, req: Request | None = None) -> Panel:
+    shown = {"attribute": ATTR_ITEMS, "model": MODEL_ITEMS, "results": RESULT_ITEMS, "2d": TWOD_ITEMS, "messages": MESSAGE_ITEMS, "sets": SET_ITEMS}.get(
+        which, []
+    )
+    for w in {*ATTR_ITEMS, *MODEL_ITEMS, *RESULT_ITEMS, *TWOD_ITEMS, *MESSAGE_ITEMS, *SET_ITEMS}:
+        p.visible(w, w in shown)
     if which == "2d" and not has2d:
         p.text("info", "This model has no 2D surface ([2D_MESH_FILE]).")
+    if req is not None and which in ("attribute", "messages", "sets"):
+        import attrcmds
+        from swmm6 import msglog
+
+        try:
+            model = lc.active(req)
+        except ValueError:
+            return p
+        if which == "attribute":
+            attrcmds.view(model, req, p)
+        elif which == "sets":
+            import setcmds
+
+            setcmds.view(model, p, str(req.panel.get("set") or "") or None)
+        else:
+            p.text("messages", msglog.text(model.inp))
     return p
 
 
@@ -237,6 +255,17 @@ def save(req: Request) -> dict:
     model = lc.active(req)
     node = str(req.panel.get("objects") or "")
     form = req.panel.get("props") or {}
+    if req.panel.get("tab") == "attribute":
+        import attrcmds
+
+        cur = attrcmds._current(model)
+        if not cur.get("name") or not isinstance(form, dict):
+            raise ValueError("Choose an element first: Find, or Use Map Selection")
+        lc.require_saved(model, "Save Changes")
+        changes = _save_map(model, attrcmds.KIND_TABLE[cur["kind"]], cur["name"], form)
+        msg = f"Saved {changes}." if changes else "Nothing changed."
+        host.notify(msg + (" Run to see what it does." if changes else ""))
+        return Panel().text("info", msg).answer({"report": msg})
     if not node.startswith(("o|", "s|")) or not isinstance(form, dict):
         raise ValueError("Choose an object in the tree first")
     lc.require_saved(model, "Save Changes")

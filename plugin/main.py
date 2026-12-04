@@ -25,11 +25,13 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import attrcmds
 import buildcmds
 import examplecmds
 import explorer
 import livecmds
 import resultcmds
+import setcmds
 from rustgis_plugin import Request, ToolOutput, host, serve
 from swmm6 import edit, engine, layers, picker, results
 
@@ -81,6 +83,17 @@ def handle(req: Request) -> Any:
         "explorer-duplicate": explorer.duplicate,
         "explorer-delete": explorer.delete,
         "probe-2d": explorer.probe,
+        "attr-show": attrcmds.show,
+        "attr-selected": attrcmds.use_selection,
+        "attr-find": attrcmds.locate,
+        "attr-graph": attrcmds.graph,
+        "attr-report": attrcmds.report,
+        "messages-show": attrcmds.messages,
+        "messages-clear": attrcmds.clear_messages,
+        "save-set": setcmds.save_set,
+        "choose-set": setcmds.choose_set,
+        "delete-set": setcmds.delete_set,
+        "group-edit": setcmds.group_edit,
         "build-from-gis": buildcmds.build_from_gis,
         "fix-connectivity": buildcmds.fix_connectivity,
         "elevations-from-terrain": buildcmds.elevations_from_terrain,
@@ -91,7 +104,48 @@ def handle(req: Request) -> Any:
     table = tools if req.kind == "tool" else commands
     if req.id not in table:
         raise ValueError(f"SWMM 6 has no {req.kind} '{req.id}'")
-    return table[req.id](req)
+    out = table[req.id](req)
+    if req.kind == "command" and req.id in LOGGED:
+        _log(req, out)
+    return out
+
+
+#: Commands whose reports go on the model's message board (the panel's Messages tab).
+LOGGED = {
+    "run": "Run",
+    "refresh-results": "Run",
+    "check-model": "Check Model",
+    "fix-connectivity": "Fix Connectivity",
+    "build-from-gis": "Build From GIS",
+    "elevations-from-terrain": "Elevations from Terrain",
+    "subcatchment-builder": "Subcatchment Builder",
+    "compare": "Compare Scenarios",
+    "save-scenario": "Save Scenario",
+    "update-lengths": "Update Lengths",
+    "group-edit": "Group Edit",
+    "run-scenarios": "Batch Run",
+    "allocate-dwf": "Allocate Dry-Weather Flow",
+    "rdii-fit": "RDII Fit",
+    "calibrate": "Calibrate",
+    "size-pipes": "Size Pipes",
+    "size-pond": "Size Pond",
+}
+
+
+def _log(req: Request, out: Any) -> None:
+    """Puts a command's report on the active model's message board."""
+    if not isinstance(out, dict):
+        return
+    report = str(out.get("report") or "")
+    if not report or (req.id == "run" and out.get("state") == "running"):
+        return
+    try:
+        model = livecmds.active(req)
+    except Exception:  # noqa: BLE001 - no model open: no board
+        return
+    from swmm6 import msglog
+
+    msglog.add(model.inp, LOGGED[req.id], report.splitlines())
 
 
 # ---------------------------------------------------------------------------------------

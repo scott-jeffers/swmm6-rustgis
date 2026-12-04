@@ -225,6 +225,145 @@
       ]
     },
     {
+      "id": "save-set",
+      "label": "Save\nWorking Set",
+      "icon": "select_attr",
+      "timeout": 120,
+      "help": "Names a set of nodes, links and subcatchments to come back to: the map's selection, a query on any field (inputs or results: peak_depth > 2, status = Surcharged), everything upstream or downstream of the selection, or the path between two selected nodes.",
+      "params": "{\"model\"?: a .inp, \"name\"?: text, \"source\"?: Map selection|Query|Upstream of the selection|Downstream of the selection|Path between two selected nodes, \"kind\"?: Nodes|Links|Subcatchments, \"field\"?: text, \"op\"?: =|≠|<|≤|>|≥|contains|is empty|is not empty, \"value\"?: text}",
+      "form": [
+        {
+          "name": "name",
+          "label": "Name",
+          "kind": "text",
+          "default": "",
+          "help": "Blank: named after how it was made"
+        },
+        {
+          "name": "source",
+          "label": "From",
+          "kind": "choice",
+          "choices": [
+            "Map selection",
+            "Query",
+            "Upstream of the selection",
+            "Downstream of the selection",
+            "Path between two selected nodes"
+          ],
+          "default": "Map selection"
+        },
+        {
+          "name": "kind",
+          "label": "Query: elements",
+          "kind": "choice",
+          "choices": [
+            "Nodes",
+            "Links",
+            "Subcatchments"
+          ],
+          "default": "Links"
+        },
+        {
+          "name": "field",
+          "label": "Query: field",
+          "kind": "text",
+          "default": "",
+          "help": "Any field of the model's layer: an input (xsect_geom1, roughness, imperv_pct) or a result (peak_flow, peak_depth, status)"
+        },
+        {
+          "name": "op",
+          "label": "Query: operator",
+          "kind": "choice",
+          "choices": [
+            "=",
+            "≠",
+            "<",
+            "≤",
+            ">",
+            "≥",
+            "contains",
+            "is empty",
+            "is not empty"
+          ],
+          "default": ">"
+        },
+        {
+          "name": "value",
+          "label": "Query: value",
+          "kind": "text",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "choose-set",
+      "label": "Select Working Set",
+      "icon": "select",
+      "timeout": 120,
+      "help": "Selects the working set chosen in the panel on the map.",
+      "params": "{\"model\"?: a .inp, \"set\"?: a working set's name, \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "delete-set",
+      "label": "Delete Working Set",
+      "icon": "delete",
+      "timeout": 120,
+      "help": "Deletes the working set chosen in the panel (its elements stay in the model).",
+      "params": "{\"model\"?: a .inp, \"set\"?: a working set's name, \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "group-edit",
+      "label": "Group\nEdit",
+      "icon": "calculate",
+      "timeout": 300,
+      "help": "Sets, multiplies or adds to one attribute of every element of a working set (or the map's selection): roughness, diameter, invert_elev, imperv_pct, width… The engine checks the model before it is saved; the previous .inp is kept as the backup.",
+      "params": "{\"model\"?: a .inp, \"set\"?: a working set's name (blank: the selection), \"kind\"?: Nodes|Links|Subcatchments, \"attribute\": text, \"how\"?: Set to|Multiply by|Add, \"value\": number or text}",
+      "form": [
+        {
+          "name": "set",
+          "label": "Working set",
+          "kind": "text",
+          "default": "",
+          "help": "A working set's name; blank for the map's selection"
+        },
+        {
+          "name": "kind",
+          "label": "Elements",
+          "kind": "choice",
+          "choices": [
+            "Nodes",
+            "Links",
+            "Subcatchments"
+          ],
+          "default": "Links"
+        },
+        {
+          "name": "attribute",
+          "label": "Attribute",
+          "kind": "text",
+          "default": "roughness",
+          "help": "Links: roughness, diameter (or geom1…geom4), offset_up, offset_dn, length, barrels… Nodes: invert_elev, max_depth, ponded_area, surcharge_depth… Subcatchments: imperv_pct, width, slope, n_imperv, n_perv…"
+        },
+        {
+          "name": "how",
+          "label": "How",
+          "kind": "choice",
+          "choices": [
+            "Set to",
+            "Multiply by",
+            "Add"
+          ],
+          "default": "Set to"
+        },
+        {
+          "name": "value",
+          "label": "Value",
+          "kind": "text",
+          "default": ""
+        }
+      ]
+    },
+    {
       "id": "style-results",
       "label": "Style\nResults",
       "help": "Colour SWMM result layers by status: red where nodes flood or links run over capacity, orange where they surcharge or run full.",
@@ -363,6 +502,62 @@
       "label": "Probe",
       "help": "Charts the water over time at the place picked on the map.",
       "icon": "popup",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "attr-show",
+      "label": "Show Element Results",
+      "help": "The chosen element's inputs and its results at the time chosen, from the results chosen.",
+      "icon": "identify",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "attr-selected",
+      "label": "Use Map Selection",
+      "help": "Shows the first selected node, link or subcatchment in the Attribute tab.",
+      "icon": "select",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "attr-find",
+      "label": "Find by ID",
+      "help": "Finds the node, link or subcatchment with the ID typed: selects it, zooms to it and shows it.",
+      "icon": "search",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "attr-graph",
+      "label": "Graph Element",
+      "help": "The chosen element's results over time, from the results chosen.",
+      "icon": "chart",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "attr-report",
+      "label": "Element Report",
+      "help": "The chosen element's rows in the status report.",
+      "icon": "table",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "messages-show",
+      "label": "Show Messages",
+      "help": "The model's message board: what each tool did and found, newest first.",
+      "icon": "message_log",
+      "timeout": 120,
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
+    },
+    {
+      "id": "messages-clear",
+      "label": "Clear Messages",
+      "help": "Empties the model's message board.",
+      "icon": "delete",
       "timeout": 120,
       "params": "{\"model\"?: a .inp (default: the model opened last), \"panel\"?: the panel's values}"
     },
@@ -1075,6 +1270,8 @@
         "items": [
           "trace-upstream",
           "trace-downstream",
+          "save-set",
+          "group-edit",
           "check-model",
           "update-lengths"
         ]
@@ -1097,7 +1294,7 @@
   "panel": {
     "title": "SWMM Model",
     "icon": "catalog",
-    "help": "Explore and edit every object in the model, plot results, and map the 2D surface.",
+    "help": "Inspect any element's inputs and results at a time, explore and edit every object, plot results, map the 2D surface, and read the message board.",
     "state": "explorer-state",
     "items": [
       {
@@ -1105,8 +1302,16 @@
         "id": "tab",
         "options": [
           {
+            "id": "attribute",
+            "label": "Attribute"
+          },
+          {
             "id": "model",
             "label": "Model"
+          },
+          {
+            "id": "sets",
+            "label": "Sets"
           },
           {
             "id": "results",
@@ -1115,15 +1320,56 @@
           {
             "id": "2d",
             "label": "2D"
+          },
+          {
+            "id": "messages",
+            "label": "Messages"
           }
         ],
-        "default": "model",
+        "default": "attribute",
         "command": "explorer-tab"
       },
       {
         "kind": "text",
         "id": "info",
         "label": "Model"
+      },
+      {
+        "kind": "choice",
+        "id": "output",
+        "label": "Results from",
+        "command": "attr-show",
+        "options": [
+          {
+            "id": "latest",
+            "label": "This model's run"
+          }
+        ],
+        "default": "latest"
+      },
+      {
+        "kind": "slider",
+        "id": "time",
+        "label": "Time",
+        "steps": true,
+        "command": "attr-show"
+      },
+      {
+        "kind": "form",
+        "id": "find",
+        "label": "Find by ID"
+      },
+      {
+        "kind": "button",
+        "command": "attr-find",
+        "label": "Find",
+        "help": "Select and zoom to the node, link or subcatchment with that ID"
+      },
+      {
+        "kind": "button",
+        "command": "attr-selected",
+        "label": "Use Map Selection",
+        "help": "Show the first selected node, link or subcatchment"
       },
       {
         "kind": "tree",
@@ -1150,6 +1396,50 @@
       {
         "kind": "button",
         "command": "explorer-delete",
+        "label": "Delete"
+      },
+      {
+        "kind": "text",
+        "id": "attr-output",
+        "label": "Results"
+      },
+      {
+        "kind": "button",
+        "command": "attr-graph",
+        "label": "Graph",
+        "help": "The element's results over time, from the results chosen above"
+      },
+      {
+        "kind": "button",
+        "command": "attr-report",
+        "label": "Report",
+        "help": "The element's rows in the status report"
+      },
+      {
+        "kind": "choice",
+        "id": "set",
+        "label": "Working sets",
+        "command": "choose-set",
+        "options": []
+      },
+      {
+        "kind": "text",
+        "id": "set-info",
+        "label": "Working set"
+      },
+      {
+        "kind": "button",
+        "command": "save-set",
+        "label": "Save Working Set"
+      },
+      {
+        "kind": "button",
+        "command": "group-edit",
+        "label": "Group Edit"
+      },
+      {
+        "kind": "button",
+        "command": "delete-set",
         "label": "Delete"
       },
       {
@@ -1197,6 +1487,16 @@
         "id": "probe",
         "label": "Probe the 2D Surface",
         "command": "probe-2d"
+      },
+      {
+        "kind": "text",
+        "id": "messages",
+        "label": "Message board"
+      },
+      {
+        "kind": "button",
+        "command": "messages-clear",
+        "label": "Clear Messages"
       }
     ]
   }

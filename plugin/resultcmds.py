@@ -264,13 +264,13 @@ def plot_results(req: Request) -> dict:
     observed data loaded (and how well the model fits it)."""
     model = lc.active(req)
     meta = store.meta(model.gpkg)
-    out = Path(meta["results"]) if meta.get("results") else model.out
+    out = Path(str(req.params["results"])) if req.params.get("results") else Path(meta["results"]) if meta.get("results") else model.out
     if not out.is_file():
         raise ValueError("No results yet: SWMM › Run")
     names = lc.layer_names(model)
     chosen: dict[str, list[str]] = {"node": [], "link": [], "subcatchment": []}
     for kind, table in (("node", "nodes"), ("link", "links"), ("subcatchment", "subcatchments")):
-        if names[table] in lc.on_map():
+        if names[table] in lc.on_map() and not req.params.get("only_given"):
             fc = host.features(names[table], selected=True)
             chosen[kind] = [str(x["properties"]["name"]) for x in fc.get("features", []) if x.get("properties", {}).get("name")][:10]
     for kind in chosen:

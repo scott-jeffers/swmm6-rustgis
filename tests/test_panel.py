@@ -1,0 +1,125 @@
+"""The SWMM Model panel's Attribute and Messages tabs, through the plugin as RustGIS runs it."""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+import pytest
+from fake_rustgis import PluginCallError, call_plugin
+from swmm6 import inptext, live, msglog, sets
+
+DATA = Path(__file__).resolve().parent / "data"
+
+
+@pytest.fixture
+def drexel(tmp_path):
+    inp = tmp_path / "Drexel_Campus.inp"
+    shutil.copy(DATA / "drexel" / "Drexel_Campus.inp", inp)
+    m = live.Model(inp)
+    live.build(m)
+    live.run(m)
+    return m
+
+
+class Host:
+    """Answers host calls as RustGIS would, keeping the plugin's settings between calls."""
+
+    def __init__(self) -> None:
+        self.saved: dict = {}
+
+    def answers(self, **more):
+        def set_settings(p):
+            self.saved.update(p.get("values") or {})
+            return self.saved
+
+        return {"host.settings": lambda p: self.saved, "host.setSettings": set_settings, **more}
+
+    def call(self, cmd: str, model: live.Model, panel: dict | None = None, **params):
+        return call_plugin({"kind": "command", "id": cmd, "params": {"model": str(model.inp), "panel": panel or {}, **params}}, self.answers())
+
+
+def test_find_an_element_and_see_its_results_at_a_time(drexel):
+    h = Host()
+    junction = next(iter(live.store.read_features(drexel.gpkg, "nodes")))["properties"]["name"]
+    answer, calls = h.call("attr-find", drexel, {"tab": "attribute", "find": {"id": junction.lower()}})
+    items = answer["panel"]["items"]
+    assert items["props"]["label"].startswith(f"{junction} (node)")
+    assert any(f["label"] == "invert" or f["label"] == "elevation" for f in items["props"]["fields"]) or items["props"]["fields"]
+    assert "Peaks:" in items["attr-output"]["text"] and "Depth" in items["attr-output"]["text"]
+    labels = items["time"]["labels"]
+    assert len(labels) > 10 and answer["panel"]["values"]["time"] == 0
+    # Moving the time slider: the results at that time, the element kept.
+    answer, _ = h.call("attr-show", drexel, {"tab": "attribute", "time": 5})
+    assert answer["panel"]["values"]["time"] == 5 and f"At {labels[5]}" in answer["panel"]["items"]["attr-output"]["text"]
+    # Report: its rows in the status report.
+    answer, _ = h.call("attr-report", drexel, {"tab": "attribute"})
+    assert junction in answer["report"]
+
+
+def test_find_says_what_it_might_have_meant(drexel):
+    with pytest.raises(PluginCallError, match="No node, link or subcatchment called"):
+        Host().call("attr-find", drexel, {"find": {"id": "NO_SUCH_THING"}})
+
+
+def test_scenario_results_are_a_source(drexel):
+    h = Host()
+    h.call("save-scenario", drexel, name="Base copy")
+    answer, _ = h.call("explorer-tab", drexel, {"tab": "attribute"})
+    ids = [o["id"] for o in answer["panel"]["items"]["output"]["options"]]
+    assert ids[0] == "latest" and any(i.startswith("s:") for i in ids)
+
+
+def test_runs_and_checks_go_on_the_message_board(drexel):
+    h = Host()
+    h.call("check-model", drexel)
+    entries = msglog.entries(drexel.inp)
+    assert entries and entries[-1]["what"] == "Check Model"
+    answer, _ = h.call("explorer-tab", drexel, {"tab": "messages"})
+    assert "Check Model" in answer["panel"]["items"]["messages"]["text"]
+    assert answer["panel"]["items"]["messages"]["visible"] and not answer["panel"]["items"]["objects"]["visible"]
+    h.call("messages-clear", drexel)
+    assert msglog.entries(drexel.inp) == []
+
+
+# -- working sets and Group Edit ----------------------------------------------------------
+
+
+def test_a_working_set_from_a_query_and_group_edit_on_it(drexel):
+    h = Host()
+    links = live.store.read_features(drexel.gpkg, "links")
+    biggest = max(float(f["properties"].get("xsect_geom1") or 0) for f in links)
+    answer, _ = h.call("save-set", drexel, name="Big pipes", source="Query", kind="Links", field="xsect_geom1", op="≥", value=str(biggest))
+    n = answer["links"]
+    assert n >= 1 and sets.load(drexel.inp)["Big pipes"]["how"].startswith("links where xsect_geom1")
+    big = sets.load(drexel.inp)["Big pipes"]["links"]
+    before = {f["properties"]["name"]: f["properties"] for f in links}
+    answer, _ = h.call("group-edit", drexel, set="Big pipes", kind="Links", attribute="roughness", how="Multiply by", value="2")
+    assert answer["changed"] == len(big) and drexel.backup.is_file()
+    after = {f["properties"]["name"]: f["properties"] for f in live.store.read_features(drexel.gpkg, "links")}
+    for name in big:
+        assert after[name]["roughness"] == pytest.approx(2 * before[name]["roughness"])
+    others = [x for x in after if x not in big]
+    assert all(after[x]["roughness"] == before[x]["roughness"] for x in others[:20])
+    answer, _ = h.call("group-edit", drexel, set="Big pipes", kind="Links", attribute="diameter", how="Add", value="0.25")
+    assert answer["changed"] == len(big)
+    d = inptext.Doc.read(drexel.inp)
+    assert float(d.first("XSECTIONS", big[0])[2]) == pytest.approx(biggest + 0.25)
+
+
+def test_group_edit_refuses_what_the_engine_refuses(drexel):
+    h = Host()
+    h.call("save-set", drexel, name="All", source="Query", kind="Links", field="name", op="is not empty")
+    before = drexel.inp.read_text(encoding="utf-8")
+    with pytest.raises(PluginCallError, match="isn't an attribute Group Edit can change"):
+        h.call("group-edit", drexel, set="All", kind="Links", attribute="colour", how="Set to", value="red")
+    with pytest.raises(PluginCallError):
+        h.call("group-edit", drexel, set="All", kind="Links", attribute="roughness", how="Set to", value="banana")
+    assert drexel.inp.read_text(encoding="utf-8") == before
+
+
+def test_queries_compare_numbers_as_numbers():
+    rows = [{"name": "A", "d": 0.9}, {"name": "B", "d": "10"}, {"name": "C", "d": None}, {"name": "D", "d": "Surcharged"}]
+    assert sets.query(rows, "d", ">", "2") == ["B"]
+    assert sets.query(rows, "d", "is empty", "") == ["C"]
+    assert sets.query(rows, "d", "contains", "surch") == ["D"]
