@@ -102,7 +102,7 @@ def main() -> int:
         if i % 4 == 0
     ]
     pts.write_text(json.dumps({"type": "FeatureCollection", "features": feats}), encoding="utf-8")
-    print("added", len(feats), s.run("layer.addData", path=str(pts), name="Buildings"), [x["name"] for x in s.layers()][-3:])
+    s.run("layer.addData", path=str(pts), name="Buildings")
     run("allocate-dwf", layer="Buildings", field="residents")
     run("run", wait=110)
     out = inp.with_suffix(".out")

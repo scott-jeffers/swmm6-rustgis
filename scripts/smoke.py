@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -97,10 +98,10 @@ def main() -> int:
                 failures += 1
                 continue
             params = c.get("params", "{}")
-            if params not in ("{}", "") and ":" in params and "?" not in params:
+            if re.search(r'"\w+"\s*:', params):  # a key without "?" is required
                 print(f"   command {c['id']}: skipped (it needs parameters)")
                 continue
-            if "the model opened last" in params:
+            if "the model opened last" in params or '"model"?: a .inp' in params:
                 print(f"   command {c['id']}: skipped (it works on an open model: smoke_session.py runs it)")
                 continue
             if "Open dialog" in params:
