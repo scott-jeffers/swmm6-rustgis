@@ -153,10 +153,10 @@
     {
       "id": "hgl-profile",
       "label": "HGL\nProfile",
-      "help": "A long-section of the hydraulic grade line between two selected nodes (or from one node down to its outfall), with the ground, pipes and the HGL at every reporting time. Opens in your browser.",
+      "help": "A long-section along a path: between selected nodes (the path through most of them), through nodes named in order, or from one node down to its outfall. Ground, pipes, branches, the HGL at every reporting time and its peak, freeboard, flows, and a saved scenario's HGL beside it. Prints and saves as SVG. Opens in your browser.",
       "icon": "chart",
       "timeout": 120,
-      "params": "{\"model\"?: a .inp (default: the model opened last)}"
+      "params": "{\"model\"?: a .inp (default: the model opened last), \"nodes\"?: node IDs in order, comma-separated (default: the selected nodes), \"compare\"?: a saved scenario's name, \"time\"?: the reporting time index to open at}"
     },
     {
       "id": "trace-upstream",

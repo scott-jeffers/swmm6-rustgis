@@ -637,29 +637,32 @@ def update_lengths(req: Request) -> dict:
 
 
 def hgl_profile(req: Request) -> dict:
-    """HGL Profile: a long-section between two selected nodes (or from one down to an outfall)."""
+    """HGL Profile: a long-section along a path: through the nodes named (in order), or
+    between selected nodes (the path that passes most of them), or from one node down to its
+    outfall; the HGL at every time, its peak, branches, and a scenario's HGL to compare."""
     model = active(req)
     require_saved(model, "HGL Profile")
-    nodes, links = _selected(model)
     net = network.Network.read(model.gpkg)
-    if links and not nodes:
-        first, last = net.links.get(links[0]), net.links.get(links[-1])
-        nodes = [str(first["from_node"]), str(last["to_node"])] if first and last else []
-    if not nodes:
-        raise ValueError("Select one node (to profile down to its outfall) or two nodes (or a run of links) on the map first")
-    a = nodes[0]
-    b = nodes[1] if len(nodes) > 1 else None
-    route = net.path(a, b)
-    if not route and b is not None:
-        route = net.path(b, a)
-        a, b = b, a
-    if not route:
-        raise ValueError(f"No links join {a} and {b}" if b else f"No links lead down from {a}")
-    unit = store.meta(model.gpkg).get("unit_system", "US")
+    given = [x.strip() for x in str(req.params.get("nodes") or "").split(",") if x.strip()]
+    if given:
+        a, route = profile.route_through(net, given)
+    else:
+        nodes, links = _selected(model)
+        if links and not nodes:
+            first, last = net.links.get(links[0]), net.links.get(links[-1])
+            nodes = [str(first["from_node"]), str(last["to_node"])] if first and last else []
+        if not nodes:
+            raise ValueError("Select one node (to profile down to its outfall), two or more nodes, or a run of links on the map first")
+        a, route = _best_route(net, nodes)
     meta = store.meta(model.gpkg)
+    unit = meta.get("unit_system", "US")
     out = Path(meta["results"]) if meta.get("results") else (model.out if model.out.is_file() else None)
-    end = b or str(net.links[route[-1]]["to_node"]) if route else a
-    data = profile.build(net, a, route, out, unit, f"{model.inp.stem}: HGL profile {a} to {end}")
+    compare = _profile_compare(model, req)
+    t = req.params.get("time", req.panel.get("time") if req.panel.get("tab") == "attribute" else None)
+    at = int(t) if isinstance(t, (int, float)) and not isinstance(t, bool) else None
+    data = profile.build(net, a, route, out, unit, f"{model.inp.stem}: HGL profile", compare=compare, at_time=at)
+    end = data["stations"][-1]["name"]
+    data["title"] = f"{model.inp.stem}: HGL profile {a} to {end}"
     try:
         profile.add_surface(data, model, net)
     except Exception:  # noqa: BLE001 - the 1D profile stands on its own
@@ -668,9 +671,55 @@ def hgl_profile(req: Request) -> dict:
     profile.write(data, target)
     _select(model, {s["name"] for s in data["stations"]}, set(route))
     opened = _open(target)
-    msg = f"HGL profile from {a} to {end}: {len(route)} links. " + ("Opened in your browser." if opened else f"Saved as {target}.")
-    host.notify(msg)
-    return {"path": str(target), "report": msg + f"\n{target}"}
+    where = "Opened in your browser." if opened else f"Saved as {target}."
+    lines = [f"HGL profile from {a} to {end}: {len(route)} links, {len(data['stations'])} nodes. {where}"]
+    lines += profile.summary(data)
+    msg = "\n".join(lines)
+    host.notify(lines[0])
+    return {"path": str(target), "report": msg + f"\n{target}", "links": len(route)}
+
+
+def _best_route(net: network.Network, nodes: list[str]) -> tuple[str, list[str]]:
+    """The profile's path from selected nodes: one node runs on down to its outfall; two or
+    more, the path between two of them (either way) that passes the most of them."""
+    nodes = [n for n in nodes if n in net.nodes][:12]
+    if not nodes:
+        raise ValueError("The selected nodes aren't in the model")
+    if len(nodes) == 1:
+        return profile.route_through(net, nodes)
+    wanted = set(nodes)
+    best: tuple[int, int, str, list[str]] | None = None
+    for x in nodes:
+        for y in nodes:
+            if x == y:
+                continue
+            route = net._bfs(x, y, "down")
+            if not route:
+                continue
+            on = {x} | {str(net.links[lk]["to_node"]) for lk in route}
+            score = (len(on & wanted), -len(route))
+            if best is None or score > best[:2]:
+                best = (*score, x, route)
+    if best is None:
+        a, b = nodes[0], nodes[1]
+        return profile.route_through(net, [a, b])
+    return best[2], best[3]
+
+
+def _profile_compare(model: live.Model, req: Request) -> tuple[str, Path] | None:
+    """The scenario whose HGL the profile shows beside this run's: ``compare`` by name, or the
+    scenario chosen as the panel's results."""
+    name = str(req.params.get("compare") or "").strip()
+    if not name:
+        chosen = str(req.panel.get("output") or "")
+        name = chosen[2:] if chosen.startswith("s:") else ""
+    if not name or name.lower() in ("none", "no"):
+        return None
+    out = scenarios_folder(model) / f"{name}.out"
+    if not out.is_file():
+        have = sorted(p.stem for p in scenarios_folder(model).glob("*.out")) if scenarios_folder(model).is_dir() else []
+        raise ValueError(f"No results for a scenario called {name}" + (f". Scenarios with results: {', '.join(have)}" if have else ": Save Scenario keeps one"))
+    return name, out
 
 
 def _writable_folder(model: live.Model) -> Path:

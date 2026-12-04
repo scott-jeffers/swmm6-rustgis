@@ -123,3 +123,54 @@ def test_queries_compare_numbers_as_numbers():
     assert sets.query(rows, "d", ">", "2") == ["B"]
     assert sets.query(rows, "d", "is empty", "") == ["C"]
     assert sets.query(rows, "d", "contains", "surch") == ["D"]
+
+
+# -- the profile -----------------------------------------------------------------------------
+
+
+def test_a_profile_through_named_nodes_compared_with_a_scenario(drexel, monkeypatch):
+    from swmm6 import network, profile
+
+    monkeypatch.setenv("SWMM6_NO_DIALOG", "1")
+    h = Host()
+    net = network.Network.read(drexel.gpkg)
+    route = net.path("MH055", None)
+    mid = str(net.links[route[2]]["to_node"])
+    h.call("save-scenario", drexel, name="Before")
+    _, r2 = profile.route_through(net, ["MH055", mid, "OF1"])
+    assert r2 == route
+    answer, _ = h.call("hgl-profile", drexel, nodes=f"MH055, {mid}, OF1", compare="Before", time=10)
+    page = Path(answer["path"]).read_text(encoding="utf-8")
+    assert answer["links"] == len(route) and "Before" in page and '"start_index":10' in page
+    assert "Peak HGL reaches the ground" in answer["report"] or "Least freeboard" in answer["report"]
+    assert "against Before: from +0.00" in answer["report"]
+    with pytest.raises(PluginCallError, match="No results for a scenario called Nope"):
+        h.call("hgl-profile", drexel, nodes="MH055", compare="Nope")
+
+
+def test_branches_and_flows_in_the_profile(drexel):
+    from swmm6 import network, profile
+
+    net = network.Network.read(drexel.gpkg)
+    start, route = profile.route_through(net, ["MH055"])
+    data = profile.build(net, start, route, drexel.out, "US", "P")
+    assert any(s["branches"] for s in data["stations"])
+    assert len(data["flows"]) == len(data["heads"]) and len(data["flows"][0]) == len(route)
+    assert max(v for row in data["flows"] for v in row if v is not None) > 0
+
+
+def test_the_profile_page_script_parses(drexel, tmp_path):
+    import subprocess
+
+    from swmm6 import network, profile
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("no Node.js to check the page's script with")
+    net = network.Network.read(drexel.gpkg)
+    start, route = profile.route_through(net, ["MH055"])
+    data = profile.build(net, start, route, drexel.out, "US", "P", compare=("Other", drexel.out), at_time=3)
+    page = profile.html(data)
+    js = tmp_path / "p.js"
+    js.write_text(page[page.index("<script>") + 8 : page.rindex("</script>")], encoding="utf-8")
+    subprocess.run([node, "--check", str(js)], check=True)
