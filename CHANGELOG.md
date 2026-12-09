@@ -2,7 +2,7 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
-## Unreleased
+## 0.6.3 - 2026-12-09
 
 - Each release also carries **swmm6-core**, the plugin's GIS-free core (the .inp model, the
   engine, results, checks, building, loads, scenarios, calibration and design) as a wheel, for
