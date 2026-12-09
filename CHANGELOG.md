@@ -2,6 +2,13 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## Unreleased
+
+- Each release also carries **swmm6-core**, the plugin's GIS-free core (the .inp model, the
+  engine, results, checks, building, loads, scenarios, calibration and design) as a wheel, for
+  the [QGIS plugin](https://github.com/scott-jeffers/swmm6-qgis) and anyone else
+  (`scripts/build_core.py`). A test keeps the core free of anything RustGIS.
+
 ## 0.6.2 - 2026-12-04
 
 - The panel's properties form shows the element chosen: moving from one element to another

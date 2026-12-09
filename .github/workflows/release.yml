@@ -39,6 +39,10 @@ jobs:
           python-version: "3.12"
       - name: Check and package
         run: python scripts/package.py --tag "$TAG"
+      - name: Build swmm6-core, the core the QGIS plugin installs
+        run: |
+          pip install setuptools wheel
+          python scripts/build_core.py --out dist
       - name: Download rustgis-cli
         env:
           GH_TOKEN: ${{ github.token }}
@@ -79,10 +83,10 @@ jobs:
           pre=$( [[ "$engine" =~ (a|b|rc|dev) ]] && echo --prerelease || true )
           if gh release view "$TAG" >/dev/null 2>&1; then
             # A release made on GitHub's web page: fill it in.
-            gh release upload "$TAG" "$package" "dist/$id.json" dist/demo-results.png --clobber
+            gh release upload "$TAG" "$package" "dist/$id.json" dist/demo-results.png dist/swmm6_core-$version-py3-none-any.whl --clobber
             gh release edit "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" $pre
           else
-            gh release create "$TAG" "$package" "dist/$id.json" dist/demo-results.png --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag $pre
+            gh release create "$TAG" "$package" "dist/$id.json" dist/demo-results.png dist/swmm6_core-$version-py3-none-any.whl --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag $pre
           fi
       - name: Open the registry pull request
         env:
