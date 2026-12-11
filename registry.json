@@ -1,0 +1,2398 @@
+{
+ "version": 1,
+ "plugins": [
+  {
+   "id": "advanced-editing",
+   "name": "Advanced Editing",
+   "version": "0.1.1",
+   "description": "QGIS-style advanced editing: cut, clip and split with polygons and lines, rings and parts, reshape, offset curves, trim and extend, merge and exchange attributes, simplify, densify, smooth, and parcel division by area. Commands work on the selection: the selected features of the active layer are the tools, the selected features of other layers the targets.",
+   "author": "Pawel Krapiec",
+   "homepage": "https://github.com/PawelKra/advanced-editing",
+   "license": "MIT",
+   "categories": [
+    "Editing",
+    "Vector"
+   ],
+   "package": "https://packages.rustgis.app/advanced-editing/advanced-editing-0.1.1.rgplugin",
+   "sha256": "159c6185bbb4fcedfcf8cb522df9e897e3b781df805510585d3f4d950c522c18",
+   "size": 422921,
+   "minRustgisVersion": "0.4.0",
+   "permissions": [
+    "edit"
+   ],
+   "commands": [
+    "Cut With Polygon",
+    "Clip With Polygon",
+    "Add Ring",
+    "Delete Ring",
+    "Fill Ring",
+    "Add Part",
+    "Delete Part",
+    "Split Off Part",
+    "Fill Gap",
+    "Split With Line",
+    "Reshape",
+    "Offset Curve",
+    "Trim/ Extend",
+    "Merge With Attributes",
+    "Exchange Attributes",
+    "Copy/Move",
+    "Simplify",
+    "Densify",
+    "Smooth",
+    "Divide Into Equal Parts",
+    "Cut Off Percent",
+    "Refresh Panel"
+   ],
+   "tools": [
+    "Divide Parcel"
+   ],
+   "tab": "Advanced Editing",
+   "i18n": {}
+  },
+  {
+   "id": "aerial-survey-flight-planner",
+   "name": "Aerial Survey Flight Planner",
+   "version": "1.0.1",
+   "description": "Partition UAV survey AOIs and corridors into compact equal-area flight blocks with automated GCPs, QC check points, D-RTK bases, and DJI Pilot 2 StandardKML export.",
+   "author": "Mustafa Mohammedain",
+   "homepage": "https://github.com/MustafaMohammedain/aerial-survey-flight-planner",
+   "license": "MIT",
+   "categories": [
+    "Vector",
+    "Analysis",
+    "Utilities"
+   ],
+   "package": "https://packages.rustgis.app/aerial-survey-flight-planner/aerial-survey-flight-planner-1.0.1.rgplugin",
+   "sha256": "4c93ae840dbfd3b7422fc49234490c9a55c48fec08909fb6e7e6779348aab79b",
+   "size": 85399,
+   "minRustgisVersion": "0.6.0",
+   "permissions": [
+    "files",
+    "edit"
+   ],
+   "commands": [
+    "Plan Active AOI",
+    "Export DJI KML & CSV",
+    "Inspect AOI Layer",
+    "Flight Calculator",
+    "Reload Last Plan"
+   ],
+   "tools": [
+    "Plan Survey Mission",
+    "Plan Corridor / Route",
+    "Plan Mission from File",
+    "Flight Check & GSD Calculator"
+   ],
+   "tab": "Aerial Survey Flight Planner",
+   "i18n": {},
+   "runtime": "process",
+   "python": "3.12"
+  },
+  {
+   "id": "basemaps",
+   "name": "Basemaps",
+   "version": "0.1.2",
+   "description": "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.",
+   "author": "opengeos",
+   "homepage": "https://github.com/opengeos/rustgis-official-plugins/tree/main/plugins/basemaps",
+   "license": "MIT",
+   "categories": [
+    "Basemaps",
+    "Visualization"
+   ],
+   "package": "https://packages.rustgis.app/basemaps/basemaps-0.1.2.rgplugin",
+   "sha256": "bd9b0817158424aa8ab6bff958067a1a4948199595097eb0ed16a4219f209cb6",
+   "size": 65048,
+   "minRustgisVersion": "0.1.0",
+   "permissions": [
+    "edit",
+    "network"
+   ],
+   "commands": [
+    "OpenStreetMap",
+    "OSM Humanitarian",
+    "OSM Germany",
+    "OSM France",
+    "CyclOSM",
+    "OpenTopoMap",
+    "Esri World Street Map",
+    "Esri World Topographic",
+    "Esri Light Gray Canvas",
+    "Esri Dark Gray Canvas",
+    "Esri National Geographic",
+    "Esri Ocean",
+    "Esri World Imagery",
+    "USGS Imagery",
+    "USGS Imagery Topo",
+    "NASA Blue Marble",
+    "NASA Earth at Night",
+    "USGS Topo",
+    "USGS Shaded Relief",
+    "Esri World Terrain",
+    "Esri Shaded Relief",
+    "Esri Physical",
+    "Esri World Hillshade",
+    "OpenFreeMap Liberty",
+    "OpenFreeMap Bright",
+    "OpenFreeMap Positron",
+    "OpenFreeMap Dark",
+    "OpenFreeMap Fiord",
+    "OpenFreeMap Tiles (RustGIS Style)",
+    "VersaTiles Colorful",
+    "VersaTiles Eclipse",
+    "VersaTiles Graybeard",
+    "VersaTiles Shadow",
+    "VersaTiles Neutrino",
+    "Esri Boundaries and Places",
+    "Esri Light Gray Reference",
+    "Esri Ocean Reference",
+    "Esri Transportation",
+    "OpenRailwayMap",
+    "OpenSeaMap",
+    "Hiking Trails",
+    "Cycling Routes",
+    "USGS Hydrography",
+    "Clear Basemaps",
+    "Clear Overlays",
+    "Current"
+   ],
+   "tools": [],
+   "tab": "Basemaps",
+   "i18n": {
+    "az": {
+     "Basemaps": "Əsas xəritələr",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "API açarı tələb etməyən ictimai əsas xəritələr tabı: OpenStreetMap, Esri, USGS və NASA rastr kafelləri, OpenFreeMap və VersaTiles vektor xəritələri, həmçinin etiketlər, yollar, dəmir yolları və cığırlar üçün üst-üstə qoymalar. Əsas xəritələr bir-birini əvəz edir; üst-üstə qoymalar üstə yığılır."
+    },
+    "de": {
+     "Basemaps": "Grundkarten",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "Ein Tab mit öffentlichen Grundkarten ohne API-Schlüssel: Rasterkacheln von OpenStreetMap, Esri, USGS und NASA, Vektorkarten von OpenFreeMap und VersaTiles sowie Überlagerungen für Beschriftungen, Straßen, Eisenbahnen und Wanderwege. Grundkarten ersetzen einander; Überlagerungen werden darübergelegt."
+    },
+    "es": {
+     "Basemaps": "Mapas base",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "Una pestaña de mapas base públicos que no necesitan clave de API: teselas ráster de OpenStreetMap, Esri, USGS y NASA, mapas vectoriales de OpenFreeMap y VersaTiles, y superposiciones de etiquetas, carreteras, ferrocarriles y senderos. Los mapas base se sustituyen entre sí; las superposiciones se apilan encima."
+    },
+    "fr": {
+     "Basemaps": "Fonds de carte",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "Un onglet de fonds de carte publics sans clé d'API : tuiles raster OpenStreetMap, Esri, USGS et NASA, cartes vectorielles OpenFreeMap et VersaTiles, et superpositions pour les étiquettes, routes, voies ferrées et sentiers. Les fonds de carte se remplacent ; les superpositions s'empilent par-dessus."
+    },
+    "id": {
+     "Basemaps": "Peta dasar",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "Tab peta dasar publik yang tidak memerlukan kunci API: ubin raster OpenStreetMap, Esri, USGS, dan NASA, peta vektor OpenFreeMap dan VersaTiles, serta overlay untuk label, jalan, rel kereta, dan jalur setapak. Peta dasar saling menggantikan; overlay ditumpuk di atasnya."
+    },
+    "it": {
+     "Basemaps": "Mappe di base",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "Una scheda di mappe di base pubbliche che non richiedono una chiave API: tile raster di OpenStreetMap, Esri, USGS e NASA, mappe vettoriali di OpenFreeMap e VersaTiles e sovrapposizioni per etichette, strade, ferrovie e sentieri. Le mappe di base si sostituiscono a vicenda; le sovrapposizioni si impilano sopra."
+    },
+    "ja": {
+     "Basemaps": "ベースマップ",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "API キー不要の公開ベースマップのタブです: OpenStreetMap、Esri、USGS、NASA のラスター タイル、OpenFreeMap と VersaTiles のベクター マップ、ラベル・道路・鉄道・トレイルのオーバーレイ。ベースマップは互いに置き換わり、オーバーレイは上に重なります。"
+    },
+    "ko": {
+     "Basemaps": "배경지도",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "API 키가 필요 없는 공개 배경지도 탭입니다: OpenStreetMap, Esri, USGS 및 NASA 래스터 타일, OpenFreeMap 및 VersaTiles 벡터 지도, 그리고 라벨, 도로, 철도, 트레일 중첩 레이어. 배경지도는 서로 대체되고, 중첩 레이어는 위에 쌓입니다."
+    },
+    "nl": {
+     "Basemaps": "Basiskaarten",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "Een tabblad met openbare basiskaarten zonder API-sleutel: rastertegels van OpenStreetMap, Esri, USGS en NASA, vectorkaarten van OpenFreeMap en VersaTiles, en overlays voor labels, wegen, spoorlijnen en paden. Basiskaarten vervangen elkaar; overlays worden erbovenop gestapeld."
+    },
+    "pt": {
+     "Basemaps": "Mapas base",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "Uma guia de mapas base públicos que não exigem chave de API: blocos raster do OpenStreetMap, Esri, USGS e NASA, mapas vetoriais do OpenFreeMap e VersaTiles, e sobreposições de rótulos, estradas, ferrovias e trilhas. Os mapas base substituem uns aos outros; as sobreposições se empilham por cima."
+    },
+    "ru": {
+     "Basemaps": "Базовые карты",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "Вкладка общедоступных базовых карт, которым не нужен ключ API: растровые тайлы OpenStreetMap, Esri, USGS и NASA, векторные карты OpenFreeMap и VersaTiles, а также наложения с подписями, дорогами, железными дорогами и тропами. Базовые карты заменяют друг друга, наложения ложатся поверх."
+    },
+    "tr": {
+     "Basemaps": "Altlık Haritalar",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "API anahtarı gerektirmeyen herkese açık altlık haritalar sekmesi: OpenStreetMap, Esri, USGS ve NASA raster karoları, OpenFreeMap ve VersaTiles vektör haritaları ile etiketler, yollar, demiryolları ve patikalar için bindirmeler. Altlık haritalar birbirinin yerini alır; bindirmeler üst üste eklenir."
+    },
+    "vi": {
+     "Basemaps": "Bản đồ nền",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "Một thẻ chứa các bản đồ nền công cộng không cần khóa API: ô raster OpenStreetMap, Esri, USGS và NASA, bản đồ vector OpenFreeMap và VersaTiles, cùng các lớp chồng cho nhãn, đường bộ, đường sắt và đường mòn. Các bản đồ nền thay thế nhau; các lớp chồng xếp chồng lên trên."
+    },
+    "zh-CN": {
+     "Basemaps": "底图",
+     "A tab of public basemaps that need no API key: OpenStreetMap, Esri, USGS and NASA raster tiles, OpenFreeMap and VersaTiles vector maps, and overlays for labels, roads, railways and trails. Basemaps replace each other; overlays stack on top.": "一个无需 API 密钥的公共底图选项卡：OpenStreetMap、Esri、USGS 和 NASA 栅格瓦片，OpenFreeMap 和 VersaTiles 矢量地图，以及标注、道路、铁路和步道叠加层。底图相互替换；叠加层叠放在上方。"
+    }
+   }
+  },
+  {
+   "id": "brasildata",
+   "name": "BrasilData",
+   "version": "0.1.93",
+   "description": "Dados públicos do Brasil para a área do usuário (IBGE, MMA, ICMBio, INPE, CEMADEN, ANA, ANEEL, ANP, SFB/CAR, INCRA, FUNAI, IBAMA, ANM, DNIT, Ministério da Saúde, Copernicus, NASA/ASF, FAO, WRI, Open-Meteo, CHIRPS, Google DeepMind): só o que cruza a área, recortado por ela, com a fonte e a licença de cada camada.",
+   "author": "Elpídio Filho",
+   "homepage": "https://github.com/elpidioassinaturas/BrasilData",
+   "license": "MIT",
+   "categories": [
+    "Data"
+   ],
+   "package": "https://packages.rustgis.app/brasildata/brasildata-0.1.93.rgplugin",
+   "sha256": "1004ab2358891c495c2fe0b7eb54ad738976773ee6fb39f2232d3920056fe718",
+   "size": 6679578,
+   "minRustgisVersion": "0.5.0",
+   "permissions": [
+    "edit",
+    "files",
+    "network"
+   ],
+   "commands": [
+    "Área: seleção",
+    "Área: desenho",
+    "Área: município",
+    "Grade do projeto",
+    "Atualizar painel",
+    "Escolher área",
+    "Autoria",
+    "Fontes dos dados",
+    "Como contribuir",
+    "Indicadores por município",
+    "Brasil (IBGE)",
+    "Grandes Regiões (IBGE)",
+    "Estados (IBGE)",
+    "Regiões geográficas intermediárias (IBGE)",
+    "Regiões geográficas imediatas (IBGE)",
+    "Mesorregiões (IBGE, 1989)",
+    "Microrregiões (IBGE, 1989)",
+    "Municípios (IBGE)",
+    "Distritos (IBGE, 2022)",
+    "Subdistritos (IBGE, 2022)",
+    "Bairros (IBGE, 2022)",
+    "Localidades (IBGE)",
+    "Geologia (IBGE)",
+    "Geomorfologia (IBGE)",
+    "Macrocompartimentos do relevo (IBGE)",
+    "Solos (IBGE)",
+    "Solos de MG (Sisema)",
+    "Aptidão agrícola das terras de MG (Sisema)",
+    "Aptidão agrícola das terras (Embrapa)",
+    "Infiltração dos solos de MG (Sisema)",
+    "Água disponível nos solos de MG (Sisema)",
+    "Vulnerabilidade do solo à erosão (ZEE-MG)",
+    "Risco à erosão (ZEE-MG)",
+    "Vegetação (IBGE)",
+    "Drenagem (IBGE)",
+    "Massas d'água (IBGE)",
+    "Ottobacias (BHO 2017, ANA)",
+    "Trechos de drenagem (BHO 2017, ANA)",
+    "Unidades de planejamento hídrico (UPH, ANA)",
+    "Macrorregiões hidrográficas (2021, IBGE)",
+    "Mesorregiões hidrográficas (2021, IBGE)",
+    "Microrregiões hidrográficas (2021, IBGE)",
+    "Circunscrições hidrográficas de MG (IGAM)",
+    "Disponibilidade hídrica (ANA)",
+    "Balanço hídrico (ANA)",
+    "Estações hidrometeorológicas (ANA)",
+    "Captações superficiais (ANA)",
+    "Pivôs centrais (ANA)",
+    "Municípios com seca (2015, ANA)",
+    "Estresse hídrico (Aqueduct 4.0, WRI)",
+    "Outorgas de MG (IGAM)",
+    "Usos insignificantes de MG (IGAM)",
+    "Unidades de conservação (CNUC)",
+    "UCs federais (CNUC)",
+    "UCs estaduais de MG (IEF)",
+    "UCs municipais de MG (IEF)",
+    "Terras indígenas (FUNAI)",
+    "Imóveis rurais do CAR (SFB)",
+    "Parcelas do SIGEF (todas, INCRA)",
+    "Parcelas particulares (SIGEF, INCRA)",
+    "Assentamentos e lotes (SIGEF, INCRA)",
+    "Glebas públicas (SIGEF, INCRA)",
+    "DETER Cerrado (INPE)",
+    "DETER Amazônia (INPE)",
+    "Supressões autorizadas em MG (IEF)",
+    "Áreas embargadas (IBAMA)",
+    "Licenças ambientais de MG (Semad)",
+    "Usinas hidrelétricas (UHE, ANEEL)",
+    "Pequenas centrais hidrelétricas (PCH, ANEEL)",
+    "Centrais geradoras hidrelétricas (CGH, ANEEL)",
+    "Centrais eólicas (EOL, ANEEL)",
+    "Usinas solares (UFV, ANEEL)",
+    "Usinas termelétricas (UTE, ANEEL)",
+    "Bacias sedimentares (ANP)",
+    "Blocos exploratórios (ANP)",
+    "Campos de produção (ANP)",
+    "Poços de petróleo e gás (ANP)",
+    "Gasodutos de transporte (ANP)",
+    "Oleodutos de transporte (ANP)",
+    "Postos de combustível (ANP)",
+    "Processos minerários ativos (ANM)",
+    "Áreas de bloqueio (ANM)",
+    "Reservas garimpeiras (ANM)",
+    "Barragens de mineração (ANM)",
+    "Barragens de rejeitos de MG (Feam)",
+    "Rodovias e estradas (IBGE BC250)",
+    "Rodovias federais (SNV, DNIT)",
+    "Aeroportos e aeródromos públicos (ANAC)",
+    "Portos e terminais (ANTAQ)",
+    "Área minerada (MapBiomas)",
+    "Amazônia Legal (IBGE)",
+    "Semiárido (IBGE)",
+    "MATOPIBA (IBGE)",
+    "Área de atuação da SUDENE (IBGE)",
+    "Municípios costeiros (IBGE)",
+    "Regiões metropolitanas e RIDEs (IBGE)",
+    "Aglomerações urbanas (IBGE)",
+    "Concentrações urbanas (IBGE)",
+    "Arranjos populacionais (IBGE)",
+    "Hierarquia urbana (IBGE)",
+    "Zonas ecológico-econômicas (ZEE-MG)",
+    "ZEE do Distrito Federal (subzonas)",
+    "ZEE do Paraná (zonas)",
+    "ZEE do Litoral do Paraná",
+    "ZEE Costeiro de Sergipe (marítimo)",
+    "ZSEE de Rondônia (subzonas)",
+    "Áreas de ponderação (IBGE, 2022)",
+    "Área urbana por município (IBGE, 2022)",
+    "Área rural por município (IBGE, 2022)",
+    "Favelas e comunidades urbanas (IBGE, 2022)",
+    "Ocorrências minerais (SGB)",
+    "Afloramentos (SGB)",
+    "Geocronologia (SGB)",
+    "Petrografia (SGB)",
+    "Ocorrências fossilíferas (SGB)",
+    "Bacias sedimentares (SGB)",
+    "Geodiversidade (SGB)",
+    "Áreas de risco geológico (SGB)",
+    "Suscetibilidade a inundação (SGB)",
+    "Suscetibilidade a movimento de massa (SGB)",
+    "Bacias suscetíveis a enxurrada (SGB)",
+    "Bacias suscetíveis a corrida de massa (SGB)",
+    "Poços tubulares (SIAGAS/SGB)",
+    "Estações gravimétricas (SGB)",
+    "Estações magnetotelúricas (SGB)",
+    "Levantamentos hiperespectrais (SGB)",
+    "Cartas de anomalias (SGB)",
+    "ZEE do estado da área",
+    "Setores censitários (IBGE)",
+    "Assentamentos humanos 1975–2030 (GHSL, JRC)",
+    "Censos por município (IBGE)",
+    "Pix (Banco Central)",
+    "Crédito rural de custeio (Banco Central)",
+    "Silos, frigoríficos e usinas (WRI)",
+    "Hidrografia em alta resolução (FBDS)",
+    "Censo Agropecuário 2017 (IBGE)",
+    "Agroecologia (Censo Agropecuário 2017)",
+    "Eleitorado e comparecimento (TSE)",
+    "Emprego formal (Novo CAGED)",
+    "Todos os indicadores",
+    "Estabelecimentos de saúde (CNES, DATASUS)",
+    "Indicadores de saúde (DATASUS)",
+    "Uso e cobertura (MapBiomas)",
+    "Cobertura da terra 100 m (Copernicus)",
+    "Pastagens 2000–2024 (Global Pasture Watch)",
+    "Cobertura da terra a 10 m (ESA WorldCover ou Esri)",
+    "Índice de vegetação (cubo do INPE)",
+    "Imagem sem nuvens (cubo do INPE)",
+    "Imagem sem nuvens das cenas (Sentinel-2, Landsat ou HLS)",
+    "NDVI a 300 m, de 10 em 10 dias (Copernicus)",
+    "Altura do dossel a 1 m (Meta CHMv2)",
+    "Normais climatológicas em mapa (CHELSA)",
+    "Seca: umidade do solo, vegetação e SPI (Copernicus GDO)",
+    "Previsão do BAM (CPTEC/INPE) ou do GFS (NOAA)",
+    "Seca: umidade do solo e água subterrânea (GRACE, NASA)",
+    "Edificações e alturas (GlobalBuildingAtlas)",
+    "Endereços (CNEFE 2022) e lugares (Overture)",
+    "Ruas e estradas (OpenStreetMap)",
+    "Altura do dossel da Amazônia a 4,78 m (CTrees)",
+    "Tipologia florestal 2020 a 10 m (ForTy)",
+    "Biomassa acima do solo por ano (CTrees, 100 m)",
+    "Produção de biomassa e produtividade da água (WaPOR, FAO)",
+    "Altura do dossel (GEDI)",
+    "Biomassa acima do solo (GEDI)",
+    "Cobertura do dossel (GEDI)",
+    "Radar (Sentinel-1, OPERA)",
+    "Cenas hiperespectrais do EMIT (NASA)",
+    "Cobertura da superfície (EMIT)",
+    "Metano (EMIT)",
+    "Acesso aos hiperespectrais",
+    "Radar (NISAR, banda L)",
+    "Composição temporal (NISAR, banda L)",
+    "Radar 10 m, mediana no tempo (Sentinel-1)",
+    "Radar 10 m, composição colorida (Sentinel-1)",
+    "Radar 10 m em 3 meses (Sentinel-1)",
+    "Composição colorida (NISAR, banda L)",
+    "Perturbação da vegetação (OPERA DIST-S1)",
+    "Desmatamento anual (PRODES) ou perda de árvores (GFW)",
+    "Focos de calor (INPE)",
+    "Focos de calor: período (INPE)",
+    "Área queimada (MODIS, 500 m)",
+    "Risco de fogo (INPE)",
+    "Chuva do ERA5 (reanálise, desde 1940)",
+    "Temperatura do ERA5 (reanálise, desde 1940)",
+    "Umidade do solo do ERA5 (reanálise, desde 1940)",
+    "Clima futuro (CHELSA, CMIP6)",
+    "Emissões de gases por município (SEEG)",
+    "Luzes noturnas (1992–2024)",
+    "Mudança das luzes noturnas",
+    "Metano no ar (Sentinel-5P)",
+    "Chuva por satélite (GSMaP, JAXA)",
+    "Umidade do solo (AMSR2, JAXA)",
+    "Temperatura da superfície (GCOM-C, JAXA)",
+    "Evapotranspiração (GCOM-C, JAXA)",
+    "Índice de seca SPI (GSMaP, JAXA)",
+    "Chuva prevista (Open-Meteo)",
+    "Chuva do ensemble: chance e faixa provável (Open-Meteo)",
+    "Temperatura prevista (Open-Meteo)",
+    "Chuva do mês (CHIRPS v3 ou IMERG)",
+    "Chuva nas estações (CEMADEN)",
+    "Chuva agora (PARDIG)",
+    "Alertas vigentes (CEMADEN)",
+    "Radiação solar (NASA POWER)",
+    "Vento a 50 m (NASA POWER)",
+    "Umidade do solo nas raízes (NASA POWER)",
+    "Evapotranspiração do ano (MODIS, 500 m)",
+    "Evapotranspiração (NASA POWER)",
+    "Geada, temperatura do solo e graus-dia (NASA POWER)",
+    "Evapotranspiração real a 300 m (WaPOR, FAO)",
+    "Umidade relativa do solo a 300 m (WaPOR, FAO)",
+    "Clima agrícola (GAEZ v5, FAO)",
+    "Água superficial 1984–2020 (JRC)",
+    "Inundação por tempo de retorno (GloFAS, JRC)",
+    "Vazão nas estações (ANA)",
+    "Sistemas de irrigação (MapBiomas)",
+    "Área equipada para irrigação (GMIA v5, FAO)",
+    "Elevação (Copernicus GLO-30)",
+    "Altura acima da drenagem (HAND, ASF)",
+    "Elevação a 15 m (Google GEM-15)",
+    "Terreno da América do Sul a 30 m (ANADEM)",
+    "Relevo e derivadas (GEDTM30)",
+    "Propriedades do solo a 30 m (OpenLandMap)",
+    "Propriedades do solo a 250 m (SoilGrids)",
+    "Aptidão e rendimento atingível por cultura (GAEZ v5, FAO)",
+    "Qualidades do solo para a agricultura (GAEZ v5, FAO)",
+    "Pontos de solo: análises de laboratório (SoilData)",
+    "Pontos de treino do MapBiomas Solo",
+    "Propriedades hídricas do solo (HYBRAS)",
+    "Geologia do SGB",
+    "Levantamentos aerogeofísicos (SGB)",
+    "Mapas de gama e magnetometria do Brasil (SGB)",
+    "Cartas do Exército (BDGEx)",
+    "Servidores de mapas da INDE",
+    "Sismos (SGB, 1720 a 2013)",
+    "Solo (MapBiomas)",
+    "Fogo (MapBiomas)",
+    "Perda de vegetação nativa (MapBiomas)",
+    "Vegetação secundária (MapBiomas)",
+    "Pastagem (MapBiomas)",
+    "Agricultura (MapBiomas)",
+    "Água (MapBiomas)",
+    "Degradação (MapBiomas)",
+    "Urbano (MapBiomas)",
+    "Risco climático (MapBiomas)",
+    "Atmosfera (MapBiomas)",
+    "Zona costeira (MapBiomas)",
+    "Fitofisionomia (MapBiomas)",
+    "Uso e cobertura 10 m (MapBiomas)",
+    "Aleatória simples",
+    "Estratificada",
+    "Sistemática (grade)",
+    "Layout",
+    "Fontes",
+    "Verificar atualização",
+    "Sobre"
+   ],
+   "tools": [],
+   "tab": "BrasilData",
+   "i18n": {}
+  },
+  {
+   "id": "databricks-sql",
+   "name": "Databricks SQL",
+   "version": "0.5.0",
+   "description": "A Databricks panel for RustGIS: pick a CLI profile and SQL warehouse, browse Unity Catalog for GEOMETRY / GEOGRAPHY tables, and load them once or as dynamic layers that re-query the view as you pan and zoom (as H3 density when the view holds more rows than the limit). Layers refresh in place and come back with a saved project. Run SQL, ask Genie about a table or Genie One about the whole workspace, and have a model on your workspace explain the map. Signs in with a Databricks CLI profile.",
+   "author": "Jhonatan Garrido-Lecca",
+   "homepage": "https://github.com/garridolecca/rustgis-databricks",
+   "license": "Apache-2.0",
+   "categories": [
+    "Data",
+    "Vector"
+   ],
+   "package": "https://packages.rustgis.app/databricks-sql/databricks-sql-0.5.0.rgplugin",
+   "sha256": "eb84f8529f54e04ff0d834984fe6b412e5a808daf1f135db2405d046d85a046b",
+   "size": 54381,
+   "minRustgisVersion": "0.8.0",
+   "permissions": [
+    "edit",
+    "network",
+    "files"
+   ],
+   "commands": [
+    "Connect",
+    "Choose Profile",
+    "Choose Warehouse",
+    "Browse Spatial Tables",
+    "Add Table",
+    "Add Table in a Box",
+    "Refresh Dynamic",
+    "Refresh Layers",
+    "Stop Dynamic",
+    "SQL Layer",
+    "Ask Genie",
+    "Genie Follow-up",
+    "Cancel Genie",
+    "New Genie Conversation",
+    "Explain this Map",
+    "Cancel Explain",
+    "Select Table",
+    "Panel Section",
+    "Load Mode",
+    "Refresh Panel"
+   ],
+   "tools": [],
+   "tab": "",
+   "i18n": {},
+   "runtime": "process",
+   "python": "3.12"
+  },
+  {
+   "id": "datape",
+   "name": "DataPe",
+   "version": "0.1.0",
+   "description": "Datos geoespaciales públicos del Perú para tu zona de estudio, desde la GeoIDEP: límites del INEI, áreas protegidas (SERNANP), ecosistemas (MINAM, SERFOR), red vial (MTC), sismos (IGP), peligros geológicos (INGEMMET) y concesiones, recortados por tu zona; más los servidores WMS de 28 entidades.",
+   "author": "Luis Ferrer (lefcgis)",
+   "homepage": "https://github.com/lefcgis/DataPe",
+   "license": "MIT",
+   "categories": [
+    "Data"
+   ],
+   "package": "https://packages.rustgis.app/datape/datape-0.1.0.rgplugin",
+   "sha256": "f1daed889d928226b2c712ead3652cc1b1b6d58288c70c03a74f38cede7ed2b1",
+   "size": 93650,
+   "minRustgisVersion": "0.10.0",
+   "permissions": [
+    "edit",
+    "network"
+   ],
+   "commands": [
+    "Estado del panel",
+    "Zona: departamento",
+    "Zona: recuadro",
+    "Zona: selección",
+    "Quitar zona",
+    "Traer tema",
+    "Guardar servidores",
+    "Acerca de DataPe",
+    "Departamentos",
+    "Provincias",
+    "Distritos",
+    "Centros poblados",
+    "Capitales provinciales",
+    "Áreas naturales protegidas",
+    "Zonas de amortiguamiento",
+    "Humedales Ramsar",
+    "Ecosistemas",
+    "Ecosistemas frágiles",
+    "Comunidades nativas",
+    "Red vial nacional",
+    "Red vial departamental",
+    "Red vial vecinal",
+    "Sismos históricos",
+    "Sismos instrumentales",
+    "Peligros geológicos",
+    "Concesiones mineras",
+    "Concesiones forestales"
+   ],
+   "tools": [],
+   "tab": "DataPe",
+   "i18n": {}
+  },
+  {
+   "id": "fishnet-grid",
+   "name": "Fishnet Grid",
+   "version": "0.1.0",
+   "description": "A rectangular fishnet over a layer's extent: rows and columns fill it up, the last row and column are clipped to the boundary, and every cell carries its row and column numbers. Ported from the rust-wasm-fishnet project.",
+   "author": "dingdjfjs-star",
+   "homepage": "https://github.com/dingdjfjs-star/rustgis-fishnet-plugin",
+   "license": "MIT",
+   "categories": [
+    "Analysis",
+    "Vector"
+   ],
+   "package": "https://packages.rustgis.app/fishnet-grid/fishnet-grid-0.1.0.rgplugin",
+   "sha256": "1af51ef9f513601c5bde9fd674e3741163e4f32663be6b47b51f0505e8e2fdf1",
+   "size": 72526,
+   "minRustgisVersion": "0.3.0",
+   "permissions": [
+    "edit"
+   ],
+   "commands": [
+    "Grid Active Layer"
+   ],
+   "tools": [
+    "Fishnet Grid"
+   ],
+   "tab": "",
+   "i18n": {
+    "zh-CN": {
+     "Fishnet Grid": "渔网格网",
+     "A rectangular fishnet over a layer's extent: rows and columns fill it up, the last row and column are clipped to the boundary, and every cell carries its row and column numbers. Ported from the rust-wasm-fishnet project.": "在图层四至范围内生成矩形渔网格网：行列数向上取整盖满范围，末行末列截断到边界，每个格网带行列号属性。移植自 rust-wasm-fishnet 项目。"
+    }
+   }
+  },
+  {
+   "id": "hello-rustgis",
+   "name": "Hello RustGIS",
+   "version": "0.1.2",
+   "description": "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.",
+   "author": "opengeos",
+   "homepage": "https://github.com/opengeos/rustgis-official-plugins/tree/main/plugins/hello",
+   "license": "MIT",
+   "categories": [
+    "Example"
+   ],
+   "package": "https://packages.rustgis.app/hello-rustgis/hello-rustgis-0.1.2.rgplugin",
+   "sha256": "0a32be8db5bc4d3f9875b035e6359ce22dbc3549d0ed375f6d62d9d5d7ae77c5",
+   "size": 59362,
+   "minRustgisVersion": "0.1.0",
+   "permissions": [
+    "edit"
+   ],
+   "commands": [
+    "Layer Report",
+    "Zoom To Largest",
+    "Pin Center"
+   ],
+   "tools": [
+    "Bounding Boxes"
+   ],
+   "tab": "",
+   "i18n": {
+    "az": {
+     "Hello RustGIS": "Salam RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "Köçürmək üçün başlanğıc plagin: xəritənin layları haqqında hesabat verən, ən böyük laya yaxınlaşdıran və xəritənin mərkəzinə sancaq qoyan əmrlər, həmçinin sərhəd qutularını çəkən alət."
+    },
+    "de": {
+     "Hello RustGIS": "Hello RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "Ein Starter-Plugin zum Kopieren: Befehle, die über die Layer der Karte berichten, auf den größten zoomen und einen Pin in der Kartenmitte setzen, sowie ein Werkzeug, das umgebende Rechtecke zeichnet."
+    },
+    "es": {
+     "Hello RustGIS": "Hola RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "Un complemento de partida para copiar: comandos que informan sobre las capas del mapa, hacen zoom a la mayor y colocan una chincheta en el centro del mapa, y una herramienta que dibuja rectángulos envolventes."
+    },
+    "fr": {
+     "Hello RustGIS": "Hello RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "Une extension de départ à copier : des commandes qui décrivent les couches de la carte, zooment sur la plus grande et placent une épingle au centre de la carte, et un outil qui dessine des rectangles englobants."
+    },
+    "id": {
+     "Hello RustGIS": "Halo RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "Plugin awal untuk disalin: perintah yang melaporkan layer peta, zoom ke layer terbesar, dan menaruh pin di tengah peta, serta alat yang menggambar kotak pembatas."
+    },
+    "it": {
+     "Hello RustGIS": "Hello RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "Un plugin di partenza da copiare: comandi che descrivono i layer della mappa, eseguono lo zoom sul più grande e mettono un segnaposto al centro della mappa, e uno strumento che disegna i riquadri di delimitazione."
+    },
+    "ja": {
+     "Hello RustGIS": "Hello RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "コピーして使えるスターター プラグインです: マップのレイヤーをレポートし、最大のレイヤーにズームし、マップの中心にピンを置くコマンドと、境界ボックスを描画するツールを含みます。"
+    },
+    "ko": {
+     "Hello RustGIS": "Hello RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "복사해서 쓸 수 있는 시작용 플러그인입니다: 지도의 레이어를 보고하고, 가장 큰 레이어로 확대하고, 지도 중심에 핀을 놓는 명령과 경계 상자를 그리는 도구가 포함되어 있습니다."
+    },
+    "nl": {
+     "Hello RustGIS": "Hello RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "Een startplugin om te kopiëren: opdrachten die over de lagen van de kaart rapporteren, naar de grootste zoomen en een speld in het midden van de kaart plaatsen, en een gereedschap dat begrenzingsvakken tekent."
+    },
+    "pt": {
+     "Hello RustGIS": "Olá RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "Um plugin inicial para copiar: comandos que relatam as camadas do mapa, dão zoom na maior e colocam um marcador no centro do mapa, e uma ferramenta que desenha retângulos envolventes."
+    },
+    "ru": {
+     "Hello RustGIS": "Привет, RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "Стартовый модуль для копирования: команды, которые сообщают о слоях карты, приближают к самому большому из них и ставят метку в центре карты, и инструмент, рисующий ограничивающие рамки."
+    },
+    "tr": {
+     "Hello RustGIS": "Merhaba RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "Kopyalamak için bir başlangıç eklentisi: haritanın katmanlarını raporlayan, en büyüğüne yakınlaştıran ve haritanın merkezine bir iğne bırakan komutlar ile sınırlayıcı kutular çizen bir araç."
+    },
+    "vi": {
+     "Hello RustGIS": "Xin chào RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "Một plugin mẫu để sao chép: các lệnh báo cáo về các lớp của bản đồ, thu phóng tới lớp lớn nhất và đặt ghim ở tâm bản đồ, cùng một công cụ vẽ hộp bao."
+    },
+    "zh-CN": {
+     "Hello RustGIS": "Hello RustGIS",
+     "A starter plugin to copy: commands that report on the map's layers, zoom to the largest one and drop a pin at the map's centre, and a tool that draws bounding boxes.": "一个可供复制的入门插件：包含报告地图图层、缩放至最大图层和在地图中心放置标记的命令，以及一个绘制边界框的工具。"
+    }
+   }
+  },
+  {
+   "id": "historical-imagery",
+   "name": "Historical Imagery",
+   "version": "0.1.1",
+   "description": "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.",
+   "author": "opengeos",
+   "homepage": "https://github.com/opengeos/rustgis-official-plugins/tree/main/plugins/historical-imagery",
+   "license": "MIT",
+   "categories": [
+    "Imagery",
+    "Basemaps"
+   ],
+   "package": "https://packages.rustgis.app/historical-imagery/historical-imagery-0.1.1.rgplugin",
+   "sha256": "dfe347b339b337c31de9ce675d63c8dc7d08ffce02db3e4cb9e5d28d6642920e",
+   "size": 119171,
+   "minRustgisVersion": "0.3.0",
+   "permissions": [
+    "edit",
+    "network"
+   ],
+   "commands": [
+    "Latest",
+    "Older",
+    "Newer",
+    "Oldest",
+    "2014",
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026",
+    "Go to Release",
+    "Imagery Info",
+    "Releases",
+    "Remove"
+   ],
+   "tools": [],
+   "tab": "Wayback",
+   "i18n": {
+    "az": {
+     "Historical Imagery": "Tarixi təsvirlər",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "Esri-nin World Imagery Wayback xidməti: 2014-cü ildən bəri World Imagery-nin hər arxivləşdirilmiş buraxılışı, buraxılışa və ya ilə görə keçid edə biləcəyiniz əsas xəritə kimi, istənilən yerdə təsvirin çəkiliş tarixi, mənbəyi və ayırdetmə qabiliyyəti ilə."
+    },
+    "de": {
+     "Historical Imagery": "Historische Luftbilder",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "Esris World Imagery Wayback: jede archivierte Version von World Imagery seit 2014 als Grundkarte, die Sie nach Version oder Jahr durchblättern können, mit Aufnahmedatum, Quelle und Auflösung der Bilder an jedem Ort."
+    },
+    "es": {
+     "Historical Imagery": "Imágenes históricas",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "World Imagery Wayback de Esri: cada versión archivada de World Imagery desde 2014, como un mapa base que puede recorrer por versión o por año, con la fecha de captura, la fuente y la resolución de las imágenes en cualquier lugar."
+    },
+    "fr": {
+     "Historical Imagery": "Imagerie historique",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "World Imagery Wayback d'Esri : chaque version archivée de World Imagery depuis 2014, comme fond de carte à parcourir par version ou par année, avec la date de prise de vue, la source et la résolution de l'imagerie en tout lieu."
+    },
+    "id": {
+     "Historical Imagery": "Citra Historis",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "World Imagery Wayback dari Esri: setiap rilis World Imagery yang diarsipkan sejak 2014, sebagai peta dasar yang dapat Anda telusuri per rilis atau per tahun, dengan tanggal perekaman, sumber, dan resolusi citra di setiap tempat."
+    },
+    "it": {
+     "Historical Imagery": "Immagini storiche",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "World Imagery Wayback di Esri: ogni versione archiviata di World Imagery dal 2014, come mappa di base da scorrere per versione o per anno, con data di acquisizione, fonte e risoluzione delle immagini in qualsiasi luogo."
+    },
+    "ja": {
+     "Historical Imagery": "過去の衛星画像",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "Esri の World Imagery Wayback: 2014 年以降にアーカイブされた World Imagery のすべてのリリースを、リリースごとや年ごとに切り替えられるベースマップとして提供し、任意の場所の画像の撮影日、ソース、解像度も確認できます。"
+    },
+    "ko": {
+     "Historical Imagery": "과거 영상",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "Esri의 World Imagery Wayback: 2014년 이후 보관된 World Imagery의 모든 릴리스를 릴리스나 연도별로 넘겨 볼 수 있는 베이스맵으로 제공하며, 어느 위치에서나 영상의 촬영 날짜, 출처 및 해상도를 확인할 수 있습니다."
+    },
+    "nl": {
+     "Historical Imagery": "Historische beelden",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "Esri's World Imagery Wayback: elke gearchiveerde versie van World Imagery sinds 2014, als basiskaart die u per versie of per jaar kunt doorlopen, met de opnamedatum, bron en resolutie van de beelden op elke plek."
+    },
+    "pt": {
+     "Historical Imagery": "Imagens históricas",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "World Imagery Wayback da Esri: todas as versões arquivadas do World Imagery desde 2014, como um mapa base que você pode percorrer por versão ou por ano, com a data de captura, a fonte e a resolução das imagens em qualquer lugar."
+    },
+    "ru": {
+     "Historical Imagery": "Исторические снимки",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "World Imagery Wayback от Esri: все архивные выпуски World Imagery с 2014 года в виде подложки, которую можно листать по выпускам или годам, с датой съёмки, источником и разрешением снимков в любом месте."
+    },
+    "tr": {
+     "Historical Imagery": "Tarihsel Görüntüler",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "Esri'nin World Imagery Wayback'i: 2014'ten bu yana World Imagery'nin arşivlenmiş her sürümü, sürüme veya yıla göre gezinebileceğiniz bir altlık harita olarak; her yerdeki görüntünün çekim tarihi, kaynağı ve çözünürlüğüyle birlikte."
+    },
+    "vi": {
+     "Historical Imagery": "Ảnh lịch sử",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "World Imagery Wayback của Esri: mọi phiên bản lưu trữ của World Imagery từ năm 2014, dưới dạng bản đồ nền mà bạn có thể duyệt theo phiên bản hoặc theo năm, kèm ngày chụp, nguồn và độ phân giải của ảnh tại bất kỳ nơi nào."
+    },
+    "zh": {
+     "Historical Imagery": "历史影像",
+     "Esri's World Imagery Wayback: every archived release of World Imagery since 2014, as a basemap you can step through by release or year, with the capture date, source and resolution of the imagery at any place.": "Esri 的 World Imagery Wayback：自 2014 年以来 World Imagery 的每个存档版本，作为可按版本或年份逐一浏览的底图，并提供任意位置影像的拍摄日期、来源和分辨率。"
+    }
+   }
+  },
+  {
+   "id": "ide-barranquilla",
+   "name": "IDE Barranquilla",
+   "version": "0.1.1",
+   "description": "Unofficial: browse the catalogue of the Alcaldía de Barranquilla's geoviewer (GeoBAQ) and add its services to the map: an ArcGIS layer's features, or a service's map image. Not made or endorsed by the Alcaldía.",
+   "author": "Jose Gregorio Rincon Albarracin",
+   "homepage": "https://github.com/jgregoriorincon/rustgis-ide-barranquilla",
+   "license": "MIT",
+   "categories": [
+    "Basemaps",
+    "Cartography",
+    "Data",
+    "Vector"
+   ],
+   "package": "https://packages.rustgis.app/ide-barranquilla/ide-barranquilla-0.1.1.rgplugin",
+   "sha256": "7f30e8b3c076908d2110e4f2ff06915165c05f9b7a4b16471fccd5598fa32883",
+   "size": 130016,
+   "minRustgisVersion": "0.6.0",
+   "permissions": [
+    "edit",
+    "network"
+   ],
+   "commands": [
+    "Refresh",
+    "Show",
+    "Add Features",
+    "Add Map Image",
+    "Neighbourhoods",
+    "Socioeconomic Strata",
+    "Localities",
+    "Urban Areas",
+    "Schools",
+    "Public Health Network",
+    "Police Stations",
+    "Citizen Service Offices",
+    "Stations",
+    "Routes",
+    "Vector",
+    "Dark",
+    "Tourism"
+   ],
+   "tools": [],
+   "tab": "IDE Barranquilla",
+   "i18n": {
+    "es": {
+     "Unofficial: browse the catalogue of the Alcaldía de Barranquilla's geoviewer (GeoBAQ) and add its services to the map: an ArcGIS layer's features, or a service's map image. Not made or endorsed by the Alcaldía.": "No oficial: explora el catálogo del geovisor de la Alcaldía de Barranquilla (GeoBAQ) y agrega sus servicios al mapa: las features de una capa ArcGIS, o la imagen del mapa de un servicio. No lo hace ni lo avala la Alcaldía."
+    }
+   }
+  },
+  {
+   "id": "ide-bogota",
+   "name": "IDE Bogotá",
+   "version": "0.3.6",
+   "description": "Unofficial: browse the catalogue of IDECA, Bogotá's spatial data infrastructure, and add its public services to the map: an ArcGIS layer's features, or a service's map image. Not made or endorsed by IDECA.",
+   "author": "Jose Gregorio Rincon Albarracin",
+   "homepage": "https://github.com/jgregoriorincon/rustgis-ide-bogota",
+   "license": "MIT",
+   "categories": [
+    "Basemaps",
+    "Cartography",
+    "Data",
+    "Vector"
+   ],
+   "package": "https://packages.rustgis.app/ide-bogota/ide-bogota-0.3.6.rgplugin",
+   "sha256": "99dd11d735638b9b80d954367a8152e45b3a3f34cc5182c0b4708d251c0f9c4b",
+   "size": 141098,
+   "minRustgisVersion": "0.6.0",
+   "permissions": [
+    "edit",
+    "network"
+   ],
+   "commands": [
+    "Refresh",
+    "Show",
+    "Add Features",
+    "Add Map Image",
+    "Lots",
+    "Blocks",
+    "Buildings",
+    "Cadastral Sectors",
+    "Reference Land Value",
+    "Localities",
+    "Planning Units",
+    "Neighbourhoods",
+    "Postcodes",
+    "Schools",
+    "Public School Places",
+    "Local Education Offices",
+    "Vaccinating Health Providers",
+    "Yellow Fever Vaccination",
+    "CADE",
+    "RapiCADE",
+    "SuperCADE",
+    "Road Network",
+    "Vector",
+    "Hybrid",
+    "Grey",
+    "Dark",
+    "Bike",
+    "Blue",
+    "Topographic",
+    "Toner",
+    "Cundinamarca Municipalities"
+   ],
+   "tools": [],
+   "tab": "IDE Bogotá",
+   "i18n": {
+    "es": {
+     "Unofficial: browse the catalogue of IDECA, Bogotá's spatial data infrastructure, and add its public services to the map: an ArcGIS layer's features, or a service's map image. Not made or endorsed by IDECA.": "No oficial: explora el catálogo de IDECA, la infraestructura de datos espaciales de Bogotá, y agrega sus servicios públicos al mapa: las features de una capa ArcGIS, o la imagen del mapa de un servicio. No lo hace ni lo avala IDECA."
+    }
+   }
+  },
+  {
+   "id": "ide-chile",
+   "name": "IDE Chile",
+   "version": "0.6.2",
+   "description": "Public geospatial services of Chile as one-click layers: the Geoportal de Chile (IDE Chile), IDE MINAGRI, IDE MINVU, the INE's Censuses 2024 and 2017, SERNAGEOMIN, SBAP, DGA and the Ministry of Energy. Boundaries, soils, land use, wetlands, protected areas, water, mining, energy, urban planning, census data, roads, schools and more, as map images or as features you can query. CUT tools join any table of Chile to its communes, provinces or regions by their código único territorial, assign communes to points and complete codes and names; Layer Metadata shows each layer's ISO 19115 record from the IDE Chile catalogue.",
+   "author": "Daniel Díaz",
+   "homepage": "https://github.com/DanielD-S/rustgis-ide-chile",
+   "license": "MIT",
+   "categories": [
+    "Data",
+    "Basemaps"
+   ],
+   "package": "https://packages.rustgis.app/ide-chile/ide-chile-0.6.2.rgplugin",
+   "sha256": "54df176114856e3e245dd6ea728f02541b7562ab68ad46579854bad60a299757",
+   "size": 208006,
+   "minRustgisVersion": "0.5.0",
+   "permissions": [
+    "edit",
+    "files",
+    "network"
+   ],
+   "commands": [
+    "Regions",
+    "Communes",
+    "Agrological Soils",
+    "Land Use (CONAF)",
+    "Rural Properties",
+    "Irrigation",
+    "Erosion",
+    "Fruit Cadastre",
+    "Weather Stations",
+    "Summer Pastures",
+    "Hunting Ban Areas",
+    "Wildfires 2024–2025",
+    "Ramsar Wetlands",
+    "Wetlands (MMA)",
+    "Hydrography",
+    "Basins",
+    "Aquifer Restrictions",
+    "Climate Zones",
+    "Urban Limits",
+    "Risk Areas (IPT)",
+    "Heritage",
+    "Urban Wetlands",
+    "Informal Settlements",
+    "Urban Parks",
+    "Housing Deficit 2024",
+    "Bike Lanes",
+    "Regions",
+    "Provinces",
+    "Communes",
+    "Commune Indicators",
+    "Region Indicators",
+    "Neighbourhood Units",
+    "Regions",
+    "Provinces",
+    "Communes",
+    "Blocks",
+    "Localities",
+    "Cities",
+    "Towns",
+    "Villages",
+    "Hamlets",
+    "Mining Installations",
+    "Tailings Deposits 2025",
+    "Mining Concessions",
+    "Energy",
+    "Volcanic Risk 2023",
+    "Protected Areas",
+    "Water Scarcity Decrees",
+    "Hydrometric Network",
+    "Road Network",
+    "Railways",
+    "Airports",
+    "Schools",
+    "Preschools",
+    "Higher Education",
+    "Health Services",
+    "Police Stations",
+    "Municipalities",
+    "Capitals",
+    "Tourist Attractions",
+    "Street Markets",
+    "Sports Facilities",
+    "Sendero de Chile",
+    "About IDE Chile",
+    "Catalogue",
+    "Add Layer",
+    "Add Map Image"
+   ],
+   "tools": [
+    "Join Table by CUT",
+    "Assign Commune to Points",
+    "Complete CUT",
+    "Layer Metadata (ISO 19115)"
+   ],
+   "tab": "IDE Chile",
+   "i18n": {
+    "es": {
+     "IDE Chile": "IDE Chile",
+     "Public geospatial services of Chile as one-click layers: the Geoportal de Chile (IDE Chile), IDE MINAGRI, IDE MINVU, the INE's Censuses 2024 and 2017, SERNAGEOMIN, SBAP, DGA and the Ministry of Energy. Boundaries, soils, land use, wetlands, protected areas, water, mining, energy, urban planning, census data, roads, schools and more, as map images or as features you can query. CUT tools join any table of Chile to its communes, provinces or regions by their código único territorial, assign communes to points and complete codes and names; Layer Metadata shows each layer's ISO 19115 record from the IDE Chile catalogue.": "Servicios geoespaciales públicos de Chile en capas de un clic: Geoportal de Chile (IDE Chile), IDE MINAGRI, IDE MINVU, los Censos 2024 y 2017 del INE, SERNAGEOMIN, SBAP, DGA y el Ministerio de Energía. Límites, suelos, uso de la tierra, humedales, áreas protegidas, agua, minería, energía, planificación urbana, datos censales, red vial, escuelas y más, como imágenes de mapa o como entidades consultables. Las herramientas CUT unen cualquier tabla de Chile a sus comunas, provincias o regiones por su código único territorial, asignan comunas a puntos y completan códigos y nombres; Metadatos de la capa muestra el registro ISO 19115 de cada capa del catálogo de IDE Chile."
+    }
+   }
+  },
+  {
+   "id": "isoliner",
+   "name": "Isoliner",
+   "version": "0.1.50",
+   "description": "Isoliner tools for RustGIS: declustering, variograms and cross-validation for kriging, contours, drillhole grades and fractal dimension. They compute as in the Isoliner plugin for QGIS and take the same fields.",
+   "author": "Inform++ LLC",
+   "homepage": "https://github.com/Valery35/isoliner-rustgis",
+   "license": "Apache-2.0",
+   "categories": [
+    "Analysis",
+    "Vector",
+    "Example"
+   ],
+   "package": "https://packages.rustgis.app/isoliner/isoliner-0.1.50.rgplugin",
+   "sha256": "73072a291bfe4a94c3585d6b592c6469854c6db7c08f6f5c03122b355efbeb7f",
+   "size": 2153169,
+   "minRustgisVersion": "0.9.0",
+   "permissions": [
+    "files",
+    "edit"
+   ],
+   "commands": [
+    "Inform++ website",
+    "Source code",
+    "Report an issue",
+    "Support development",
+    "Changes",
+    "All releases",
+    "Isoliner Help",
+    "PDF manual",
+    "RustGIS history",
+    "About Isoliner",
+    "2.01 Download DEM by extent",
+    "Draw DEM extent on map",
+    "3.01 Categorical indicator kriging",
+    "3.02 External Drift Kriging",
+    "3.06 Gaussian simulation (SGS)",
+    "4.01 Cross-section along a line",
+    "4.02 Boreholes on sections (drilling model)",
+    "4.03 Bed composition on the section",
+    "4.04 Intersect surfaces with the section",
+    "4.05 Vector intersection with the section",
+    "4.06 Intersect a TIN with the section",
+    "4.07 Project objects onto the section",
+    "4.08 Unproject from the section",
+    "4.09 Shaft wall unwrap (beta)",
+    "5.03 Assembly of a stack from the relief",
+    "5.05 Model manifest",
+    "2.18 Sample elevations at points"
+   ],
+   "tools": [
+    "1.01 2D Kriging (points → raster)",
+    "1.02 Minimum curvature (points → raster)",
+    "1.03 MBA: multilevel B-splines (points → raster)",
+    "1.04 Isolines from raster",
+    "1.05 Declustering (weights)",
+    "1.06 Variogram (experimental)",
+    "1.07 Variogram map (anisotropy)",
+    "1.08 Variogram cross-validation",
+    "1.09 Method cross-validation (LOO)",
+    "1.10 Example wells (demo)",
+    "1.11 Example geophysical profiles (demo)",
+    "1.12 Graft a detailed surface into a regional one",
+    "2.02 Download base topography by extent",
+    "2.03 Topo2Raster (terrain from vectors)",
+    "2.04 Terrain preparation",
+    "2.05 Slope and aspect",
+    "2.06 Peaks and pits",
+    "2.07 Demo relief",
+    "2.08 Split contours for validation",
+    "2.09 Contour residuals against the DEM",
+    "2.10 Terracing check of a DEM",
+    "2.11 Remove steps (clamped smoothing)",
+    "2.12 Cut and fill (earthwork volumes)",
+    "2.13 Crest and toe candidates",
+    "2.14 Crests and toes into work",
+    "2.15 Example open pit (demo)",
+    "2.16 Profiling of slopes",
+    "2.17 Remove bridges from a DEM",
+    "3.03 Exceedance probability map",
+    "3.04 Hydraulic gradient and flow direction",
+    "3.05 Specific discharge (Darcy law)",
+    "3.07 Density from measurements (variable support)",
+    "3.08 Example for density (demo)",
+    "3.09 Example data for indicator and external drift kriging",
+    "4.10 Example for a section (demo)",
+    "4.11 Bed reference template",
+    "4.12 Attitude from an outcrop trace",
+    "4.13 Bed grades at the collars",
+    "5.01 Consistency of a bed stack",
+    "5.02 Example section (demo)",
+    "5.04 Correction of a stack by the statistics of thicknesses",
+    "5.06 Folding of a surface",
+    "6.01 Flow and accumulation (D8)",
+    "6.02 River network",
+    "6.03 Basins and watersheds",
+    "6.04 Gauge point report",
+    "6.05 Catchment of a line or an outline (ditches, open pits)",
+    "6.06 Report on an existing catchment",
+    "6.07 Flow lines from points, lines and outlines",
+    "6.08 Cross-sections and rating curves",
+    "6.09 Flood extent polygon",
+    "6.10 Import section tables",
+    "6.11 Example river (demo)",
+    "7.01 Fractal dimension",
+    "7.02 Box-counting of masks",
+    "7.03 Dimension of lines and boundaries",
+    "7.04 Minkowski dimension (vectors)",
+    "7.05 Example for fractals (demo)",
+    "8.01 Read LandXML",
+    "8.02 Write LandXML",
+    "8.03 Example LandXML (demo)",
+    "9.01 Tilt and curvature from subsidence",
+    "9.02 Horizontal strain",
+    "9.03 Example subsidence trough (demo)"
+   ],
+   "tab": "Isoliner",
+   "i18n": {
+    "ru": {
+     "Isoliner": "Изолайнер",
+     "Isoliner tools for RustGIS: declustering, variograms and cross-validation for kriging, contours, drillhole grades and fractal dimension. They compute as in the Isoliner plugin for QGIS and take the same fields.": "Инструменты Isoliner для RustGIS - декластеризация, вариограммы и кросс-валидация для кригинга, горизонтали, содержания по скважинам и фрактальная размерность. Они считают так же, как модуль Isoliner для QGIS, и принимают те же поля."
+    }
+   },
+   "runtime": "process"
+  },
+  {
+   "id": "isoliner3d",
+   "name": "Isoliner3D",
+   "version": "0.7.1",
+   "description": "The Isoliner3D scene and tools for RustGIS. The project's layers open in the Isoliner3D scene window, and so does a scene package written by the Isoliner3D window in QGIS, with the same toolbar and scene settings as in QGIS. Tools are grouped by bed and block modelling and 3D interpolation.",
+   "author": "Inform++ LLC",
+   "homepage": "https://github.com/Valery35/isoliner-scene",
+   "license": "Apache-2.0",
+   "categories": [
+    "Analysis",
+    "Vector"
+   ],
+   "package": "https://packages.rustgis.app/isoliner3d/isoliner3d-0.7.1.rgplugin",
+   "sha256": "7f3c78422952681b1b2584083d5f3ee28e69d5231018fdd1ff70a750a2e9d163",
+   "size": 6783538,
+   "minRustgisVersion": "0.7.0",
+   "permissions": [
+    "edit",
+    "files"
+   ],
+   "commands": [
+    "Isoliner3D Scene",
+    "Isoliner3D Tools",
+    "Run Tool",
+    "About Isoliner3D"
+   ],
+   "tools": [
+    "1.09 Bench report",
+    "2.24 Body along a mine working",
+    "2.26 Crowned bodies from outlines",
+    "2.27 Body from a surface",
+    "2.17 Borehole traces from downhole surveys",
+    "2.18 Intervals along a borehole",
+    "2.25 3D density",
+    "2.11 Boolean operations on shells",
+    "2.12 Selection by a shell",
+    "2.14 Zonal statistics of shells",
+    "2.23 Fill a body up to a volume"
+   ],
+   "tab": "Isoliner3D",
+   "i18n": {
+    "ru": {
+     "The Isoliner3D scene and tools for RustGIS. The project's layers open in the Isoliner3D scene window, and so does a scene package written by the Isoliner3D window in QGIS, with the same toolbar and scene settings as in QGIS. Tools are grouped by bed and block modelling and 3D interpolation.": "Сцена и инструменты Isoliner3D для RustGIS. Слои проекта открываются в окне сцены Isoliner3D, как и пакет сцены, записанный окном Isoliner3D в QGIS, с той же плашкой и параметрами сцены, что в QGIS. Инструменты сгруппированы по разделам пласта и блочной модели и 3D-интерполяции."
+    }
+   },
+   "runtime": "process"
+  },
+  {
+   "id": "istat-boundaries",
+   "name": "ISTAT Boundaries",
+   "version": "0.3.2",
+   "description": "Builds the download address of the ISTAT administrative boundaries served by the onData API (confini-amministrativi.it) with a curl command, and can download and open them in RustGIS. Uses the onData API by Alessio Cimarelli. Guide: https://github.com/pigreco/rustgis-istat-boundaries",
+   "author": "Salvatore Fiandaca",
+   "homepage": "https://github.com/pigreco/rustgis-istat-boundaries",
+   "license": "MIT",
+   "categories": [
+    "Data",
+    "Vector",
+    "Cartography"
+   ],
+   "package": "https://packages.rustgis.app/istat-boundaries/istat-boundaries-0.3.2.rgplugin",
+   "sha256": "4b039867b6d2a79587a4bc50664be45bb4065d2591ad682cbbcd655dbd917613",
+   "size": 60928,
+   "minRustgisVersion": "0.2.1",
+   "permissions": [
+    "edit",
+    "network"
+   ],
+   "commands": [
+    "Add Ripartizioni",
+    "Add Regioni",
+    "Add Province",
+    "Add Comuni",
+    "Boundaries URL"
+   ],
+   "tools": [
+    "ISTAT Boundaries URL"
+   ],
+   "tab": "",
+   "i18n": {
+    "it": {
+     "ISTAT Boundaries": "Confini ISTAT",
+     "Builds the download address of the ISTAT administrative boundaries served by the onData API (confini-amministrativi.it) with a curl command, and can download and open them in RustGIS. Uses the onData API by Alessio Cimarelli. Guide: https://github.com/pigreco/rustgis-istat-boundaries": "Costruisce l'indirizzo di download dei confini amministrativi ISTAT serviti dall'API onData (confini-amministrativi.it) con un comando curl, e può scaricarli e aprirli in RustGIS. Usa le API di onData realizzate da Alessio Cimarelli. Guida: https://github.com/pigreco/rustgis-istat-boundaries/blob/main/GUIDA.md"
+    }
+   }
+  },
+  {
+   "id": "lulckit",
+   "name": "LULCkit",
+   "version": "0.2.0",
+   "description": "Turn any optical or pre-classified GeoTIFF into Cloud-Optimized LULC maps with named legends, multi-band COG exports, Sentinel-2/Landsat folder stacks, spectral indices (NDVI, NDWI, MNDWI, NDBI, SAVI, EVI, NBR), and print cartography.",
+   "author": "Madesh Chakma",
+   "homepage": "https://github.com/madeshchkma/LULCkit",
+   "license": "MIT",
+   "categories": [
+    "Raster",
+    "Imagery",
+    "Analysis",
+    "Cartography"
+   ],
+   "package": "https://packages.rustgis.app/lulckit/lulckit-0.2.0.rgplugin",
+   "sha256": "cbce303e690af6cbb5bc3f9240b0ce3f5f05a2d8547ba288820937f5e3b4886e",
+   "size": 73287,
+   "minRustgisVersion": "0.8.0",
+   "permissions": [
+    "edit",
+    "files"
+   ],
+   "commands": [
+    "Load Last Output",
+    "Inspect Layer",
+    "Models & Styles",
+    "About LULCkit"
+   ],
+   "tools": [
+    "LULC Map & Classification",
+    "Export & Split Raster Bands",
+    "Stack Band Folder (S2 / Landsat)",
+    "Bands & Spectral Indices",
+    "Inspect GeoTIFF Metadata",
+    "Clip GeoTIFF to Polygon"
+   ],
+   "tab": "LULCkit",
+   "i18n": {},
+   "runtime": "process",
+   "python": "3.12"
+  },
+  {
+   "id": "map-explorer",
+   "name": "Map Explorer",
+   "version": "0.1.2",
+   "description": "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.",
+   "author": "opengeos",
+   "homepage": "https://github.com/opengeos/rustgis-official-plugins/tree/main/plugins/map-explorer",
+   "license": "MIT",
+   "categories": [
+    "Example",
+    "Utilities"
+   ],
+   "package": "https://packages.rustgis.app/map-explorer/map-explorer-0.1.2.rgplugin",
+   "sha256": "7557b9c6f75757ee606ca41694f3e045871df1d489bce689c2cdd6ab01e9dfd9",
+   "size": 80002,
+   "minRustgisVersion": "0.1.0",
+   "permissions": [
+    "edit"
+   ],
+   "commands": [
+    "Africa",
+    "Asia",
+    "Europe",
+    "North America",
+    "South America",
+    "Oceania",
+    "Random Place",
+    "Largest",
+    "Random Sample",
+    "Layer Report"
+   ],
+   "tools": [
+    "Field Summary"
+   ],
+   "tab": "Explorer",
+   "i18n": {
+    "az": {
+     "Map Explorer": "Xəritə kəşfiyyatçısı",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "Xəritəni kəşf etmək üçün ayrıca tab: qitəyə və ya təsadüfi yerə keçin, ən böyük obyektləri və ya təsadüfi nümunəni seçin və layın ədədi sahələrini yekunlaşdırın."
+    },
+    "de": {
+     "Map Explorer": "Karten-Explorer",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "Ein eigener Tab zum Erkunden der Karte: zu einem Kontinent oder einem zufälligen Ort springen, die größten Objekte oder eine Zufallsstichprobe auswählen und die numerischen Felder eines Layers zusammenfassen."
+    },
+    "es": {
+     "Map Explorer": "Explorador de mapas",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "Una pestaña propia para explorar el mapa: saltar a un continente o a un lugar aleatorio, seleccionar las entidades más grandes o una muestra aleatoria y resumir los campos numéricos de una capa."
+    },
+    "fr": {
+     "Map Explorer": "Explorateur de carte",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "Un onglet dédié à l'exploration de la carte : aller à un continent ou à un lieu aléatoire, sélectionner les plus grandes entités ou un échantillon aléatoire, et résumer les champs numériques d'une couche."
+    },
+    "id": {
+     "Map Explorer": "Penjelajah Peta",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "Tab tersendiri untuk menjelajahi peta: pergi ke benua atau tempat acak, pilih fitur terbesar atau sampel acak, dan ringkas kolom numerik suatu layer."
+    },
+    "it": {
+     "Map Explorer": "Esplora mappa",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "Una scheda dedicata all'esplorazione della mappa: vai a un continente o a un luogo casuale, seleziona gli elementi più grandi o un campione casuale e riepiloga i campi numerici di un layer."
+    },
+    "ja": {
+     "Map Explorer": "マップ エクスプローラー",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "マップを探索するための専用タブです: 大陸やランダムな場所へ移動し、最大のフィーチャやランダム サンプルを選択し、レイヤーの数値フィールドを集計します。"
+    },
+    "ko": {
+     "Map Explorer": "지도 탐색기",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "지도 탐색 전용 탭입니다: 대륙이나 임의의 장소로 이동하고, 가장 큰 피처나 임의 표본을 선택하고, 레이어의 숫자 필드를 요약합니다."
+    },
+    "nl": {
+     "Map Explorer": "Kaartverkenner",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "Een eigen tabblad om de kaart te verkennen: naar een continent of een willekeurige plek springen, de grootste objecten of een willekeurige steekproef selecteren en de numerieke velden van een laag samenvatten."
+    },
+    "pt": {
+     "Map Explorer": "Explorador de mapas",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "Uma guia própria para explorar o mapa: ir para um continente ou um lugar aleatório, selecionar as maiores feições ou uma amostra aleatória e resumir os campos numéricos de uma camada."
+    },
+    "ru": {
+     "Map Explorer": "Обзор карты",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "Отдельная вкладка для изучения карты: переход к континенту или случайному месту, выбор самых больших объектов или случайной выборки и сводка по числовым полям слоя."
+    },
+    "tr": {
+     "Map Explorer": "Harita Gezgini",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "Haritayı keşfetmek için ayrı bir sekme: bir kıtaya veya rastgele bir yere git, en büyük detayları veya rastgele bir örneklem seç ve bir katmanın sayısal alanlarını özetle."
+    },
+    "vi": {
+     "Map Explorer": "Khám phá bản đồ",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "Một thẻ riêng để khám phá bản đồ: đi tới một châu lục hoặc một nơi ngẫu nhiên, chọn các đối tượng lớn nhất hoặc một mẫu ngẫu nhiên, và tổng hợp các trường số của một lớp."
+    },
+    "zh-CN": {
+     "Map Explorer": "地图探索器",
+     "A tab of its own for exploring the map: jump to a continent or a random place, select the largest features or a random sample, and summarize a layer's numeric fields.": "一个用于探索地图的独立选项卡：跳转到某个大洲或随机地点，选择最大的要素或随机样本，并汇总图层的数值字段。"
+    }
+   }
+  },
+  {
+   "id": "nasa-opera",
+   "name": "NASA OPERA",
+   "version": "0.2.1",
+   "description": "Search and visualize NASA OPERA products (surface water, land disturbance, SAR backscatter) on the map: granule footprints from NASA CMR, rasters from titiler-cmr, with no Earthdata login.",
+   "author": "Qiusheng Wu",
+   "homepage": "https://github.com/opengeos/rustgis-nasa-opera",
+   "license": "MIT",
+   "categories": [
+    "Imagery",
+    "Hydrology",
+    "Data"
+   ],
+   "package": "https://packages.rustgis.app/nasa-opera/nasa-opera-0.2.1.rgplugin",
+   "sha256": "9b88b2d530937eda840ef20ce4f7d88f497a096a8ae0bc156f933026b4f382f4",
+   "size": 118879,
+   "minRustgisVersion": "0.6.0",
+   "permissions": [
+    "edit",
+    "network"
+   ],
+   "commands": [
+    "Refresh",
+    "Search",
+    "Choose Granule",
+    "Sync Dates",
+    "Display",
+    "Display All",
+    "Zoom to Results",
+    "Clear"
+   ],
+   "tools": [],
+   "tab": "OPERA",
+   "i18n": {}
+  },
+  {
+   "id": "nextgis-qms",
+   "name": "NextGIS QuickMapServices",
+   "version": "1.0.0",
+   "description": "Search the QuickMapServices catalogue and add geospatial services to RustGIS.",
+   "author": "NextGIS",
+   "homepage": "https://github.com/nextgis/nextgis-qms-rustgis",
+   "license": "MIT",
+   "categories": [
+    "Basemaps",
+    "Data",
+    "Imagery"
+   ],
+   "package": "https://packages.rustgis.app/nextgis-qms/nextgis-qms-1.0.0.rgplugin",
+   "sha256": "cfb07a5cf752706671ceb230b8653c7505d133a8328be9d6b1f7fbd863ea6508",
+   "size": 106913,
+   "minRustgisVersion": "0.7.0",
+   "permissions": [
+    "network",
+    "edit"
+   ],
+   "commands": [
+    "Initialize search",
+    "Search services",
+    "Select service",
+    "Add service",
+    "Service details",
+    "Contribute a Service"
+   ],
+   "tools": [],
+   "tab": "NextGIS QMS",
+   "i18n": {
+    "az": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "QuickMapServices kataloqunda axtarış edin və coğrafi xidmətləri RustGIS-ə əlavə edin."
+    },
+    "bn": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "QuickMapServices ক্যাটালগে অনুসন্ধান করুন এবং RustGIS-এ ভূস্থানিক সেবা যোগ করুন।"
+    },
+    "de": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "Den QuickMapServices-Katalog durchsuchen und Geodienste zu RustGIS hinzufügen."
+    },
+    "el": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "Αναζητήστε στον κατάλογο QuickMapServices και προσθέστε γεωχωρικές υπηρεσίες στο RustGIS."
+    },
+    "es": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "Busca en el catálogo QuickMapServices y añade servicios geoespaciales a RustGIS."
+    },
+    "fa": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "در فهرست QuickMapServices جستجو کنید و خدمات مکانی را به RustGIS بیفزایید."
+    },
+    "fr": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "Rechercher dans le catalogue QuickMapServices et ajouter des services géospatiaux à RustGIS."
+    },
+    "id": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "Cari katalog QuickMapServices dan tambahkan layanan geospasial ke RustGIS."
+    },
+    "it": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "Cerca nel catalogo QuickMapServices e aggiungi servizi geospaziali a RustGIS."
+    },
+    "ja": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "QuickMapServices カタログを検索し、地理空間サービスを RustGIS に追加します。"
+    },
+    "ka": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "მოძებნეთ QuickMapServices-ის კატალოგში და დაამატეთ გეოსივრცითი სერვისები RustGIS-ში."
+    },
+    "ko": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "QuickMapServices 카탈로그를 검색하고 지리공간 서비스를 RustGIS에 추가합니다."
+    },
+    "lo": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "ຄົ້ນຫາໃນລາຍການ QuickMapServices ແລະເພີ່ມບໍລິການຂໍ້ມູນພູມສາດໃສ່ RustGIS."
+    },
+    "nl": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "Doorzoek de QuickMapServices-catalogus en voeg geodiensten toe aan RustGIS."
+    },
+    "pl": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "Przeszukuj katalog QuickMapServices i dodawaj usługi geoprzestrzenne do RustGIS."
+    },
+    "pt": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "Pesquise no catálogo QuickMapServices e adicione serviços geoespaciais ao RustGIS."
+    },
+    "ru": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "Поиск в каталоге QuickMapServices и добавление геосервисов в RustGIS."
+    },
+    "tr": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "QuickMapServices kataloğunda arama yapın ve coğrafi servisleri RustGIS'e ekleyin."
+    },
+    "vi": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "Tìm kiếm trong danh mục QuickMapServices và thêm dịch vụ không gian địa lý vào RustGIS."
+    },
+    "zh": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "搜索 QuickMapServices 目录并将地理空间服务添加到 RustGIS。"
+    },
+    "zh-tw": {
+     "Search the QuickMapServices catalogue and add geospatial services to RustGIS.": "搜尋 QuickMapServices 目錄並將地理空間服務新增至 RustGIS。"
+    }
+   }
+  },
+  {
+   "id": "passagens",
+   "name": "Passagens de satélites",
+   "version": "0.5.3",
+   "description": "Os satélites de imagem gratuita (Sentinel-1, 2 e 3, Landsat, CBERS, Amazonia-1, MODIS, VIIRS) sobre um lugar clicado no mapa: as passagens dos últimos dias e as imagens públicas que elas fizeram, as imagens de céu limpo na barra de tempo, e as próximas passagens com a nuvem prevista. Órbitas do CelesTrak com o SGP4; imagens do Planetary Computer e do Earth Search.",
+   "author": "Elpídio Filho",
+   "homepage": "https://github.com/elpidioassinaturas/rustgis-passagens",
+   "license": "MIT",
+   "categories": [
+    "Imagery",
+    "Data"
+   ],
+   "package": "https://packages.rustgis.app/passagens/passagens-0.5.3.rgplugin",
+   "sha256": "37c36b7734dada2590f468bfba98e3e8d0b22daad9a00fa40c085d86db39d75a",
+   "size": 284411,
+   "minRustgisVersion": "0.7.0",
+   "permissions": [
+    "edit",
+    "files",
+    "network"
+   ],
+   "commands": [
+    "Passagens de satélites",
+    "Imagens do lugar",
+    "Próximas imagens",
+    "Imagem da passagem",
+    "Escolher no mapa",
+    "Imagens limpas",
+    "Próximas imagens",
+    "Passagens recentes",
+    "Estado do painel"
+   ],
+   "tools": [
+    "Calcular passagens",
+    "Calcular próximas passagens"
+   ],
+   "tab": "Satélites",
+   "i18n": {}
+  },
+  {
+   "id": "polish-basemaps",
+   "name": "Polish Basemaps",
+   "version": "0.1.0",
+   "description": "Zakładka z polskimi usługami mapowymi: ortofotomapa i mapy GUGiK, działki i budynki z ewidencji, plany miejscowe, granice, osnowy, formy ochrony przyrody, geologia PIG, mapy historyczne i zabytki. Podkłady zastępują się nawzajem, nakładki dokładają się na wierzch.",
+   "author": "Pawel Krapiec",
+   "homepage": "https://github.com/PawelKra/polish-basemaps",
+   "license": "MIT",
+   "categories": [
+    "Basemaps",
+    "Data"
+   ],
+   "package": "https://packages.rustgis.app/polish-basemaps/polish-basemaps-0.1.0.rgplugin",
+   "sha256": "6b980ebc0f8455aa65bafb1cebe2e1a7729ef4fd4f48cb0c932fad58d67f4f5b",
+   "size": 78973,
+   "minRustgisVersion": "0.4.0",
+   "permissions": [
+    "edit",
+    "network"
+   ],
+   "commands": [
+    "Ortofotomapa",
+    "Ortofotomapa HD",
+    "Mapa topograficzna",
+    "Mapa ogólnogeograficzna",
+    "BDOT10k",
+    "Mapa hydrograficzna",
+    "Działki",
+    "Budynki",
+    "Uzbrojenie terenu",
+    "Plany miejscowe",
+    "Studium",
+    "Adresy",
+    "Ceny nieruchomości",
+    "Granice administracyjne",
+    "Obręby ewidencyjne",
+    "Nazwy geograficzne",
+    "Siatka geograficzna",
+    "Siatka kilometrowa",
+    "Skorowidz ortofotomap",
+    "Skorowidz zdjęć lotniczych",
+    "Osnowa pozioma",
+    "Osnowa wysokościowa",
+    "Osnowa grawimetryczna",
+    "Osnowa magnetyczna",
+    "Osnowa szczegółowa",
+    "Parki i rezerwaty",
+    "Natura 2000",
+    "Pozostałe formy ochrony",
+    "Zagrożenie powodziowe",
+    "Osuwiska",
+    "Podtopienia",
+    "Złoża i tereny górnicze",
+    "Otwory wiertnicze",
+    "Otwory hydrogeologiczne",
+    "Szczegółowa mapa geologiczna",
+    "Jaskinie",
+    "Monitoring wód podziemnych",
+    "Mapa szczegółowa WIG 1:25 000",
+    "Mapa taktyczna WIG 1:100 000",
+    "Mapa operacyjna WIG 1:300 000",
+    "Meßtischblätter 1:25 000",
+    "Karte des Deutschen Reiches 1:100 000",
+    "Karte des westlichen Russlands 1:100 000",
+    "Mapa Galicji Kummersberga 1:115 000",
+    "Topograficzna Karta Królestwa Polskiego",
+    "Rejestr zabytków nieruchomych",
+    "Zabytki archeologiczne",
+    "Pomniki historii",
+    "Światowe dziedzictwo UNESCO",
+    "Zdrowie",
+    "Edukacja",
+    "Ludność (siatka 1 km)",
+    "Oddziały leśne",
+    "Drzewostany",
+    "Siedliska leśne",
+    "Własność lasów",
+    "Zakazy wstępu do lasu",
+    "Zagrożenie pożarowe",
+    "Dojazdy pożarowe",
+    "Obwody łowieckie",
+    "Działki z widoku",
+    "Usuń podkłady",
+    "Usuń nakładki",
+    "Bieżące"
+   ],
+   "tools": [],
+   "tab": "Polish Basemaps",
+   "i18n": {}
+  },
+  {
+   "id": "polish-geodata",
+   "name": "Polish Geodata",
+   "version": "0.3.1",
+   "description": "Polish national geodata in one tab: 112 raster overlays, 8 WCS coverages, 106 WFS datasets and 162 sheet indexes downloaded as editable layers with progress and Cancel, 15 GDOŚ protected-area types, the county EGiB as parcels, a 3 296-address service register with an update tool, a 1 m elevation model with 3D terrain, and ULDK, UUG and NMT lookups.",
+   "author": "Wolren",
+   "homepage": "https://github.com/Wolren/rustgis-polish-geodata",
+   "license": "MIT",
+   "categories": [
+    "Data",
+    "Vector",
+    "Basemaps",
+    "Raster"
+   ],
+   "package": "https://packages.rustgis.app/polish-geodata/polish-geodata-0.3.1.rgplugin",
+   "sha256": "384abc02a82d6fd6d7165e00f34133411854c78f103bc6877a9e10b8d6415c33",
+   "size": 6239972,
+   "minRustgisVersion": "0.8.0",
+   "permissions": [
+    "edit",
+    "files",
+    "network"
+   ],
+   "commands": [
+    "Orthophoto",
+    "BDOT10k (overlay)",
+    "Parcels (WMS)",
+    "Addresses",
+    "PRG boundaries",
+    "Place names",
+    "Hillshade (NMT)",
+    "Parcels from the county",
+    "Download from the register",
+    "Area from view",
+    "Draw area",
+    "Area from a box",
+    "Keep the area",
+    "Area from a unit",
+    "Cancel drawing",
+    "Remove area",
+    "Parcel from ULDK",
+    "Address at point",
+    "Find service",
+    "Register for the view",
+    "Download settings",
+    "Clip to layer",
+    "Clear cache",
+    "Zoom to Poland",
+    "Catalogue (JSON)",
+    "Geocode address",
+    "Obreby of a unit",
+    "Parcel by number",
+    "Height at point",
+    "Register EZiUDP",
+    "Wody layers",
+    "Refresh the panel",
+    "Map",
+    "Terrain KRON86",
+    "Terrain EVRF2007",
+    "Surface NMPT",
+    "Terrain KRON86 (panel)",
+    "Terrain EVRF2007 (panel)",
+    "Surface NMPT (panel)",
+    "Set the model's style",
+    "Terrain off",
+    "Zonal statistics",
+    "Area from the tree",
+    "Administrative boundaries",
+    "Typed download",
+    "BDOT500",
+    "GESUT",
+    "Save GeoPackage",
+    "Add WMTS",
+    "Add WCS",
+    "Add service by URL",
+    "GIOŚ: hałas",
+    "GIOŚ: powietrze",
+    "GIOŚ: wody podziemne",
+    "EGiB: Poznań",
+    "EGiB: Wrocław",
+    "EGiB: Warszawa",
+    "Bloki koncesyjne",
+    "Ceny nieruchomości",
+    "Cieniowanie (WMS)",
+    "Hydrologia 1992",
+    "Plany ogólne: projekty",
+    "Plany ogólne: uchwalone",
+    "GDOŚ · Formy ochrony przyrody",
+    "Grossblatt 1:100 000 Karte des Deutschen Reiches",
+    "Grunty Skarbu Państwa",
+    "Wody podziemne",
+    "PKP PLK · Infrastruktura kolejowa",
+    "INSPIRE: sieci transportowe",
+    "Jaskinie",
+    "GUS · Jednostki statystyczne",
+    "Karte des Deutschen Reiches 1:100 000",
+    "Karte des westlichen Rußlands 1:100 000",
+    "KIMPZP plany gmin",
+    "Studium gmin",
+    "KISOG osnowy",
+    "KOWR działki",
+    "Mapa własności",
+    "PGW Wody Polskie · Zagrożenie powodziowe",
+    "Mapy sozologiczne",
+    "Meßtischblätter 1:25 000",
+    "Modele różnic wysokości",
+    "BDOT: nowe budynki",
+    "PRNG obiekty",
+    "Defibrylatory",
+    "Zdrowie: obiekty",
+    "Obrazy intensywności",
+    "Obręby - modernizacja",
+    "Hydrologia IMGW",
+    "Meteorologia IMGW",
+    "Obszary prognostyczne",
+    "Obszary przetargowe",
+    "Obwody spisowe GUS",
+    "Ortofoto prawdziwe",
+    "Ortofoto: skorowidze",
+    "Ortofoto standardowe",
+    "Ortofoto hi-res",
+    "Osnowa magnetyczna",
+    "Osuwiska",
+    "Otwory wiertnicze",
+    "Otwory hydrogeologiczne",
+    "BDOT10k powiaty (arch.)",
+    "Osnowa pozioma",
+    "Osnowa wysokościowa",
+    "Podtopienia",
+    "POLSA pokrycie 2019",
+    "POLSA pokrycie 2020",
+    "POLSA pokrycie 2021",
+    "POLSA pokrycie 2022",
+    "POLSA pokrycie 2023",
+    "POLSA pokrycie 2024",
+    "POLSA pokrycie 2025",
+    "POLSA ortofoto 2021",
+    "POLSA ortofoto 2022",
+    "POLSA ortofoto 2024",
+    "Pomniki historii",
+    "PRG jednostki",
+    "Mapa krajobrazowa",
+    "Mapa administracyjna",
+    "Mapa ogólnogeograficzna",
+    "RCN ceny",
+    "RCN mapy gęstości",
+    "Rejestr wniosków i zgłoszeń",
+    "Rejestr zabytków archeologicznych (INSPIRE)",
+    "Rejestr zabytków",
+    "Schrony",
+    "Sekcje mapy w układzie 1992",
+    "Drogi (OSM)",
+    "Sieć IMGW",
+    "Skorowidz: BDOT",
+    "Skorowidz: sozologia",
+    "Skorowidz: osnowa",
+    "Skorowidz: zdjęcia",
+    "Skorowidze aerotriangulacji",
+    "Skorowidze mozaikowania",
+    "Kartoteki osnów (arch.)",
+    "ASG-EUPOS stacje",
+    "BDOT: statystyki inne",
+    "BDOT: statystyki dróg",
+    "BDOT: statystyki wód",
+    "IMGW-PIB · Strefy zagrożenia meteo",
+    "Geologia SMG",
+    "Tereny zamknięte",
+    "Übersichtskarte von Mitteleuropa 1:300 000",
+    "BDOT10k",
+    "INSPIRE: adresy",
+    "INSPIRE: działki katastralne",
+    "INSPIRE: nazwy geograficzne",
+    "Mapy topo (WMS)",
+    "BDOO",
+    "Hipsometria NMT",
+    "BDL lasy",
+    "BDL lasy: własność",
+    "Ortofoto archiwalne",
+    "Mapy topo archiwalne",
+    "BDOT: statystyki budynków",
+    "Wykaz portali mapowych",
+    "WIG Mapa operacyjna 1:300 000",
+    "WIG Mapa Polski 1:500 000 (1939)",
+    "WIG Mapa Polski 1:500 000 (1947–1952)",
+    "WIG Mapa Polski i Krajów Ościennych 1:500 000",
+    "WIG Mapa szczegółowa 1:25 000",
+    "WIG Polska mapa taktyczna 1:100 000",
+    "KIN ulice i adresy",
+    "NDVI (Sentinel-2)",
+    "Szkoły",
+    "Zagrożenie pożarowe w lasach",
+    "Zakazy wstępu do lasu",
+    "Zasięg zabytków",
+    "Zasięgi i placówki ZUS",
+    "Złoża i tereny górnicze",
+    "aPGW · plan gospodarowania wodami",
+    "IIaPGW 2023 · aktualizacja planów",
+    "MRP · ludzie i straty, 0,2%",
+    "MRP · ludzie i straty, 1%",
+    "MRP · ludzie i straty, 10%",
+    "MRP · ludzie i straty, wał sztormowy",
+    "MRP · ludzie i straty, zniszczenie budowli",
+    "MRP · ludzie i straty, zniszczenie wału",
+    "MRP · środowisko i gospodarka, 0,2%",
+    "MRP · środowisko i gospodarka, 1%",
+    "MRP · środowisko i gospodarka, 10%",
+    "MRP · środowisko i gospodarka, wał sztormowy",
+    "MRP · środowisko i gospodarka, zniszczenie budowli",
+    "MRP · środowisko i gospodarka, zniszczenie wału",
+    "MZP · głębokość, 0,2%",
+    "MZP · głębokość, 1%",
+    "MZP · głębokość, 10%",
+    "MZP · głębokość, zniszczenie budowli piętrzącej",
+    "MZP · głębokość, zniszczenie wału",
+    "MZP · głębokość, zniszczenie wału sztormowego",
+    "MZP · mapa orientacyjna zasięgów",
+    "MZP · obszary szczególnego zagrożenia",
+    "MZP · prędkość, 0,2%",
+    "MZP · prędkość, 1%",
+    "MZP · prędkość, 10%",
+    "PGW · nadzory, zarządy zlewni, RZGW",
+    "PPSS · przeciwdziałanie skutkom suszy",
+    "PZRP · plan zarządzania ryzykiem powodziowym",
+    "WORP · obszary narażone, budowle piętrzące",
+    "WORP · obszary narażone, od morza",
+    "WORP · obszary narażone, rzeczne",
+    "WORP · zagrożenie i ryzyko (v2)",
+    "Administrativ Karte von den Königreichen Galizien und Lodomerien 1:115 200 (1855)",
+    "Drogi w drugiej połowie XVI w.",
+    "Dwuwiorstówka 1:84 000 (1908-1936)",
+    "Karta Dawnej Polski 1:300 000 (1859)",
+    "Karte des Deutschen Reiches 1:100 000 (ok. 1900)",
+    "Karte des Deutschen Reiches 1:100 000 (ok. 1944)",
+    "Karte des Westlichen Russlands 1:100 000 (1914-1921)",
+    "Mapa Gaula/Raczyńskiego 1:125 000 (1807-1812)",
+    "Mapa Gilly'ego 1:150 000 (1802-1803)",
+    "Mapa operacyjna WIG 1:300 000 (1918-1939)",
+    "Mapa Polski i Krajów Ościennych WIG 1:500 000 (1939)",
+    "Mapa Polski i Krajów Ościennych WIG 1:500 000 (1947)",
+    "Mapa Schroettera 1:150 000 (1796-1802)",
+    "Mapa szczegółowa WIG 1:25 000 (1918-1939)",
+    "Mapa taktyczna WIG 1:100 000 (1918-1939)",
+    "Mapa Textora-Sotzmanna 1:150 000 (1806-1808)",
+    "Mapa WIG 1:100 000 w układzie \"Borowa Góra\"",
+    "Messtichblätter 1:25 000 (1870-1945)",
+    "Plan Białegostoku 1:25 000 (1943)",
+    "Plan Bydgoszczy 1:25 000 (1943)",
+    "Plan Częstochowy 1:25 000 (1943)",
+    "Plan Gdańska 1:25 000 (1944)",
+    "Plan Grudziądza 1:25 000 (1943)",
+    "Plan Inowrocławia 1:25 000 (1943)",
+    "Plan Jasła 1:25 000 (1943)",
+    "Plan Katowic 1:25 000 (1943)",
+    "Plan Kielc 1:25 000 (1943)",
+    "Plan Krakowa 1:25 000 (1943)",
+    "Plan Lublina 1:25 000 (1943)",
+    "Plan Poznania 1:25 000 (1943)",
+    "Plan Radomia 1:25 000 (1943)",
+    "Plan Rzeszowa 1:25 000 (1943)",
+    "Plan Siedlec 1:25 000 (1943)",
+    "Plan Tarnowa 1:25 000 (1943)",
+    "Plan Torunia 1:25 000 (1943)",
+    "Plan Warszawy 1:25 000 (1944)",
+    "Plan Wrocławia 1:25 000 (1944)",
+    "Plan Łodzi 1:25 000 (1943)",
+    "Podziały kościelne w drugiej połowie XVI w.",
+    "Reymann's Special-Karte von Central Europa, 1:200 000 (druga połowa XIX w.)",
+    "Rozmieszczenie właności w drugiej połowie XVI w.",
+    "Topograficzna Karta Królestwa Polskiego 1:126 000 (1839-1843)",
+    "Warszawa - mapa Lindleyów (1:2,500)",
+    "Ziemie polskie Korony w drugiej połowie XVI w.",
+    "Übersichtskarte von Mitteleuropa 1:300 000 (ok. 1900)",
+    "Ortofoto standard (WCS)",
+    "Ortofoto hi-res (WCS)",
+    "Ortofoto prawdziwe (WCS)",
+    "NMT KRON86 (WCS)",
+    "NMT EVRF2007 (WCS)",
+    "NMT KRON86 TIFF (WCS)",
+    "NMPT KRON86 (WCS)",
+    "NMPT EVRF2007 (WCS)"
+   ],
+   "tools": [
+    "Administrative boundaries",
+    "Addresses and buildings",
+    "Boundaries and units",
+    "Control points",
+    "Offices and courts",
+    "Other data",
+    "Level crossings",
+    "Sheet indexes: orthophoto",
+    "Sheet indexes: NMT",
+    "Sheet indexes: other",
+    "Update the register",
+    "Protected areas (GDOŚ)",
+    "Download a grid model",
+    "Download sheets",
+    "Geocode a CSV",
+    "Check parcels from a CSV"
+   ],
+   "tab": "Polish Geodata",
+   "i18n": {
+    "pl": {
+     "Polish Geodata": "Dane PL",
+     "Polish national geodata in one tab: 112 raster overlays, 8 WCS coverages, 106 WFS datasets and 162 sheet indexes downloaded as editable layers with progress and Cancel, 15 GDOŚ protected-area types, the county EGiB as parcels, a 3 296-address service register with an update tool, a 1 m elevation model with 3D terrain, and ULDK, UUG and NMT lookups.": "Polskie dane narodowe w jednej zakładce: 112 nakładek rastrowych, 8 pokryć WCS, 106 zbiorów WFS i 162 skorowidze pobierane jako warstwy edytowalne z postępem i Anuluj, 15 typów obszarów chronionych GDOŚ, EGiB powiatu jako działki, rejestr 3 296 adresów usług z narzędziem aktualizacji, model wysokości 1 m z terenem 3D oraz wyszukiwania ULDK, UUG i NMT."
+    }
+   },
+   "runtime": "process"
+  },
+  {
+   "id": "quick-field-keys",
+   "name": "Quick Field Keys",
+   "version": "0.1.0",
+   "description": "Navigate and edit a designated layer with typed presets, field locks, feature Undo and explicit source Save.",
+   "author": "HaYanJongSeong",
+   "homepage": "https://github.com/HaYanJongSeong/rustgis-quick-field-keys",
+   "license": "GPL-3.0-or-later",
+   "categories": [
+    "Editing",
+    "Vector"
+   ],
+   "package": "https://packages.rustgis.app/quick-field-keys/quick-field-keys-0.1.0.rgplugin",
+   "sha256": "b20c22e05fc690f46eeb61d49ec322b1767933a5a4b832e8c5884e9e4ce27046",
+   "size": 181805,
+   "minRustgisVersion": "0.7.0",
+   "permissions": [
+    "edit",
+    "files"
+   ],
+   "commands": [
+    "Undo Feature Edits",
+    "Restore Previous Selection and View",
+    "Refresh",
+    "Rebuild Navigation",
+    "Previous",
+    "Next",
+    "Apply 1",
+    "Apply 2",
+    "Apply 3",
+    "Apply 4",
+    "Apply 5",
+    "Apply 6",
+    "Apply 7",
+    "Apply 8",
+    "Apply 9",
+    "First",
+    "Last",
+    "Values",
+    "Visible Columns",
+    "Stage Column Choices",
+    "Select All Columns",
+    "Deselect All Columns",
+    "Apply Column Choices",
+    "Cancel Column Choices",
+    "Save Layer to Source",
+    "Options",
+    "Apply Filter and Refresh",
+    "Clear",
+    "Choose Layer",
+    "Update Field Locks",
+    "Edit Current Feature",
+    "Zoom"
+   ],
+   "tools": [],
+   "tab": "Field Keys",
+   "i18n": {}
+  },
+  {
+   "id": "raster-optimizer",
+   "name": "Raster Optimizer",
+   "version": "1.0.6",
+   "description": "Create Cloud Optimized GeoTIFFs (COGs), compress GeoTIFFs with Auto-route, LERC/LERC_ZSTD, and exact codec/predictor controls, inspect COG structure, and benchmark codecs.",
+   "author": "Mustafa Mohammedain",
+   "homepage": "https://github.com/MustafaMohammedain/raster_optimizer",
+   "license": "MIT",
+   "categories": [
+    "Raster",
+    "Imagery",
+    "Utilities"
+   ],
+   "package": "https://packages.rustgis.app/raster-optimizer/raster-optimizer-1.0.6.rgplugin",
+   "sha256": "029bed46a6ff7442f6b254909307dbe72dcf021b301d96dfa794e534e76d7da2",
+   "size": 42026,
+   "minRustgisVersion": "0.7.0",
+   "permissions": [
+    "files",
+    "edit"
+   ],
+   "commands": [
+    "Optimize Active (COG)",
+    "Compress Active",
+    "Inspect & COG Check",
+    "Codec Advisor",
+    "Load Last Output"
+   ],
+   "tools": [
+    "Optimize to COG",
+    "Optimize Folder (COG)",
+    "Compress GeoTIFF",
+    "Compress Folder",
+    "Codec Advisor"
+   ],
+   "tab": "Raster Optimizer",
+   "i18n": {},
+   "runtime": "process",
+   "python": "3.12"
+  },
+  {
+   "id": "riesgos-chile",
+   "name": "Riesgos Chile",
+   "version": "0.1.1",
+   "description": "Chile's natural hazards as one-click layers: recent earthquakes (USGS), wildfire hotspots of the last days (NASA FIRMS, VIIRS), and SENAPRED's tsunami, volcanic and wildfire hazard maps: areas to evacuate, evacuation routes, meeting points, the 30 m contour, volcanic hazard areas and fire recurrence. For information and planning; in an emergency, follow SENAPRED's instructions.",
+   "author": "Daniel Díaz",
+   "homepage": "https://github.com/DanielD-S/rustgis-riesgos-chile",
+   "license": "MIT",
+   "categories": [
+    "Data"
+   ],
+   "package": "https://packages.rustgis.app/riesgos-chile/riesgos-chile-0.1.1.rgplugin",
+   "sha256": "40ef34e1e1917b3378ed17ffd62375c220a7fc209f97cf0a727e77e1edeba764",
+   "size": 70655,
+   "minRustgisVersion": "0.5.0",
+   "permissions": [
+    "edit",
+    "network"
+   ],
+   "commands": [
+    "Last 24 Hours (M2.5+)",
+    "Last 7 Days (M2.5+)",
+    "Last 30 Days (M2.5+)",
+    "Last 12 Months (M4.5+)",
+    "Areas to Evacuate",
+    "Evacuation Routes",
+    "Meeting Points",
+    "Safe Line",
+    "30 m Contour 2026",
+    "Active Volcanoes",
+    "Volcanic Hazard Areas",
+    "Volcanic Evacuation Areas",
+    "Evacuation Routes",
+    "Meeting Points",
+    "Hotspots, Last 24 Hours",
+    "Hotspots, Last 48 Hours",
+    "Hotspots, Last 7 Days",
+    "Wildfire Recurrence 2020–2024",
+    "About Riesgos Chile"
+   ],
+   "tools": [],
+   "tab": "Riesgos Chile",
+   "i18n": {
+    "es": {
+     "Riesgos Chile": "Riesgos Chile"
+    }
+   }
+  },
+  {
+   "id": "routeliner",
+   "name": "Routeliner",
+   "version": "0.2.5",
+   "description": "Route events and chainage for RustGIS. Routes are assembled from shuffled parts, chainage comes from a ledger with station equations or from control points, and every record that cannot be placed goes to the error table with its reason. The tools compute as the Routeliner plugin for QGIS does.",
+   "author": "Inform++ LLC",
+   "homepage": "https://github.com/Valery35/routeliner-rustgis",
+   "license": "GPL-3.0-or-later",
+   "categories": [
+    "Vector",
+    "Analysis"
+   ],
+   "package": "https://packages.rustgis.app/routeliner/routeliner-0.2.5.rgplugin",
+   "sha256": "05de663830fd642ef8b0b0f70632786b9023b8dfc4e0a373b76c1ed69519e844",
+   "size": 1632458,
+   "minRustgisVersion": "0.7.0",
+   "permissions": [
+    "files"
+   ],
+   "commands": [
+    "About",
+    "3.01 Live layer of point events",
+    "3.02 Live layer of sections"
+   ],
+   "tools": [
+    "1.01 Demo example",
+    "1.02 Route check",
+    "1.03 Calibrate routes",
+    "2.01 Point events",
+    "2.02 Sections (line events)",
+    "4.01 Picket stakeout",
+    "4.02 Locate points on routes",
+    "5.01 Profile table",
+    "5.02 Profile drawing"
+   ],
+   "tab": "Routeliner",
+   "i18n": {
+    "ru": {
+     "Route events and chainage for RustGIS. Routes are assembled from shuffled parts, chainage comes from a ledger with station equations or from control points, and every record that cannot be placed goes to the error table with its reason. The tools compute as the Routeliner plugin for QGIS does.": "События на маршрутах и пикетаж для RustGIS. Маршруты собираются из перепутанных частей, пикетаж берётся из ведомости с пикетажными уравнениями или по контрольным точкам, а каждая запись, которую нельзя поставить, попадает в таблицу ошибок с причиной. Инструменты считают так же, как модуль QGIS Routeliner."
+    }
+   },
+   "runtime": "process"
+  },
+  {
+   "id": "rustplanetx",
+   "name": "RustPlanetX",
+   "version": "0.7.1",
+   "description": "The PlanetX 3D globe linked with the RustGIS map, as the PlanetX plugin is linked with QGIS. The project's layers go to the globe in their colours, rasters and tile layers in their RustGIS look, the globe follows the map and the map follows the globe, a feature clicked on the globe is selected in RustGIS, and a globe layer goes to the project. Terrain, imagery, site analysis, tours and KML are PlanetX Lite's. For Windows, Linux and macOS. RustGIS downloads from the catalog the program of the system it runs on.",
+   "author": "Inform++ LLC",
+   "homepage": "https://github.com/Valery35/rustplanetx",
+   "license": "Apache-2.0",
+   "categories": [
+    "Visualization",
+    "Terrain"
+   ],
+   "packages": {
+    "linux": {
+     "package": "https://packages.rustgis.app/rustplanetx/rustplanetx-0.7.1-linux.rgplugin",
+     "sha256": "93613cfb524b83d0720ed6ad248029253be21d0d892062c2a1728683c2a59443",
+     "size": 13068615
+    },
+    "macos": {
+     "package": "https://packages.rustgis.app/rustplanetx/rustplanetx-0.7.1-macos.rgplugin",
+     "sha256": "a81fef2872eed6ed7e50226023538eba98f3af43d8ac0b3daa586f9802f95449",
+     "size": 23235337
+    },
+    "windows": {
+     "package": "https://packages.rustgis.app/rustplanetx/rustplanetx-0.7.1-windows.rgplugin",
+     "sha256": "b5c194c8a8b3120574194e984f3bf3d000cd609e00206f26cde4e2aa2931c431",
+     "size": 13276205
+    }
+   },
+   "minRustgisVersion": "0.7.0",
+   "permissions": [
+    "edit",
+    "files",
+    "network"
+   ],
+   "commands": [
+    "PlanetX Globe",
+    "3D View",
+    "View to Layout"
+   ],
+   "tools": [],
+   "tab": "",
+   "i18n": {
+    "ru": {
+     "The PlanetX 3D globe linked with the RustGIS map, as the PlanetX plugin is linked with QGIS. The project's layers go to the globe in their colours, rasters and tile layers in their RustGIS look, the globe follows the map and the map follows the globe, a feature clicked on the globe is selected in RustGIS, and a globe layer goes to the project. Terrain, imagery, site analysis, tours and KML are PlanetX Lite's. For Windows, Linux and macOS. RustGIS downloads from the catalog the program of the system it runs on.": "Трёхмерный глобус PlanetX, связанный с картой RustGIS, как модуль PlanetX связан с QGIS. Слои проекта ложатся на глобус в своих цветах, растры и тайловые слои - в оформлении RustGIS, глобус идёт за картой, карта - за глобусом, объект, выбранный на глобусе, выделяется в RustGIS, слой глобуса уходит в проект. Рельеф, снимки, анализ участка, туры и KML - от PlanetX Lite. Для Windows, Linux и macOS. RustGIS берёт из каталога программу своей системы."
+    }
+   },
+   "runtime": "process"
+  },
+  {
+   "id": "strahler",
+   "name": "Strahler",
+   "version": "0.2.4",
+   "description": "Strahler stream order of a line network, from its topology. Adaptation of the QGIS Strahler3.0 plugin for RustGIS.",
+   "author": "Ariel S. Rossi (RustGIS port); original QGIS plugin by Alexandre Delahaye",
+   "homepage": "https://github.com/arielsrossi/rustgis-strahler",
+   "license": "GPL-2.0-or-later",
+   "categories": [
+    "Analysis",
+    "Vector"
+   ],
+   "package": "https://packages.rustgis.app/strahler/strahler-0.2.4.rgplugin",
+   "sha256": "13814ff79a7839865e8b015cedebd5d23b269329dfc3c50f92be99c1f0c7dcaf",
+   "size": 76540,
+   "minRustgisVersion": "0.3.0",
+   "permissions": [
+    "edit"
+   ],
+   "commands": [
+    "Color Strahler Orders"
+   ],
+   "tools": [
+    "Help",
+    "Strahler Order"
+   ],
+   "tab": "",
+   "i18n": {}
+  },
+  {
+   "id": "swmm6",
+   "name": "SWMM 6",
+   "version": "0.6.3",
+   "description": "Stormwater and sewer modelling with the OpenSWMM 6 engine. Your model lives on the map: edit its layers, Run, and the results land in the same layers. Animate results on the time slider, draw HGL profiles, trace the network, check the model, and compare scenarios. Coordinate systems are worked out for you. Kept current with the engine by automated tests.",
+   "author": "Scott Jeffers",
+   "homepage": "https://github.com/scott-jeffers/swmm6-rustgis",
+   "license": "MIT",
+   "permissions": [
+    "edit",
+    "files",
+    "network"
+   ],
+   "minRustgisVersion": "0.9.0",
+   "categories": [
+    "Hydrology",
+    "Analysis",
+    "Vector"
+   ],
+   "package": "https://github.com/scott-jeffers/swmm6-rustgis/releases/download/v0.6.3/swmm6-0.6.3.rgplugin",
+   "sha256": "916139dd0209aeb46e0e554e2ebc62fd534d2529a1a76a862c82d94b1dfb3493",
+   "size": 214311,
+   "runtime": "process",
+   "python": "3.12"
+  },
+  {
+   "id": "topoliner",
+   "name": "Topoliner",
+   "version": "0.1.4",
+   "description": "Topoliner for RustGIS: topology of polygon and line coverages. The tools find violations and tell technical debris from possible meaning. They compute as the QGIS plugin does and are checked against its runs.",
+   "author": "Inform++ LLC",
+   "homepage": "https://github.com/Valery35/topoliner-rustgis",
+   "license": "GPL-3.0-or-later",
+   "categories": [
+    "Analysis",
+    "Vector"
+   ],
+   "package": "https://packages.rustgis.app/topoliner/topoliner-0.1.4.rgplugin",
+   "sha256": "60969f4aee1cbe3fa4f451e87ab2f928712a8f02835b1926a954a8315db2f1ef",
+   "size": 1332791,
+   "minRustgisVersion": "0.7.0",
+   "permissions": [],
+   "commands": [
+    "About Topoliner"
+   ],
+   "tools": [
+    "1.01 Polygon topology check",
+    "1.02 Line topology check",
+    "1.03 Polygon topology cleanup",
+    "1.04 Line topology cleanup",
+    "1.05 Node and vertex snapping",
+    "1.06 Insertion of missing nodes",
+    "1.07 Assembly check by attribute",
+    "1.08 Contours into a coverage",
+    "2.01 Topology-preserving simplify",
+    "2.02 Polygon borders as lines",
+    "2.03 Coverage topology model"
+   ],
+   "tab": "Topoliner",
+   "i18n": {
+    "ru": {
+     "Topoliner for RustGIS: topology of polygon and line coverages. The tools find violations and tell technical debris from possible meaning. They compute as the QGIS plugin does and are checked against its runs.": "Topoliner для RustGIS: топология полигональных и линейных покрытий. Инструменты находят нарушения и отделяют технический мусор от возможного смысла. Считают так же, как модуль QGIS, и сверяются с его прогонами."
+    }
+   },
+   "runtime": "process"
+  },
+  {
+   "id": "vector-toolkit",
+   "name": "Vector Toolkit",
+   "version": "0.1.2",
+   "description": "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.",
+   "author": "opengeos",
+   "homepage": "https://github.com/opengeos/rustgis-official-plugins/tree/main/plugins/vector-toolkit",
+   "license": "MIT",
+   "categories": [
+    "Vector",
+    "Sampling"
+   ],
+   "package": "https://packages.rustgis.app/vector-toolkit/vector-toolkit-0.1.2.rgplugin",
+   "sha256": "4c483d3f7804e34d491a4baf4ebbba3ae1cd462cbd6a6a65205d27a8ca4dc5e5",
+   "size": 76216,
+   "minRustgisVersion": "0.1.0",
+   "permissions": [],
+   "commands": [],
+   "tools": [
+    "Hexagon Grid",
+    "Square Grid",
+    "Random Points In Polygons"
+   ],
+   "tab": "",
+   "i18n": {
+    "az": {
+     "Vector Toolkit": "Vektor alətləri",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "Nümunə götürmə və mozaika üçün geoemal alətləri: layın hüdudu üzərində altıbucaqlı və kvadrat torlar, həmçinin poliqonların daxilində təsadüfi nöqtələr."
+    },
+    "de": {
+     "Vector Toolkit": "Vektor-Werkzeugkasten",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "Geoverarbeitungswerkzeuge für Stichproben und Tessellation: Sechseck- und Quadratraster über die Ausdehnung eines Layers und Zufallspunkte innerhalb von Polygonen."
+    },
+    "es": {
+     "Vector Toolkit": "Herramientas vectoriales",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "Herramientas de geoprocesamiento para muestreo y teselación: cuadrículas hexagonales y cuadradas sobre la extensión de una capa, y puntos aleatorios dentro de polígonos."
+    },
+    "fr": {
+     "Vector Toolkit": "Boîte à outils vecteur",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "Des outils de géotraitement pour l'échantillonnage et le pavage : grilles hexagonales et carrées sur l'emprise d'une couche, et points aléatoires dans des polygones."
+    },
+    "id": {
+     "Vector Toolkit": "Toolkit Vektor",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "Alat geoprosesing untuk sampling dan teselasi: grid heksagon dan persegi di atas cakupan layer, serta titik acak di dalam poligon."
+    },
+    "it": {
+     "Vector Toolkit": "Strumenti vettoriali",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "Strumenti di geoprocessing per campionamento e tassellazione: griglie esagonali e quadrate sull'estensione di un layer e punti casuali all'interno di poligoni."
+    },
+    "ja": {
+     "Vector Toolkit": "ベクター ツールキット",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "サンプリングとテッセレーションのためのジオプロセシング ツール: レイヤーの範囲を覆う六角形と正方形のグリッド、ポリゴン内のランダム ポイント。"
+    },
+    "ko": {
+     "Vector Toolkit": "벡터 도구 키트",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "샘플링 및 테셀레이션용 지오프로세싱 도구: 레이어 범위를 덮는 육각형 및 정사각형 격자, 폴리곤 내 임의 포인트."
+    },
+    "nl": {
+     "Vector Toolkit": "Vectorgereedschapskist",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "Geoverwerkingsgereedschappen voor steekproeven en tessellatie: zeshoekige en vierkante rasters over het bereik van een laag, en willekeurige punten binnen polygonen."
+    },
+    "pt": {
+     "Vector Toolkit": "Ferramentas vetoriais",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "Ferramentas de geoprocessamento para amostragem e tesselação: grades hexagonais e quadradas sobre a extensão de uma camada e pontos aleatórios dentro de polígonos."
+    },
+    "ru": {
+     "Vector Toolkit": "Векторные инструменты",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "Инструменты геообработки для выборки и тесселяции: шестиугольные и квадратные сетки по экстенту слоя и случайные точки внутри полигонов."
+    },
+    "tr": {
+     "Vector Toolkit": "Vektör Araç Takımı",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "Örnekleme ve mozaikleme için coğrafi işleme araçları: bir katmanın kapsamı üzerinde altıgen ve kare ızgaralar ile poligonların içinde rastgele noktalar."
+    },
+    "vi": {
+     "Vector Toolkit": "Bộ công cụ vector",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "Các công cụ xử lý không gian để lấy mẫu và lát phủ: lưới lục giác và lưới vuông phủ phạm vi của một lớp, và các điểm ngẫu nhiên bên trong vùng."
+    },
+    "zh-CN": {
+     "Vector Toolkit": "矢量工具包",
+     "Geoprocessing tools for sampling and tessellation: hexagon and square grids over a layer's extent, and random points inside polygons.": "用于采样和镶嵌的地理处理工具：覆盖图层范围的六边形和正方形格网，以及多边形内的随机点。"
+    }
+   }
+  },
+  {
+   "id": "vulnerability-risk-assessment",
+   "name": "Vulnerability & Risk Assessment",
+   "version": "1.0.0",
+   "description": "Scores each polygon for risk from hazard, exposure and vulnerability indicators (hazard x exposure x vulnerability), with rank and a five-class rating.",
+   "author": "Henry Mwoha",
+   "homepage": "https://github.com/mwigoti/vulnerability-risk",
+   "license": "MIT",
+   "categories": [
+    "Analysis",
+    "Vector"
+   ],
+   "package": "https://packages.rustgis.app/vulnerability-risk-assessment/vulnerability-risk-assessment-1.0.0.rgplugin",
+   "sha256": "afce4e45927c37ceddf52d9534efba698f9bc1d16d06c9e068e197538135eb11",
+   "size": 99541,
+   "minRustgisVersion": "0.1.0",
+   "permissions": [],
+   "commands": [],
+   "tools": [
+    "Risk Assessment"
+   ],
+   "tab": "",
+   "i18n": {}
+  }
+ ]
+}
