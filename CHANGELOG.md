@@ -2,6 +2,10 @@
 
 Engine updates are added here by the engine-watch workflow (`scripts/bump_engine.py`).
 
+## 0.6.4 - 2026-12-25
+
+- OpenSWMM engine 6.0.0a4.dev3 → 6.0.0a4.dev5 (automated: tests, contract and baselines passed).
+
 ## 0.6.3 - 2026-12-09
 
 - Each release also carries **swmm6-core**, the plugin's GIS-free core (the .inp model, the

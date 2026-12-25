@@ -1793,6 +1793,27 @@
    ],
    "returns": "list[ImpactEntry]"
   },
+  "editor.change_flow_units": {
+   "form": "method",
+   "params": [
+    {
+     "name": "new_units",
+     "required": true,
+     "type": "int"
+    },
+    {
+     "name": "convert",
+     "required": false,
+     "type": "bool"
+    },
+    {
+     "name": "dry_run",
+     "required": false,
+     "type": "bool"
+    }
+   ],
+   "returns": "UnitsChange"
+  },
   "editor.convert_link": {
    "form": "method",
    "params": [
@@ -8165,6 +8186,11 @@
    "params": [],
    "returns": "Tuple[XSectShape, float, float, float, float]"
   },
+  "link.xsect.boundary": {
+   "form": "method",
+   "params": [],
+   "returns": "SectionBoundary"
+  },
   "link.xsect.g1": {
    "access": "r",
    "form": "property",
@@ -8203,6 +8229,65 @@
    "form": "item",
    "params": [],
    "returns": "list[tuple[int, Iterator[Any]]]"
+  },
+  "link.xsect.polygon": {
+   "form": "method",
+   "params": [],
+   "returns": "Tuple[NDArray[np.float64], NDArray[np.float64]]"
+  },
+  "link.xsect.set_boundary": {
+   "form": "method",
+   "params": [
+    {
+     "name": "x",
+     "required": true,
+     "type": "Any"
+    },
+    {
+     "name": "y",
+     "required": true,
+     "type": "Any"
+    },
+    {
+     "name": "policy",
+     "required": true,
+     "type": "GeomChangePolicy"
+    },
+    {
+     "keyword_only": true,
+     "name": "bulge",
+     "required": false,
+     "type": "Any | None"
+    },
+    {
+     "keyword_only": true,
+     "name": "is_open",
+     "required": false,
+     "type": "bool"
+    }
+   ],
+   "returns": "float"
+  },
+  "link.xsect.set_polygon": {
+   "form": "method",
+   "params": [
+    {
+     "name": "x",
+     "required": true,
+     "type": "Any"
+    },
+    {
+     "name": "y",
+     "required": true,
+     "type": "Any"
+    },
+    {
+     "name": "policy",
+     "required": true,
+     "type": "GeomChangePolicy"
+    }
+   ],
+   "returns": "float"
   },
   "link.xsect.shape": {
    "access": "r",
@@ -9096,6 +9181,11 @@
    ],
    "returns": "None"
   },
+  "open_error_locations": {
+   "access": "r",
+   "form": "property",
+   "type": "list[InputError]"
+  },
   "open_errors": {
    "access": "r",
    "form": "property",
@@ -9783,6 +9873,49 @@
    ],
    "returns": "None"
   },
+  "plugin_get": {
+   "form": "method",
+   "params": [
+    {
+     "name": "idx",
+     "required": true,
+     "type": "int"
+    }
+   ],
+   "returns": "tuple[str, str]"
+  },
+  "plugin_remove": {
+   "form": "method",
+   "params": [
+    {
+     "name": "path_or_id",
+     "required": true,
+     "type": "str"
+    }
+   ],
+   "returns": "None"
+  },
+  "plugin_set": {
+   "form": "method",
+   "params": [
+    {
+     "name": "path_or_id",
+     "required": true,
+     "type": "str"
+    },
+    {
+     "name": "args",
+     "required": false,
+     "type": "str"
+    }
+   ],
+   "returns": "None"
+  },
+  "plugins_count": {
+   "form": "method",
+   "params": [],
+   "returns": "int"
+  },
   "pollutant.co_pollutant": {
    "access": "r",
    "form": "property",
@@ -9809,6 +9942,12 @@
    "access": "r",
    "form": "property",
    "type": "int"
+  },
+  "pollutant.inflow_conc": {
+   "access": "rw",
+   "form": "property",
+   "type": "float",
+   "units": "concentration"
   },
   "pollutant.init_conc": {
    "access": "rw",
@@ -10584,6 +10723,122 @@
    "params": [],
    "returns": "bool"
   },
+  "refinement_forest.closure": {
+   "form": "method",
+   "params": [],
+   "returns": "ForestClosure"
+  },
+  "refinement_forest.leaf_count": {
+   "access": "r",
+   "form": "property",
+   "type": "int"
+  },
+  "refinement_forest.leaves": {
+   "form": "method",
+   "params": [],
+   "returns": "npt.NDArray[np.int32]"
+  },
+  "refinement_forest.node": {
+   "form": "method",
+   "params": [
+    {
+     "name": "node",
+     "required": true,
+     "type": "int"
+    }
+   ],
+   "returns": "ForestNode"
+  },
+  "refinement_forest.node_count": {
+   "access": "r",
+   "form": "property",
+   "type": "int"
+  },
+  "refinement_forest.refine": {
+   "form": "method",
+   "params": [
+    {
+     "name": "nodes",
+     "required": true,
+     "type": "npt.ArrayLike"
+    }
+   ],
+   "returns": "int"
+  },
+  "refinement_forest.rows": {
+   "form": "method",
+   "params": [],
+   "returns": "tuple[npt.NDArray[np.int32], npt.NDArray[np.int32]]"
+  },
+  "refinement_forest.section": {
+   "form": "method",
+   "params": [],
+   "returns": "str"
+  },
+  "refinement_forest.set_vertex_z": {
+   "form": "method",
+   "params": [
+    {
+     "name": "vertex",
+     "required": true,
+     "type": "int"
+    },
+    {
+     "name": "z",
+     "required": true,
+     "type": "float"
+    }
+   ],
+   "returns": "None"
+  },
+  "refinement_forest.set_vertex_z_bulk": {
+   "form": "method",
+   "params": [
+    {
+     "name": "vertices",
+     "required": true,
+     "type": "npt.ArrayLike"
+    },
+    {
+     "name": "z",
+     "required": true,
+     "type": "npt.ArrayLike"
+    }
+   ],
+   "returns": "None"
+  },
+  "refinement_forest.terrain_error": {
+   "form": "method",
+   "params": [
+    {
+     "name": "node",
+     "required": true,
+     "type": "int"
+    }
+   ],
+   "returns": "float"
+  },
+  "refinement_forest.vertex": {
+   "form": "method",
+   "params": [
+    {
+     "name": "vertex",
+     "required": true,
+     "type": "int"
+    }
+   ],
+   "returns": "tuple[float, float, float]"
+  },
+  "refinement_forest.vertex_count": {
+   "access": "r",
+   "form": "property",
+   "type": "int"
+  },
+  "refinement_forest.vertices": {
+   "form": "method",
+   "params": [],
+   "returns": "tuple[npt.NDArray[np.float64], npt.NDArray[np.float64], npt.NDArray[np.float64]]"
+  },
   "remove_frozen_ground": {
    "form": "method",
    "params": [
@@ -10609,6 +10864,11 @@
    "access": "rw",
    "form": "property",
    "type": "datetime"
+  },
+  "request_cancel": {
+   "form": "method",
+   "params": [],
+   "returns": "None"
   },
   "restart.mode": {
    "access": "r",
@@ -10838,7 +11098,49 @@
     {
      "name": "callback",
      "required": true,
-     "type": "Optional[Callable[[float], None]]"
+     "type": "Optional[Callable[[float], Optional[bool]]]"
+    }
+   ],
+   "returns": "None"
+  },
+  "set_run_actor": {
+   "form": "method",
+   "params": [
+    {
+     "name": "author",
+     "required": true,
+     "type": "str"
+    },
+    {
+     "name": "agent_session",
+     "required": false,
+     "type": "Optional[str]"
+    },
+    {
+     "name": "app",
+     "required": false,
+     "type": "Optional[str]"
+    }
+   ],
+   "returns": "None"
+  },
+  "set_run_writers": {
+   "form": "method",
+   "params": [
+    {
+     "name": "output_writer",
+     "required": true,
+     "type": "str"
+    },
+    {
+     "name": "report_writer",
+     "required": false,
+     "type": "Optional[str]"
+    },
+    {
+     "name": "path",
+     "required": false,
+     "type": "Optional[Union[str, PathLike[str]]]"
     }
    ],
    "returns": "None"
@@ -11581,6 +11883,22 @@
    ],
    "returns": "None"
   },
+  "spatial.set_storage_polygon": {
+   "form": "method",
+   "params": [
+    {
+     "name": "node",
+     "required": true,
+     "type": "Union[int, str]"
+    },
+    {
+     "name": "polygon",
+     "required": true,
+     "type": "NDArray[Any]"
+    }
+   ],
+   "returns": "None"
+  },
   "spatial.set_subcatchment_coord": {
    "form": "method",
    "params": [
@@ -11617,6 +11935,17 @@
     }
    ],
    "returns": "None"
+  },
+  "spatial.storage_polygon": {
+   "form": "method",
+   "params": [
+    {
+     "name": "node",
+     "required": true,
+     "type": "Union[int, str]"
+    }
+   ],
+   "returns": "NDArray[Any]"
   },
   "spatial.subcatchment_coord": {
    "form": "method",
@@ -13450,6 +13779,27 @@
    ],
    "returns": "tuple[NodeCoupling2DType, bool]"
   },
+  "surface2d.get_node_lid_state": {
+   "form": "method",
+   "params": [
+    {
+     "name": "node_idx",
+     "required": true,
+     "type": "int"
+    }
+   ],
+   "returns": "tuple[int, float, float]"
+  },
+  "surface2d.get_node_lid_states": {
+   "form": "method",
+   "params": [],
+   "returns": "npt.NDArray[np.intc]"
+  },
+  "surface2d.get_node_spill_withheld_bulk": {
+   "form": "method",
+   "params": [],
+   "returns": "np.ndarray"
+  },
   "surface2d.get_rain_volume_bulk": {
    "form": "method",
    "params": [],
@@ -14105,6 +14455,16 @@
    ],
    "returns": "tuple[int, np.ndarray, np.ndarray]"
   },
+  "surface2d.refinement_check": {
+   "form": "method",
+   "params": [],
+   "returns": "tuple[bool, str]"
+  },
+  "surface2d.refinement_rows": {
+   "form": "method",
+   "params": [],
+   "returns": "tuple[npt.NDArray[np.int32], npt.NDArray[np.int32]]"
+  },
   "surface2d.remove_boundary_quality": {
    "form": "method",
    "params": [
@@ -14643,6 +15003,22 @@
    ],
    "returns": "None"
   },
+  "surface2d.set_refinement": {
+   "form": "method",
+   "params": [
+    {
+     "name": "base",
+     "required": true,
+     "type": "npt.ArrayLike"
+    },
+    {
+     "name": "split",
+     "required": true,
+     "type": "npt.ArrayLike"
+    }
+   ],
+   "returns": "None"
+  },
   "surface2d.set_results_file": {
    "form": "method",
    "params": [
@@ -15140,6 +15516,27 @@
    ],
    "returns": "None"
   },
+  "table.add_vertex": {
+   "form": "method",
+   "params": [
+    {
+     "name": "x",
+     "required": true,
+     "type": "float"
+    },
+    {
+     "name": "y",
+     "required": true,
+     "type": "float"
+    },
+    {
+     "name": "bulge",
+     "required": false,
+     "type": "float"
+    }
+   ],
+   "returns": "None"
+  },
   "table.clear": {
    "form": "method",
    "params": [],
@@ -15170,6 +15567,11 @@
    "access": "r",
    "form": "property",
    "type": "NDArray[Any]"
+  },
+  "table.quantity": {
+   "access": "r",
+   "form": "property",
+   "type": "SeriesQuantity"
   },
   "table.relative_info": {
    "access": "r",
@@ -15221,6 +15623,17 @@
    ],
    "returns": "None"
   },
+  "table.set_vertices": {
+   "form": "method",
+   "params": [
+    {
+     "name": "vertices",
+     "required": true,
+     "type": "Iterable[tuple[float, ...]]"
+    }
+   ],
+   "returns": "None"
+  },
   "table.solver": {
    "access": "r",
    "form": "property",
@@ -15248,6 +15661,11 @@
     }
    ],
    "returns": "None"
+  },
+  "table.vertices": {
+   "access": "r",
+   "form": "property",
+   "type": "NDArray[Any]"
   },
   "tables.add_curve": {
    "form": "method",
@@ -16098,6 +16516,45 @@
    "form": "property",
    "type": "str"
   },
+  "xsect.from_boundary": {
+   "form": "method",
+   "params": [
+    {
+     "name": "x",
+     "required": true,
+     "type": "Union[float, Sequence[float], _Array]"
+    },
+    {
+     "name": "y",
+     "required": true,
+     "type": "Union[float, Sequence[float], _Array]"
+    },
+    {
+     "name": "bulge",
+     "required": false,
+     "type": "Union[float, Sequence[float], _Array] | None"
+    },
+    {
+     "keyword_only": true,
+     "name": "scale",
+     "required": false,
+     "type": "float"
+    },
+    {
+     "keyword_only": true,
+     "name": "is_open",
+     "required": false,
+     "type": "bool"
+    },
+    {
+     "keyword_only": true,
+     "name": "units",
+     "required": true,
+     "type": "Literal['US', 'SI']"
+    }
+   ],
+   "returns": "XSectionGeometry"
+  },
   "xsect.from_curve": {
    "form": "method",
    "params": [
@@ -16358,7 +16815,7 @@
    "returns": "NDArray[np.float64]"
   }
  },
- "openswmm": "6.0.0a4.dev3",
+ "openswmm": "6.0.0a4.dev5",
  "removed": {},
  "renamed": {},
  "targets": [
@@ -16432,6 +16889,7 @@
   "reactions.initial",
   "reactions.species",
   "reactions.terms",
+  "refinement_forest",
   "restart",
   "save_schedule",
   "snow",
